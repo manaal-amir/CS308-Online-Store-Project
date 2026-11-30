@@ -232,6 +232,8 @@ export default function Account() {
         "Account created successfully! You can now sign in."
       );
       form.reset();
+      window.history.replaceState({}, "", "/sign-in");
+      setPath("/sign-in");
     } catch (error) {
       setNotice(
         error.message ||
