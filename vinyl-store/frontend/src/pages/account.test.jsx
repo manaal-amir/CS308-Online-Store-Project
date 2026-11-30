@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import Account from "./account.jsx";
 import { addToGuestCart, getGuestCart, resetGuestCartForTests } from "../utils/guestCart.js";
@@ -147,6 +148,25 @@ describe("account sign-in", () => {
   });
 });
 
+test("a product manager sees staff tools and personal details without customer navigation or summaries", async () => {
+  const user = { ...authenticated.user, role: "PRODUCT_MANAGER" };
+  saveAuthSession({ ...authenticated, user });
+  const fetchMock = vi.fn(async () => response({ ...user, name: "Nora", lastname: "Yilmaz" }));
+  vi.stubGlobal("fetch", fetchMock);
+  window.history.pushState({}, "", "/profile");
+
+  render(<Account />);
+
+  const navigation = within(screen.getByRole("navigation", { name: "Account navigation" }));
+  expect(navigation.getByRole("link", { name: "Staff panel" })).toBeTruthy();
+  expect(navigation.queryByRole("link", { name: "My Orders" })).toBeNull();
+  expect(navigation.queryByRole("link", { name: "Wishlist" })).toBeNull();
+  expect(screen.queryByText("Total orders")).toBeNull();
+  expect(screen.queryByText("Records saved for later")).toBeNull();
+  expect(await screen.findByText("Nora")).toBeTruthy();
+  expect(fetchMock.mock.calls.some(([url]) => url === "/api/orders")).toBe(false);
+});
+
 describe("account wishlist", () => {
   const savedProduct = {
     id: 17,
@@ -199,30 +219,41 @@ describe("account wishlist", () => {
 });
 
 describe("account settings profile data", () => {
-  test("shows signed-in user information instead of fake profile details", () => {
-    saveAuthSession({
-      token: "test-token",
-      user: {
-        id: 8,
-        name: "Nora",
-        lastname: "Yilmaz",
-        email: "nora@example.com",
-        homeAddress: "Test Street",
-        role: "CUSTOMER",
-      },
-    });
+  test("loads the actual profile when the login session contains only basic identity", async () => {
+    saveAuthSession(authenticated);
+    const profile = {
+      ...authenticated.user,
+      name: "Nora",
+      lastname: "Yilmaz",
+      homeAddress: "Test Street",
+    };
+    const fetchMock = vi.fn(async () => response(profile));
+    vi.stubGlobal("fetch", fetchMock);
 
     window.history.pushState({}, "", "/account-settings");
     render(<Account />);
 
-    expect(screen.getByLabelText("First name").value).toBe("Nora");
+    expect(screen.getByText("Loading your profile...")).toBeTruthy();
+    expect(screen.queryByLabelText("First name")).toBeNull();
+    expect((await screen.findByLabelText("First name")).value).toBe("Nora");
     expect(screen.getByLabelText("Last name").value).toBe("Yilmaz");
-    expect(screen.getByLabelText("Email address").value).toBe("nora@example.com");
+    expect(screen.getByLabelText("Email address").value).toBe("member@example.com");
     expect(screen.getByLabelText("Home address").value).toBe("Test Street");
 
-    expect(screen.queryByDisplayValue("Jamie")).toBeNull();
-    expect(screen.queryByDisplayValue("Laurent")).toBeNull();
-    expect(screen.queryByText("JL")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith("/api/users/me", expect.objectContaining({
+      headers: { Authorization: "Bearer jwt-test-token" },
+    }));
+  });
+
+  test("shows a profile error without displaying placeholder details", async () => {
+    saveAuthSession(authenticated);
+    vi.stubGlobal("fetch", vi.fn(async () => response({ error: "Profile unavailable" }, false, 503)));
+    window.history.pushState({}, "", "/account-settings");
+
+    render(<Account />);
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Profile unavailable");
+    expect(screen.queryByLabelText("First name")).toBeNull();
   });
 
   test("does not show account settings when signed out", () => {

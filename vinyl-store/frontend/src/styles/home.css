@@ -118,6 +118,22 @@ button, input {
   background: var(--vinyl-surface);
 }
 
+.nav-search-field {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.nav-search-field:focus-within {
+  outline: 1px solid var(--vinyl-burgundy);
+  outline-offset: -1px;
+}
+
+.nav-search-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .nav-search-form input {
   min-width: 0;
   flex: 1;
@@ -147,8 +163,19 @@ button, input {
   cursor: pointer;
 }
 
+.nav-search-form input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .nav-search-form button:hover {
   color: var(--vinyl-accent);
+}
+
+.nav-search-form .nav-search-clear {
+  flex-basis: 24px;
+  color: var(--vinyl-burgundy);
+  font-size: 18px;
+  line-height: 1;
 }
 
 .nav-search-form button svg {
@@ -480,7 +507,7 @@ button, input {
 .about-photo {
   display: block;
   width: 100%;
-  height: 410px;
+  height: 320px;
   border-radius: 5px;
   object-fit: cover;
   object-position: center;
@@ -489,6 +516,88 @@ button, input {
 .about-copy h2 {
   font-size: 70px;
   margin: 24px 0;
+}
+
+.story-page {
+  background: var(--vinyl-background);
+}
+
+.story-page .story-intro,
+.story-page .story-closing {
+  padding-block: clamp(48px, 8vw, 100px);
+  text-align: center;
+}
+
+.story-title {
+  margin: 0 0 20px;
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1;
+}
+
+.story-intro > p:last-child {
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+.story-intro .eyebrow,
+.story-copy .eyebrow {
+  margin-bottom: 14px;
+}
+
+.story-section {
+  padding-block: clamp(32px, 5vw, 72px);
+  border-top: 1px solid var(--vinyl-border);
+}
+
+.story-page h2 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.08;
+}
+
+.story-copy p,
+.story-intro > p:last-child,
+.story-values p {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--vinyl-muted);
+}
+
+.story-copy p + p {
+  margin-top: 12px;
+}
+
+.story-photo {
+  display: block;
+  justify-self: center;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+
+.story-values {
+  background: var(--vinyl-surface);
+}
+
+.story-values-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.story-values-grid > div {
+  border-top: 1px solid var(--vinyl-border);
+  padding-top: 16px;
+}
+
+.story-values h3 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.story-closing .text-link {
+  margin-top: 0;
 }
 
 .about-copy > p {

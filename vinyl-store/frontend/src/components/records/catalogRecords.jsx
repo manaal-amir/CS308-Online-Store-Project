@@ -28,6 +28,7 @@ function formatPrice(value) {
 export default function CatalogRecords({
   genres = [],
   categories = [],
+  onCategoriesLoaded,
   genre,
   sort = "newest",
   stockStatus = "all",
@@ -56,6 +57,9 @@ export default function CatalogRecords({
         if (controller.signal.aborted) return;
 
         setProducts(items);
+        onCategoriesLoaded?.([...new Set(
+          items.map((item) => getRelationName(item.category)).filter(Boolean),
+        )].sort((a, b) => a.localeCompare(b)));
         setIsPreview(source === "spreadsheet-preview");
         setErrorMessage(apiError);
         setStatus("ready");
@@ -68,7 +72,7 @@ export default function CatalogRecords({
       });
 
     return () => controller.abort();
-  }, [isPopularitySort]);
+  }, [isPopularitySort, onCategoriesLoaded]);
 
   const records = useMemo(() => {
     const selectedGenres = genre ? [genre] : genres;

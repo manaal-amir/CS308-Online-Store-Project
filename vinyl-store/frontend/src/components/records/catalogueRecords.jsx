@@ -79,7 +79,7 @@ export default function CatalogueRecords({ token, version }) {
       )}
       {current?.records?.length === 0 && <p>No records in the catalogue.</p>}
       {current?.records?.length > 0 && (
-        <ul className="order-list">
+        <ul className="order-list catalogue-record-list">
           {current.records.map((record) => (
             <li key={record.id}>
               <div>
