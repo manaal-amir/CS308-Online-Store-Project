@@ -1,14 +1,14 @@
 import React from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import Cart from "./cart.jsx";
+import Cart from "../../src/pages/cart.jsx";
 import {
   addToGuestCart,
   getGuestCart,
   mergeGuestCartAfterLogin,
   resetGuestCartForTests,
-} from "../utils/guestCart.js";
-import { saveAuthSession } from "../utils/authSession.js";
+} from "../../src/utils/guestCart.js";
+import { saveAuthSession } from "../../src/utils/authSession.js";
 
 const product = {
   id: 17,

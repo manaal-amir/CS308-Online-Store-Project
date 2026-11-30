@@ -8,11 +8,11 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import Account from "./account.jsx";
-import { addToGuestCart, getGuestCart, resetGuestCartForTests } from "../utils/guestCart.js";
-import { getAuthSession, saveAuthSession } from "../utils/authSession.js";
-import { toggleLocalWishlist } from "../utils/localWishlist.js";
-import { formatPrice } from "../utils/productFormat.js";
+import Account from "../../src/pages/account.jsx";
+import { addToGuestCart, getGuestCart, resetGuestCartForTests } from "../../src/utils/guestCart.js";
+import { getAuthSession, saveAuthSession } from "../../src/utils/authSession.js";
+import { toggleLocalWishlist } from "../../src/utils/localWishlist.js";
+import { formatPrice } from "../../src/utils/productFormat.js";
 
 const authenticated = {
   token: "jwt-test-token",

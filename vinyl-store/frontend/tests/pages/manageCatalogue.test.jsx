@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import ManageCatalogue from "./manageCatalogue.jsx";
-import { saveAuthSession } from "../utils/authSession.js";
+import ManageCatalogue from "../../src/pages/manageCatalogue.jsx";
+import { saveAuthSession } from "../../src/utils/authSession.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();

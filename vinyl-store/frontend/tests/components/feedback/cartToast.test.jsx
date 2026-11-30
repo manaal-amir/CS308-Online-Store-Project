@@ -7,11 +7,11 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import CatalogRecords from "../records/catalogRecords.jsx";
+import CatalogRecords from "../../../src/components/records/catalogRecords.jsx";
 import {
   getGuestCart,
   resetGuestCartForTests,
-} from "../../utils/guestCart.js";
+} from "../../../src/utils/guestCart.js";
 
 const product = {
   id: 17,

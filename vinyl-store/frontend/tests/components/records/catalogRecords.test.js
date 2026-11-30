@@ -11,12 +11,12 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import CatalogRecords, { CatalogCard, CatalogPreviewNotice } from "./catalogRecords.jsx";
-import Shop from "../../pages/shop.jsx";
-import { catalogPreview } from "../../data/catalogPreview.js";
-import { addCatalogProductToCart } from "../../utils/catalogCart.js";
-import { getGuestCart, resetGuestCartForTests } from "../../utils/guestCart.js";
-import { saveAuthSession } from "../../utils/authSession.js";
+import CatalogRecords, { CatalogCard, CatalogPreviewNotice } from "../../../src/components/records/catalogRecords.jsx";
+import Shop from "../../../src/pages/shop.jsx";
+import { catalogPreview } from "../../../src/data/catalogPreview.js";
+import { addCatalogProductToCart } from "../../../src/utils/catalogCart.js";
+import { getGuestCart, resetGuestCartForTests } from "../../../src/utils/guestCart.js";
+import { saveAuthSession } from "../../../src/utils/authSession.js";
 
 
 const product = {

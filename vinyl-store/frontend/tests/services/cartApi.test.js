@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   addAuthenticatedCartItem,
   getAuthenticatedCart,
-} from "./cartApi.js";
+} from "../../src/services/cartApi.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
