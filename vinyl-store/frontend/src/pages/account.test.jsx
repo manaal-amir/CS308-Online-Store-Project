@@ -41,6 +41,47 @@ afterEach(() => {
   window.history.pushState({}, "", "/");
 });
 
+describe("account registration", () => {
+  function submitRegistration() {
+    window.history.pushState({}, "", "/create-account");
+    render(<Account />);
+    for (const [label, value] of Object.entries({
+      "First name": "Nora",
+      "Last name": "Yilmaz",
+      "Tax ID": "12345678901",
+      "Home address": "Test Street",
+      "Email address": "nora@example.com",
+      Password: "correct horse battery",
+      "Confirm password": "correct horse battery",
+    })) {
+      fireEvent.change(screen.getByLabelText(label, { exact: true }), { target: { value } });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+  }
+
+  test("takes the new customer to sign-in and displays a confirmation", async () => {
+    const fetchMock = vi.fn(async () => response({ id: 8 }, true, 201));
+    vi.stubGlobal("fetch", fetchMock);
+    submitRegistration();
+
+    await screen.findByRole("button", { name: "Log in" });
+    expect(window.location.pathname).toBe("/sign-in");
+    expect(screen.getByText("Account created successfully! You can now sign in.")).toBeTruthy();
+    expect(screen.getByLabelText("Password", { exact: true }).value).toBe("");
+    expect(getAuthSession()).toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/auth/register"]);
+  });
+
+  test("keeps the customer on signup if registration fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => response({ error: "Email already registered" }, false, 409)));
+    submitRegistration();
+
+    await screen.findByText("Email already registered");
+    expect(window.location.pathname).toBe("/create-account");
+    expect(screen.getByRole("button", { name: "Create Account" })).toBeTruthy();
+  });
+});
+
 describe("account sign-in", () => {
   test("authenticates through the API, stores the session, and opens the profile", async () => {
     const fetchMock = vi.fn((url) =>
