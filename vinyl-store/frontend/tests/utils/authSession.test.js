@@ -1,5 +1,5 @@
-import { authenticatedFetch } from "../services/authenticatedFetch.js";
-import { getAuthSession, monitorAuthSession, saveAuthSession } from "./authSession.js";
+import { authenticatedFetch } from "../../src/services/authenticatedFetch.js";
+import { getAuthSession, monitorAuthSession, saveAuthSession } from "../../src/utils/authSession.js";
 
 const key = "vinyl-store-auth-session";
 

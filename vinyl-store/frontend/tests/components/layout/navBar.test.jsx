@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import NavBar from "./navBar.jsx";
+import NavBar from "../../../src/components/layout/navBar.jsx";
 
 test("shows the search clear button only when the field contains text", () => {
   render(<NavBar />);
