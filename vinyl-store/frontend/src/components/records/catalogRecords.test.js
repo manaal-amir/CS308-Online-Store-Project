@@ -345,6 +345,18 @@ describe("catalogRecords stock handling", () => {
   });
 });
 
+test("the New arrivals link opens a named shop view with newest-first sorting", () => {
+  const previousUrl = window.location.href;
+  window.history.replaceState(null, "", "/shop?sort=newest");
+  try {
+    const markup = renderToStaticMarkup(React.createElement(Shop));
+    expect(markup).toContain("<h1>New Arrivals</h1>");
+    expect(markup).toContain('<option value="newest" selected="">Newest</option>');
+  } finally {
+    window.history.replaceState(null, "", previousUrl);
+  }
+});
+
 describe("catalog popularity sorting", () => {
   const namesIn = (container) =>
     [...container.querySelectorAll(".catalog-record-info p")].map((node) => node.textContent);

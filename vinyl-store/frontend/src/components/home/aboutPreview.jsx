@@ -7,7 +7,7 @@ export default function AboutPreview() {
         <img
           className="about-photo"
           src={aboutImage}
-          alt="Person playing a record in a vinyl shop"
+          alt="Record bins inside a vinyl shop"
           loading="lazy"
         />
 

@@ -71,8 +71,8 @@ const recommendedRecords = [
 
 const profileSections = [
   { href: "/profile", label: "Profile overview", icon: "◉" },
-  { href: "/orders", label: "My Orders", icon: "▤" },
-  { href: "/wishlist", label: "Wishlist", icon: "♡" },
+  { href: "/orders", label: "My Orders", icon: "▤", customerOnly: true },
+  { href: "/wishlist", label: "Wishlist", icon: "♡", customerOnly: true },
   {
     href: "/account-settings",
     label: "Account Settings",
@@ -133,7 +133,7 @@ export default function Account() {
       const version = ++requestVersion;
       const savedIds = getLocalWishlistIds();
 
-      if (!session?.user?.id || savedIds.length === 0) {
+      if (session?.user?.role !== "CUSTOMER" || !session.user.id || savedIds.length === 0) {
         setWishlist([]);
         setWishlistLoading(false);
         setWishlistError("");
@@ -184,7 +184,7 @@ export default function Account() {
       requestVersion++;
       unsubscribe();
     };
-  }, [session?.user?.id]);
+  }, [session?.user?.id, session?.user?.role]);
 
   function handleRemoveWishlist(productId) {
     try {
@@ -358,7 +358,7 @@ export default function Account() {
       );
     }
 
-    if (path === "/wishlist") {
+    if (path === "/wishlist" && session.user.role === "CUSTOMER") {
       return (
         <AccountShell
           activePath={path}
@@ -383,7 +383,8 @@ export default function Account() {
           onLogout={handleLogout}
         >
           <SettingsPage
-            user={session.user}
+            key={session.token}
+            token={session.token}
             notice={notice}
             setNotice={setNotice}
           />
@@ -679,9 +680,11 @@ function AccountShell({
   onLogout,
 }) {
   const isStaff = ["PRODUCT_MANAGER", "SALES_MANAGER", "SUPPORT_AGENT"].includes(user?.role);
+  const availableSections = profileSections.filter(({ customerOnly }) =>
+    !customerOnly || user?.role === "CUSTOMER");
   const sections = isStaff
-    ? [...profileSections, { href: "/manager", label: "Staff panel", icon: "▦" }]
-    : profileSections;
+    ? [...availableSections, { href: "/manager", label: "Staff panel", icon: "▦" }]
+    : availableSections;
 
   const accountLabel =
     user?.email?.split("@")[0] || "Your account";
@@ -844,16 +847,7 @@ export function LatestOrderPanel({ summary }) {
   );
 }
 
-function OverviewPage({
-  token,
-  user,
-  notice,
-  wishlistCount,
-  wishlistLoading,
-  wishlistError,
-}) {
-  const orderSummary = useOrderSummary(token, user?.role);
-
+function useAccountProfile(token) {
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
@@ -885,6 +879,20 @@ function OverviewPage({
     return () => controller.abort();
   }, [token]);
 
+  return { profile, profileLoading, profileError };
+}
+
+function OverviewPage({
+  token,
+  user,
+  notice,
+  wishlistCount,
+  wishlistLoading,
+  wishlistError,
+}) {
+  const orderSummary = useOrderSummary(token, user?.role);
+  const { profile, profileLoading, profileError } = useAccountProfile(token);
+  const isCustomer = user?.role === "CUSTOMER";
   return (
     <>
       <header className="account-heading">
@@ -906,7 +914,7 @@ function OverviewPage({
         </p>
       )}
 
-      {wishlistError && (
+      {isCustomer && wishlistError && (
         <p
           className="account-notice"
           role="alert"
@@ -916,24 +924,24 @@ function OverviewPage({
       )}
 
       <div className="account-stat-grid">
-        <StatCard
-          label="Total orders"
-          value={orderSummary.status === "ready" ? orderSummary.orders.length : "—"}
-          detail={
-            orderSummary.status === "ready"
-              ? "Orders you have placed"
-              : "Order history not available"
-          }
-        />
-        <StatCard
-          label="Wishlist"
-          value={
-            wishlistLoading || wishlistError
-              ? "—"
-              : wishlistCount
-          }
-          detail="Records saved for later"
-        />
+        {isCustomer && (
+          <>
+            <StatCard
+              label="Total orders"
+              value={orderSummary.status === "ready" ? orderSummary.orders.length : "—"}
+              detail={
+                orderSummary.status === "ready"
+                  ? "Orders you have placed"
+                  : "Order history not available"
+              }
+            />
+            <StatCard
+              label="Wishlist"
+              value={wishlistLoading || wishlistError ? "—" : wishlistCount}
+              detail="Records saved for later"
+            />
+          </>
+        )}
         <StatCard
           label="Member since"
           value={
@@ -948,7 +956,7 @@ function OverviewPage({
       </div>
 
       <div className="overview-columns">
-        <LatestOrderPanel summary={orderSummary} />
+        {isCustomer && <LatestOrderPanel summary={orderSummary} />}
 
         <section className="account-panel account-details">
           <div className="account-panel-heading">
@@ -1002,10 +1010,6 @@ function OverviewPage({
                 <div>
                   <dt>Home address</dt>
                   <dd>{profile.homeAddress || "—"}</dd>
-                </div>
-                <div>
-                  <dt>Role</dt>
-                  <dd>{profile.role || "—"}</dd>
                 </div>
               </>
             )}
@@ -1194,7 +1198,14 @@ function WishlistCard({ record, onRemove }) {
   );
 }
 
-function SettingsPage({ user, notice, setNotice }) {
+function SettingsPage({ token, notice, setNotice }) {
+  const { profile, profileLoading, profileError } = useAccountProfile(token);
+  if (profileLoading) return <p role="status">Loading your profile...</p>;
+  if (profileError) return <p role="alert">Could not load your profile: {profileError}</p>;
+  return <SettingsForm user={profile} notice={notice} setNotice={setNotice} />;
+}
+
+function SettingsForm({ user, notice, setNotice }) {
   const initials =
     [user?.name?.[0], user?.lastname?.[0]]
       .filter(Boolean)

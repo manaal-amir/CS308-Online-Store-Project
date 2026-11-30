@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useCart from "../../hooks/useCart.js";
 
 export default function NavBar() {
@@ -11,6 +11,7 @@ export default function NavBar() {
   );
 
   const [open, setOpen] = useState(false);
+  const searchInput = useRef(null);
 
   const [query, setQuery] = useState(() =>
     new URLSearchParams(window.location.search).get("search") || ""
@@ -63,7 +64,7 @@ export default function NavBar() {
         <a href="/shop">Shop</a>
         <a href="/shop?sort=newest">New arrivals</a>
         <a href="/genres">Genres</a>
-        <a href="/#about">About</a>
+        <a href="/#about" onClick={() => setOpen(false)}>About</a>
         <a href="/#newsletter">Magazine</a>
       </nav>
 
@@ -76,13 +77,30 @@ export default function NavBar() {
           Search records
         </label>
 
-        <input
-          id="site-record-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search records..."
-        />
+        <div className="nav-search-field">
+          <input
+            ref={searchInput}
+            id="site-record-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search records..."
+          />
+
+          {query && (
+            <button
+              type="button"
+              className="nav-search-clear"
+              aria-label="Clear search"
+              onClick={() => {
+                setQuery("");
+                searchInput.current?.focus();
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
 
         <button type="submit" aria-label="Submit search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
