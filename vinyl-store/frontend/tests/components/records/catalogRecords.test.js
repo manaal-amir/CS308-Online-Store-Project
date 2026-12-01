@@ -10,6 +10,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import CatalogRecords, { CatalogCard, CatalogPreviewNotice } from "../../../src/components/records/catalogRecords.jsx";
 import Shop from "../../../src/pages/shop.jsx";
@@ -355,6 +356,51 @@ test("the New arrivals link opens a named shop view with newest-first sorting", 
   } finally {
     window.history.replaceState(null, "", previousUrl);
   }
+});
+
+test.each([275.25, 30000])("sets the slider ceiling and default to the most expensive record at %s TRY", async (highestPrice) => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([
+    { ...product, name: "First Record", price: 100 },
+    { ...product, id: 18, name: "Most Expensive Record", price: highestPrice },
+    { ...product, id: 19, name: "Last Record", price: 200 },
+  ])));
+
+  render(React.createElement(Shop));
+
+  const recordLink = await screen.findByRole("link", { name: "View Most Expensive Record" });
+  const record = recordLink.closest("article");
+  const displayedPrice = new Intl.NumberFormat("tr-TR", {
+    style: "currency",
+    currency: "TRY",
+  }).format(highestPrice);
+  expect(within(record).getByText(displayedPrice)).toBeTruthy();
+
+  const slider = screen.getByRole("slider", { name: /maximum price/i });
+  expect(slider.valueAsNumber).toBe(highestPrice);
+  expect(Number(slider.max)).toBe(highestPrice);
+});
+
+test("shows the most expensive loaded record until the customer lowers the price limit", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([
+    { ...product, name: "Standard Record", price: 100 },
+    { ...product, id: 18, name: "Collector's Record", price: "20000.50" },
+  ])));
+
+  render(React.createElement(Shop));
+
+  const collectorLink = { name: "View Collector's Record" };
+  expect(await screen.findByRole("link", collectorLink)).toBeTruthy();
+  const slider = screen.getByRole("slider", { name: /maximum price/i });
+  expect(Number(slider.max)).toBe(20000.50);
+  expect(Number(slider.value)).toBe(20000.50);
+
+  fireEvent.change(slider, { target: { value: "15000" } });
+  expect(screen.queryByRole("link", collectorLink)).toBeNull();
+  expect(screen.getByRole("link", { name: "View Standard Record" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
+  expect(Number(slider.value)).toBe(20000.50);
+  expect(screen.getByRole("link", collectorLink)).toBeTruthy();
 });
 
 describe("catalog popularity sorting", () => {

@@ -18,9 +18,13 @@ export default function Shop() {
   const isNewArrivals = new URLSearchParams(window.location.search).get("sort") === "newest";
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [{ categories, priceCeiling }, setCatalogueFilters] = useState({
+    categories: [],
+    priceCeiling: 0,
+  });
   const [stockStatus, setStockStatus] = useState("all");
-  const [maxPrice, setMaxPrice] = useState(14990);
+  const [selectedMaxPrice, setSelectedMaxPrice] = useState(null);
+  const maxPrice = Math.min(selectedMaxPrice ?? priceCeiling, priceCeiling);
   const [searchQuery, setSearchQuery] = useState(
     () => new URLSearchParams(window.location.search).get("search") || "",
   );
@@ -60,7 +64,7 @@ export default function Shop() {
     setSelectedGenres([]);
     setSelectedCategories([]);
     setStockStatus("all");
-    setMaxPrice(14990);
+    setSelectedMaxPrice(null);
   }
 
   function toggleCategory(category) {
@@ -196,13 +200,15 @@ export default function Shop() {
                 <input
                   id="max-price"
                   type="range"
-                  min="390"
-                  max="14990"
-                  step="100"
+                  min="0"
+                  max={priceCeiling}
+                  step="0.01"
                   value={maxPrice}
+                  disabled={priceCeiling === 0}
                   onChange={(event) => {
                     clearSearch();
-                    setMaxPrice(Number(event.target.value));
+                    const price = Number(event.target.value);
+                    setSelectedMaxPrice(price === priceCeiling ? null : price);
                   }}
                 />
               </div>
@@ -214,7 +220,7 @@ export default function Shop() {
           <CatalogRecords
             genres={selectedGenres}
             categories={selectedCategories}
-            onCategoriesLoaded={setCategories}
+            onCatalogueLoaded={setCatalogueFilters}
             stockStatus={stockStatus}
             maxPrice={maxPrice}
             sort={sort}
