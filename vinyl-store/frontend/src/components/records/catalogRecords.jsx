@@ -1,6 +1,6 @@
-// Displays catalog records and prevents spreadsheet-preview items from being added to the cart.
+// Displays products from the live catalogue.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getCatalogProducts } from "../../services/api.js";
+import { getProducts } from "../../services/api.js";
 import useCart from "../../hooks/useCart.js";
 import { getAuthSession } from "../../utils/authSession.js";
 import useWishlist from "../../hooks/useWishlist.js";
@@ -37,8 +37,7 @@ export default function CatalogRecords({
 }) {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isPreview, setIsPreview] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { notification, showCartToast, dismissCartToast } = useCartToast();
   const cart = useCart();
   const wishlist = useWishlist();
@@ -47,13 +46,12 @@ export default function CatalogRecords({
   useEffect(() => {
     const controller = new AbortController();
     setStatus("loading");
-    setErrorMessage("");
 
-    getCatalogProducts(
+    getProducts(
       controller.signal,
       isPopularitySort ? "popularity" : undefined,
     )
-      .then(({ products: items, source, apiError }) => {
+      .then((items) => {
         if (controller.signal.aborted) return;
 
         setProducts(items);
@@ -71,19 +69,16 @@ export default function CatalogRecords({
             priceCeiling,
           });
         }
-        setIsPreview(source === "spreadsheet-preview");
-        setErrorMessage(apiError);
         setStatus("ready");
       })
       .catch((error) => {
         if (!controller.signal.aborted && error.name !== "AbortError") {
-          setErrorMessage(error.message);
           setStatus("error");
         }
       });
 
     return () => controller.abort();
-  }, [isPopularitySort, onCatalogueLoaded]);
+  }, [isPopularitySort, onCatalogueLoaded, attempt]);
 
   const records = useMemo(() => {
     const selectedGenres = genre ? [genre] : genres;
@@ -141,9 +136,10 @@ export default function CatalogRecords({
   if (status === "error") {
     return (
       <div className="catalog-results">
-        <p className="catalog-state" role="alert">
-          Could not load records from the product API. {errorMessage}
-        </p>
+        <p className="catalog-state" role="alert">Could not load records. Please try again.</p>
+        <button type="button" className="clear-filters" onClick={() => setAttempt(attempt + 1)}>
+          Retry
+        </button>
         <CartToast notification={notification} onDismiss={dismissCartToast} />
       </div>
     );
@@ -157,9 +153,6 @@ export default function CatalogRecords({
           {wishlist.error}
         </p>
       )}
-      {isPreview && (
-        <CatalogPreviewNotice />
-      )}
       {records.length === 0 ? (
         <p className="catalog-state">
           {search.trim()
@@ -172,7 +165,6 @@ export default function CatalogRecords({
             <CatalogCard
               key={product.id}
               product={product}
-              isPreview={isPreview}
               wishlist={wishlist}
               onCartAdded={(cartItem) =>
                 showCartToast(product.name, cartItem?.quantity)
@@ -184,14 +176,6 @@ export default function CatalogRecords({
       )}
       <CartToast notification={notification} onDismiss={dismissCartToast} />
     </div>
-  );
-}
-
-export function CatalogPreviewNotice() {
-  return (
-    <p className="catalog-preview-note" role="status">
-      Take a look around! These preview records are just for browsing and can’t be added to your cart.
-    </p>
   );
 }
 
@@ -218,7 +202,6 @@ function CatalogCardWithCart(props) {
 
 function CatalogCardContent({
   product,
-  isPreview = false,
   onCartAdded,
   cartState,
   wishlist,
@@ -241,7 +224,6 @@ function CatalogCardContent({
       setIsAdding(false);
     };
     try {
-      if (isPreview) return;
       const result = add(Number(product.id), 1, stock);
       if (result && typeof result.then === "function") {
         result
@@ -262,8 +244,6 @@ function CatalogCardContent({
     } catch (error) {
       setCartError(error.message);
       finishAdding();
-    } finally {
-      if (isPreview) finishAdding();
     }
   }
 
@@ -275,7 +255,7 @@ function CatalogCardContent({
       return;
     }
 
-    if (isPreview || wishlist?.loading || wishlist?.savingId != null) {
+    if (wishlist?.loading || wishlist?.savingId != null) {
       return;
     }
 
@@ -314,7 +294,7 @@ function CatalogCardContent({
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           aria-pressed={saved}
           onClick={handleToggleWishlist}
-          disabled={isPreview || Boolean(wishlist?.loading) || wishlist?.savingId != null}
+          disabled={Boolean(wishlist?.loading) || wishlist?.savingId != null}
         >
           {saved ? "♥" : "♡"}
         </button>
@@ -343,7 +323,7 @@ function CatalogCardContent({
         className="catalog-add-button"
         onClick={handleAddToCart}
         disabled={
-          isPreview || isOutOfStock || isAtStockLimit || isAdding ||
+          isOutOfStock || isAtStockLimit || isAdding ||
           (isAuthenticated && cartLoading)
         }
       >

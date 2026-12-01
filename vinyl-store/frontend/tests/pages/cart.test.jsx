@@ -27,6 +27,23 @@ afterEach(() => {
 });
 
 describe("cart stock controls", () => {
+  test("keeps guest items in the cart during a catalogue outage and restores their details on retry", async () => {
+    addToGuestCart(product.id, 1, product.quantity);
+    const fetchMock = vi.fn()
+      .mockImplementationOnce(async () => new Response(null, { status: 503 }))
+      .mockImplementationOnce(async () => Response.json([product]));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Cart />);
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not load cart products/i);
+    expect(screen.queryByText("Product unavailable")).toBeNull();
+    expect(getGuestCart()).toEqual([{ productId: product.id, quantity: 1 }]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("heading", { name: product.name })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   test("disables increasing a cart quantity at available stock", async () => {
     addToGuestCart(product.id, product.quantity, product.quantity);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({

@@ -1,5 +1,4 @@
 import { authenticatedFetch } from "./authenticatedFetch.js";
-import { catalogPreview } from "../data/catalogPreview.js";
 
 const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || ""
@@ -47,27 +46,6 @@ export async function getProductById(id, signal) {
 
   return response.json();
 }
-
-export async function getCatalogProducts(signal, sort) {
-  try {
-    return {
-      products: await getProducts(signal, sort),
-      source: "api",
-      apiError: "",
-    };
-  } catch (error) {
-    if (error.name === "AbortError") {
-      throw error;
-    }
-
-    return {
-      products: catalogPreview,
-      source: "spreadsheet-preview",
-      apiError: error.message,
-    };
-  }
-}
-
 
 export async function registerUser(userData) {
   let response;
