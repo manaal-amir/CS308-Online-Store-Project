@@ -95,7 +95,7 @@ describe("RatingSection", () => {
   test("a guest is invited to sign in and nothing is requested", () => {
     render(<RatingSection productId={7} />);
 
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in?returnTo=%2Fproduct%2F7");
     expect(screen.queryByRole("radio")).toBeNull();
     expect(getMyReview).not.toHaveBeenCalled();
   });

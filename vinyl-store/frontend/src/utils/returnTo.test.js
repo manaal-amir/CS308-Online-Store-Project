@@ -1,0 +1,71 @@
+// Tests for the return-after-sign-in helper.
+import { describe, expect, test } from "vitest";
+import { getSafeReturnTo, isSafeReturnTo, signInPath } from "./returnTo.js";
+
+describe("isSafeReturnTo", () => {
+  test.each([
+    "/checkout",
+    "/profile",
+    "/wishlist",
+    "/account-settings",
+    "/orders",
+    "/orders/12",
+    "/invoice/123",
+    "/manager",
+    "/manager/deliveries",
+    "/manager/catalogue",
+    "/product/7",
+    "/product/7/",
+    "/product/1234",
+  ])("allows %s", (path) => {
+    expect(isSafeReturnTo(path)).toBe(true);
+  });
+
+  test.each([
+    ["another site", "https://evil.example/product/7"],
+    ["a protocol-relative link", "//evil.example/product/7"],
+    ["a javascript link", "javascript:alert(1)"],
+    ["a product page with no id", "/product"],
+    ["a product page with a non-numeric id", "/product/abc"],
+    ["a product page with extra path", "/product/7/extra"],
+    ["a product page with a query", "/product/7?x=1"],
+    ["a product page with a hash", "/product/7#reviews"],
+    ["a product page after a prefix", "/evil/product/7"],
+    ["an unknown page", "/admin"],
+    ["an empty value", ""],
+  ])("rejects %s", (_label, path) => {
+    expect(isSafeReturnTo(path)).toBe(false);
+  });
+});
+
+describe("getSafeReturnTo", () => {
+  test("returns an allowed product path from the address", () => {
+    expect(getSafeReturnTo("?returnTo=%2Fproduct%2F7")).toBe("/product/7");
+  });
+
+  test("returns null for a path that is not allowed", () => {
+    expect(getSafeReturnTo("?returnTo=https%3A%2F%2Fevil.example")).toBeNull();
+    expect(getSafeReturnTo("?returnTo=%2Fproduct%2Fabc")).toBeNull();
+  });
+
+  test("returns null when there is no returnTo", () => {
+    expect(getSafeReturnTo("")).toBeNull();
+    expect(getSafeReturnTo("?expired=1")).toBeNull();
+  });
+
+  test("works when other parameters are present", () => {
+    expect(getSafeReturnTo("?expired=1&returnTo=%2Fproduct%2F7")).toBe("/product/7");
+  });
+});
+
+describe("signInPath", () => {
+  test("builds a sign-in address that returns to the page", () => {
+    expect(signInPath("/product/7")).toBe("/sign-in?returnTo=%2Fproduct%2F7");
+  });
+
+  test("builds an address that getSafeReturnTo can read back", () => {
+    const [, search] = signInPath("/product/42").split("?");
+
+    expect(getSafeReturnTo(`?${search}`)).toBe("/product/42");
+  });
+});
