@@ -30,18 +30,7 @@ import heroImage from "../assets/hero/hero.png";
 import "../styles/home.css";
 import "../styles/account.css";
 import { getUserProfile } from "../services/userProfileApi.js";
-
-//only allow known pages as returnTo, so the link can't send users to another site
-const ALLOWED_RETURN_PATHS = [
-  /^\/(?:checkout|profile|wishlist|account-settings|orders)$/,
-  /^\/(?:invoice|orders)\/\d+\/?$/,
-  /^\/manager(?:\/(?:deliveries|catalogue))?\/?$/,
-];
-
-function getSafeReturnTo() {
-  const returnTo = new URLSearchParams(window.location.search).get("returnTo") || "";
-  return ALLOWED_RETURN_PATHS.some((pattern) => pattern.test(returnTo)) ? returnTo : null;
-}
+import { getSafeReturnTo } from "../utils/returnTo.js";
 
 // These recommendations are unchanged from your original UI.
 // They are separate from the user's saved wishlist.
