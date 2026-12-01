@@ -151,16 +151,6 @@
   min-width: 0;
 }
 
-.catalog-preview-note {
-  margin: 0 0 16px;
-  padding: 9px 12px;
-  border-left: 2px solid var(--vinyl-accent);
-  background: var(--vinyl-surface);
-  color: var(--vinyl-ink);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
 .catalog-record {
   display: flex;
   height: 100%;

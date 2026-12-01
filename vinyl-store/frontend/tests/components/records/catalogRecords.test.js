@@ -1,4 +1,4 @@
-// Regression tests for preview cart blocking and normal API-product cart behavior.
+// Regression tests for live catalogue, filtering, and cart behavior.
 import assert from "node:assert/strict";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import React from "react";
@@ -12,11 +12,9 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import CatalogRecords, { CatalogCard, CatalogPreviewNotice } from "../../../src/components/records/catalogRecords.jsx";
+import CatalogRecords, { CatalogCard } from "../../../src/components/records/catalogRecords.jsx";
 import Shop from "../../../src/pages/shop.jsx";
-import { catalogPreview } from "../../../src/data/catalogPreview.js";
-import { addCatalogProductToCart } from "../../../src/utils/catalogCart.js";
-import { getGuestCart, resetGuestCartForTests } from "../../../src/utils/guestCart.js";
+import { addToGuestCart, getGuestCart, resetGuestCartForTests } from "../../../src/utils/guestCart.js";
 import { saveAuthSession } from "../../../src/utils/authSession.js";
 
 
@@ -38,38 +36,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("catalogRecords preview cart blocking", () => {
-  test("preview records show an explanation and a disabled Add to Cart button", () => {
-    const notice = renderToStaticMarkup(React.createElement(CatalogPreviewNotice));
-    const card = renderToStaticMarkup(
-      React.createElement(CatalogCard, { product, isPreview: true })
-    );
-
-    assert.match(
-      notice,
-      /Take a look around! These preview records are just for browsing and can’t be added to your cart/
-    );
-    assert.doesNotMatch(notice, /API|unavailable|trouble loading/i);
-    assert.match(card, /class="catalog-add-button"[^>]*disabled/);
-  });
-
-  test("preview records cannot change the guest cart, even through the cart handler", () => {
-    const added = addCatalogProductToCart(product, true);
-
-    assert.equal(added, false);
-    assert.deepEqual(getGuestCart(), []);
-  });
-
+describe("catalogue cart behavior", () => {
   test("real API products retain an enabled button and can be added to the guest cart", () => {
-    const card = renderToStaticMarkup(
-      React.createElement(CatalogCard, { product, isPreview: false })
-    );
-
-    assert.match(card, /class="catalog-add-button"(?![^>]*disabled)/);
-
-    const added = addCatalogProductToCart(product, false);
-
-    assert.equal(added, true);
+    render(React.createElement(CatalogCard, { product }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to Cart" }));
     assert.deepEqual(getGuestCart(), [{ productId: 17, quantity: 1 }]);
   });
 
@@ -83,7 +53,6 @@ describe("catalogRecords preview cart blocking", () => {
     const card = renderToStaticMarkup(
       React.createElement(CatalogCard, {
         product: ratedProduct,
-        isPreview: false,
       })
     );
 
@@ -174,25 +143,21 @@ describe("catalogRecords preview cart blocking", () => {
   test("catalog add button disables when the product stock is already in the cart", () => {
     localStorage.clear();
     resetGuestCartForTests();
-    addCatalogProductToCart(product, false);
-    addCatalogProductToCart(product, false);
-    addCatalogProductToCart(product, false);
+    addToGuestCart(product.id, 3, product.quantity);
 
     const { container } = render(
-      React.createElement(CatalogCard, { product, isPreview: false }),
+      React.createElement(CatalogCard, { product }),
     );
 
     expect(container.querySelector(".catalog-add-button").disabled).toBe(true);
     expect(container.querySelector(".catalog-add-button").textContent).toBe("Stock Limit Reached");
   });
 
-  test.each([0, -2])("out-of-stock products cannot be added through the cart handler (quantity %s)", (quantity) => {
-    localStorage.clear();
-    resetGuestCartForTests();
-    assert.throws(
-      () => addCatalogProductToCart({ ...product, quantity }, false),
-      /Product is out of stock/,
-    );
+  test.each([0, -2])("out-of-stock products cannot be added to the cart (quantity %s)", (quantity) => {
+    render(React.createElement(CatalogCard, { product: { ...product, quantity } }));
+    const button = screen.getByRole("button", { name: "Out of Stock" });
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
     assert.deepEqual(getGuestCart(), []);
   });
 });
@@ -520,16 +485,60 @@ describe("catalog popularity sorting", () => {
     expect(namesIn(container)).toEqual(["Latest Cheap", "Latest Expensive"]);
   });
 
-  test("keeps spreadsheet preview order when the popularity request falls back", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("API unavailable")));
+  test("shows an error without products and retries the same sort after a network failure", async () => {
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new Error("API unavailable"))
+      .mockImplementationOnce(async () => Response.json([product]));
+    vi.stubGlobal("fetch", fetchMock);
 
-    const { container } = render(
-      React.createElement(CatalogRecords, { sort: "popularity" }),
-    );
+    render(React.createElement(CatalogRecords, { sort: "popularity" }));
 
-    await waitFor(() => {
-      expect(container.querySelector(".catalog-preview-note")).not.toBeNull();
-    });
-    expect(namesIn(container)).toEqual(catalogPreview.map(({ name }) => name));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not load records/i);
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Add to Cart" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("link", { name: "View Test Record" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/products?sort=popularity",
+      "/api/products?sort=popularity",
+    ]);
   });
+});
+
+test("Shop shows a retry option for an HTTP error and displays only records returned after recovery", async () => {
+  const fetchMock = vi.fn()
+    .mockImplementationOnce(async () => new Response(null, { status: 503 }))
+    .mockImplementationOnce(async () => Response.json([{ ...product, name: "Recovered Record", price: 20000 }]));
+  vi.stubGlobal("fetch", fetchMock);
+  render(React.createElement(Shop));
+
+  expect((await screen.findByRole("alert")).textContent).toMatch(/could not load records/i);
+  expect(screen.queryAllByRole("article")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+  expect(await screen.findByRole("link", { name: "View Recovered Record" })).toBeTruthy();
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByRole("slider", { name: /maximum price/i }).valueAsNumber).toBe(20000);
+});
+
+test("Shop lets shoppers retry again if the catalogue is still unavailable", async () => {
+  const fetchMock = vi.fn()
+    .mockImplementationOnce(async () => new Response(null, { status: 503 }))
+    .mockImplementationOnce(async () => new Response(null, { status: 503 }))
+    .mockImplementationOnce(async () => Response.json([{ ...product, name: "Live Record" }]));
+  vi.stubGlobal("fetch", fetchMock);
+  render(React.createElement(Shop));
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not load records/i);
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Add to Cart" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  }
+
+  expect(await screen.findByRole("link", { name: "View Live Record" })).toBeTruthy();
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.queryByRole("alert")).toBeNull();
 });
