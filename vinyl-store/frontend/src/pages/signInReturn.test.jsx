@@ -63,6 +63,19 @@ describe("after signing in", () => {
     expect(getAuthSession()?.token).toBe("jwt-test-token");
   });
 
+  test.each(["/manager/comments", "/manager/invoices", "/manager/genres"])(
+    "a manager whose session expired on %s goes back to that staff page",
+    async (page) => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(authenticated)));
+      const assign = stubLocation(`?expired=1&returnTo=${encodeURIComponent(page)}`);
+      render(<Account />);
+
+      await signIn();
+
+      await waitFor(() => expect(assign).toHaveBeenCalledWith(page));
+    },
+  );
+
   test("a returnTo that is not an allowed page is ignored", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(authenticated)));
     const assign = stubLocation("?returnTo=https%3A%2F%2Fevil.example%2Fproduct%2F7");
