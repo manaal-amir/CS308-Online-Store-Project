@@ -1,0 +1,166 @@
+// The shop's genre filter is built from the loaded products, not a fixed list.
+import React from "react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import Shop from "./shop.jsx";
+import { getProducts } from "../services/api.js";
+
+vi.mock("../services/api.js", () => ({ getProducts: vi.fn() }));
+vi.mock("../components/layout/navBar.jsx", () => ({ default: () => <nav /> }));
+vi.mock("../components/layout/footer.jsx", () => ({ default: () => <footer /> }));
+
+function product(id, name, genre, category = "Vinyl") {
+  return {
+    id,
+    name,
+    price: 1000 + id,
+    quantity: 5,
+    genre: genre ? { name: genre } : null,
+    category: { name: category },
+    artist: { name: "Artist" },
+    imageUrl: null,
+    createdAt: "2026-11-20T10:00:00.000Z",
+  };
+}
+
+function genreFilter() {
+  return screen.getByRole("button", { name: /^Genre/ }).closest("section");
+}
+
+function genreNames() {
+  return within(genreFilter())
+    .queryAllByRole("checkbox")
+    .map((box) => box.closest("label").textContent.trim());
+}
+
+// A record's name appears more than once on its card (title and cover), so count matches.
+function isShown(name) {
+  return screen.queryAllByText(name).length > 0;
+}
+
+async function catalogueLoaded() {
+  await waitFor(() => expect(screen.queryByText("Loading records…")).toBeNull());
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  sessionStorage.clear();
+  window.history.pushState({}, "", "/shop");
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ items: [] }) })));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("Shop genre filter", () => {
+  test("lists the genres of the loaded products, sorted", async () => {
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz"),
+      product(2, "Abbey Road", "Rock"),
+      product(3, "Blue Train", "Jazz"),
+    ]);
+    render(<Shop />);
+
+    await catalogueLoaded();
+
+    expect(genreNames()).toEqual(["Jazz", "Rock"]);
+  });
+
+  test("a genre added by a product manager appears", async () => {
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz"),
+      product(2, "Mississippi Blues", "Blues"),
+    ]);
+    render(<Shop />);
+
+    await catalogueLoaded();
+
+    expect(genreNames()).toEqual(["Blues", "Jazz"]);
+  });
+
+  test("genres from the old fixed list are not shown when no record uses them", async () => {
+    getProducts.mockResolvedValue([product(1, "Kind of Blue", "Jazz")]);
+    render(<Shop />);
+
+    await catalogueLoaded();
+
+    expect(genreNames()).toEqual(["Jazz"]);
+    for (const old of ["Pop", "Rock", "Classical", "Hip-Hop/Rap", "Electronic"]) {
+      expect(within(genreFilter()).queryByText(old)).toBeNull();
+    }
+  });
+
+  test("ticking a genre shows only that genre's records", async () => {
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz"),
+      product(2, "Abbey Road", "Rock"),
+    ]);
+    render(<Shop />);
+    await catalogueLoaded();
+
+    fireEvent.click(within(genreFilter()).getByLabelText("Rock"));
+
+    await waitFor(() => expect(isShown("Kind of Blue")).toBe(false));
+    expect(isShown("Abbey Road")).toBe(true);
+  });
+
+  test("a new genre can be used to filter right away", async () => {
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz"),
+      product(2, "Mississippi Blues", "Blues"),
+    ]);
+    render(<Shop />);
+    await catalogueLoaded();
+
+    fireEvent.click(within(genreFilter()).getByLabelText("Blues"));
+
+    await waitFor(() => expect(isShown("Kind of Blue")).toBe(false));
+    expect(isShown("Mississippi Blues")).toBe(true);
+  });
+
+  test("a genre that was ticked and then removed no longer hides everything", async () => {
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz"),
+      product(2, "Abbey Road", "Rock"),
+    ]);
+    render(<Shop />);
+    await catalogueLoaded();
+    fireEvent.click(within(genreFilter()).getByLabelText("Rock"));
+    await waitFor(() => expect(isShown("Kind of Blue")).toBe(false));
+
+    // The product manager removes Rock, so no record has that genre any more.
+    getProducts.mockResolvedValue([product(1, "Kind of Blue", "Jazz")]);
+    fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "popularity" } });
+
+    await waitFor(() => expect(genreNames()).toEqual(["Jazz"]));
+    expect(isShown("Kind of Blue")).toBe(true);
+  });
+
+  test("shows no genre checkboxes when no record has a genre", async () => {
+    getProducts.mockResolvedValue([product(1, "Untitled", null)]);
+    render(<Shop />);
+
+    await catalogueLoaded();
+
+    expect(genreNames()).toEqual([]);
+  });
+
+  test("the format filter still comes from the loaded products", async () => {
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz", "Vinyl"),
+      product(2, "Blue Train", "Jazz", "Box set"),
+    ]);
+    render(<Shop />);
+
+    await catalogueLoaded();
+
+    const format = screen.getByRole("button", { name: /^Format/ }).closest("section");
+    expect(within(format).getAllByRole("checkbox").map((box) => box.closest("label").textContent.trim())).toEqual([
+      "Box set",
+      "Vinyl",
+    ]);
+  });
+});
