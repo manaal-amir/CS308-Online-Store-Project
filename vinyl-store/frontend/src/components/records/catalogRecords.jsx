@@ -28,11 +28,11 @@ function formatPrice(value) {
 export default function CatalogRecords({
   genres = [],
   categories = [],
-  onCategoriesLoaded,
+  onCatalogueLoaded,
   genre,
   sort = "newest",
   stockStatus = "all",
-  maxPrice = 14990,
+  maxPrice = Infinity,
   search = "",
 }) {
   const [products, setProducts] = useState([]);
@@ -57,9 +57,20 @@ export default function CatalogRecords({
         if (controller.signal.aborted) return;
 
         setProducts(items);
-        onCategoriesLoaded?.([...new Set(
-          items.map((item) => getRelationName(item.category)).filter(Boolean),
-        )].sort((a, b) => a.localeCompare(b)));
+        if (onCatalogueLoaded) {
+          const categories = new Set();
+          let priceCeiling = 0;
+          for (const item of items) {
+            const category = getRelationName(item.category);
+            if (category) categories.add(category);
+            const price = Number(item.price);
+            if (Number.isFinite(price)) priceCeiling = Math.max(priceCeiling, price);
+          }
+          onCatalogueLoaded({
+            categories: [...categories].sort((a, b) => a.localeCompare(b)),
+            priceCeiling,
+          });
+        }
         setIsPreview(source === "spreadsheet-preview");
         setErrorMessage(apiError);
         setStatus("ready");
@@ -72,7 +83,7 @@ export default function CatalogRecords({
       });
 
     return () => controller.abort();
-  }, [isPopularitySort, onCategoriesLoaded]);
+  }, [isPopularitySort, onCatalogueLoaded]);
 
   const records = useMemo(() => {
     const selectedGenres = genre ? [genre] : genres;
