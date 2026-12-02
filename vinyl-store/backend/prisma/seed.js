@@ -994,34 +994,44 @@ async function main() {
       where: { userId: customer.id, status: "DELIVERED" },
     });
 
-    if (!existingDelivered) {
-      await prisma.order.create({
-        data: {
-          userId: customer.id,
-          status: "DELIVERED",
-          totalPrice: laWoman.price,
-          deliveryAddress: "Test Street 1, Istanbul",
-          cardLast4: "4242",
-          items: {
-            create: [
-              {
-                productId: laWoman.id,
-                quantity: 1,
-                unitPrice: laWoman.price,
-                unitCost: Number(laWoman.price) / 2,
-              },
-            ],
-          },
-          payment: {
-            create: {
-              amount: laWoman.price,
-              status: "SUCCESSFUL",
+      if (!existingDelivered) {
+    const deliveredOrder = await prisma.order.create({
+      data: {
+        userId: customer.id,
+        status: "DELIVERED",
+        totalPrice: laWoman.price,
+        deliveryAddress: "Test Street 1, Istanbul",
+        cardLast4: "4242",
+        items: {
+          create: [
+            {
+              productId: laWoman.id,
+              quantity: 1,
+              unitPrice: laWoman.price,
+              unitCost: Number(laWoman.price) / 2,
             },
+          ],
+        },
+        payment: {
+          create: {
+            amount: laWoman.price,
+            status: "SUCCESSFUL",
           },
         },
-      });
-      console.log("Seeded a DELIVERED order for the test customer (L.A. Woman)");
-    } else {
+      },
+    });
+
+    // Add the invoice for the demo
+    await prisma.invoice.create({
+      data: {
+        invoiceNumber: `INV-SEED-${deliveredOrder.id}`,
+        totalAmount: deliveredOrder.totalPrice,
+        orderId: deliveredOrder.id,
+      },
+    });
+
+    console.log("Seeded a DELIVERED order with an invoice for the test customer");
+  } else {
       console.log("Delivered order already exists for the test customer");
     }
   } else {
