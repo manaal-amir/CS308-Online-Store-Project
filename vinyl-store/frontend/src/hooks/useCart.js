@@ -47,7 +47,7 @@ export default function useCart() {
 
   const [error, setError] = useState("");
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (showLoading = true) => {
     const currentSession = getAuthSession();
     setSession(currentSession);
 
@@ -61,7 +61,7 @@ export default function useCart() {
       return guestItems;
     }
 
-    setLoading(true);
+    if (showLoading) setLoading(true);
     setError("");
 
     let mergeError = "";
@@ -110,7 +110,7 @@ export default function useCart() {
 
       throw requestError;
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, []);
 

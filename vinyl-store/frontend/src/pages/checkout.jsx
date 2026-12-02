@@ -6,6 +6,7 @@ import { validateCheckout } from "../utils/checkoutValidation.js";
 import { createOrder } from "../services/api.js";
 import { getAuthSession, expireAuthSession } from "../utils/authSession.js";
 import { getAuthenticatedCart } from "../services/cartApi.js";
+import { getUserProfile } from "../services/userProfileApi.js";
 import { formatPrice } from "../utils/productFormat.js";
 import "../styles/home.css";
 import "../styles/checkout.css";
@@ -27,6 +28,9 @@ export default function Checkout() {
     const [cart, setCart] = useState(null);
     const [cartLoading, setCartLoading] = useState(true);
     const [cartError, setCartError] = useState("");
+    const [stockConflict, setStockConflict] = useState("");
+    const [addressLoading, setAddressLoading] = useState(true);
+    const [addressLoadError, setAddressLoadError] = useState(false);
 
     useEffect(() => {
         const session = getAuthSession();
@@ -42,6 +46,22 @@ export default function Checkout() {
         }
 
         const controller = new AbortController();
+
+        getUserProfile(session.token, controller.signal)
+            .then((profile) => {
+                if (!controller.signal.aborted) {
+                    setForm((previous) => ({
+                        ...previous,
+                        address: profile.homeAddress?.trim() || "",
+                    }));
+                }
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setAddressLoadError(true);
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setAddressLoading(false);
+            });
 
         getAuthenticatedCart(session.token, controller.signal)
             .then((data) => {
@@ -92,11 +112,16 @@ export default function Checkout() {
         if (
             isSubmitting ||
             orderResult ||
+            addressLoading ||
             cartLoading ||
             cartError ||
+            stockConflict ||
             !cart?.items?.length
         ) return;
         const validationErrors = validateCheckout(form);
+        if (!form.address.trim()) {
+            validationErrors.address = "Enter a delivery address.";
+        }
         setErrors(validationErrors);
 
         if (Object.keys(validationErrors).length > 0) {
@@ -146,6 +171,23 @@ export default function Checkout() {
                 return;
             }
 
+            if (error.status === 409) {
+                setStockConflict(error.message);
+                setForm((previous) => ({ ...previous, cardNumber: "", cvv: "" }));
+                try {
+                    const currentCart = await getAuthenticatedCart(session.token);
+                    const soldOut = currentCart.items.filter((item) => item.stock === 0);
+                    if (soldOut.length) {
+                        setStockConflict(
+                            `Out of stock: ${soldOut.map((item) => item.name).join(", ")}`
+                        );
+                    }
+                } catch {
+                    // Keep the original checkout error if the cart cannot be refreshed.
+                }
+                return;
+            }
+
             setErrors({
                 submit: error.message || "Checkout failed. Please try again.",
             });
@@ -173,7 +215,7 @@ export default function Checkout() {
 
                                 <div className="checkout-field">
                                     <label htmlFor="address">
-                                        Delivery Address (Optional)
+                                        Delivery Address
                                     </label>
                                     <textarea
                                         id="address"
@@ -182,7 +224,16 @@ export default function Checkout() {
                                         onChange={handleChange}
                                         placeholder="Street address, city, postal code"
                                         rows={3}
+                                        autoComplete="street-address"
+                                        maxLength={300}
+                                        disabled={addressLoading}
+                                        required
                                     />
+                                    {addressLoading && <p role="status">Loading your saved address…</p>}
+                                    {addressLoadError && <p role="status">Could not load your saved address. Enter it to continue.</p>}
+                                    {errors.address && (
+                                        <span className="checkout-error" role="alert">{errors.address}</span>
+                                    )}
                                 </div>
                             </section>
 
@@ -334,6 +385,11 @@ export default function Checkout() {
                                     {errors.submit}
                                 </p>
                             )}
+                            {stockConflict && (
+                                <p className="checkout-error" role="alert">
+                                    {stockConflict}. You weren’t charged. <a href="/cart">Return to your cart</a>
+                                </p>
+                            )}
 
                             {orderResult && (
                                 <div className="checkout-success" role="status">
@@ -356,8 +412,10 @@ export default function Checkout() {
                                 disabled={
                                     isSubmitting ||
                                     Boolean(orderResult) ||
+                                    addressLoading ||
                                     cartLoading ||
                                     Boolean(cartError) ||
+                                    Boolean(stockConflict) ||
                                     !cart?.items?.length
                                 }
                             >

@@ -20,14 +20,16 @@ import PendingComments from "./pages/pendingComments.jsx";
 
 function App() {
   useEffect(() => monitorAuthSession(() => {
-    const { pathname } = window.location;
+    const pathname = currentPath();
     if (!/^\/(?:checkout|profile|wishlist|account-settings|orders(?:\/\d+)?|invoice\/\d+|manager(?:\/.*)?)\/?$/.test(pathname)) return;
 
     const query = new URLSearchParams({ expired: "1", returnTo: pathname });
     window.location.replace(`/sign-in?${query}`);
   }), []);
 
-  const path = window.location.pathname;
+  // "/manager/catalogue/" and "/manager/catalogue" are the same page, so drop a
+  // trailing slash before matching routes (the root "/" stays as it is).
+  const path = currentPath();
   const genre = new URLSearchParams(window.location.search).get("genre");
 
   if (path === "/about" || path === "/about/") {
@@ -95,6 +97,10 @@ function App() {
   }
 
   return <Home />;
+}
+
+function currentPath() {
+  return window.location.pathname.replace(/(.)\/+$/, "$1");
 }
 
 export default App;

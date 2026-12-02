@@ -30,7 +30,15 @@ import heroImage from "../assets/hero/hero.png";
 import "../styles/home.css";
 import "../styles/account.css";
 import { getUserProfile } from "../services/userProfileApi.js";
-import { getSafeReturnTo } from "../utils/returnTo.js";
+import { getSafeReturnTo, signInPath } from "../utils/returnTo.js";
+
+// Matches the backend's register rule (bcrypt only uses the first 72 bytes).
+const MAX_PASSWORD_BYTES = 72;
+
+// "/sign-in/" and "/sign-in" are the same page.
+function currentPath() {
+  return window.location.pathname.replace(/(.)\/+$/, "$1");
+}
 
 // These recommendations are unchanged from your original UI.
 // They are separate from the user's saved wishlist.
@@ -90,7 +98,7 @@ function productToWishlistRecord(product) {
 }
 
 export default function Account() {
-  const [path, setPath] = useState(window.location.pathname);
+  const [path, setPath] = useState(currentPath);
   const [session, setSession] = useState(getAuthSession);
   const [wishlist, setWishlist] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState(false);
@@ -104,7 +112,7 @@ export default function Account() {
 
   useEffect(() => {
     function handleNavigation() {
-      setPath(window.location.pathname);
+      setPath(currentPath());
     }
 
     window.addEventListener("popstate", handleNavigation);
@@ -189,6 +197,9 @@ export default function Account() {
 
   async function handleRegister(event) {
     event.preventDefault();
+    // A double click would otherwise send two sign-ups, and the second one's
+    // "email already registered" error would replace the success message.
+    if (isSubmitting) return;
     setNotice("");
 
     const form = event.currentTarget;
@@ -204,6 +215,13 @@ export default function Account() {
       return;
     }
 
+    // Same limit as the backend: bcrypt only reads the first 72 bytes, and
+    // letters such as "ğ" or emoji take more than one byte each.
+    if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
+      setNotice("Password is too long. Please use a shorter password.");
+      return;
+    }
+
     const userData = {
       name: String(formData.get("name") || "").trim(),
       lastname: String(formData.get("lastname") || "").trim(),
@@ -215,6 +233,19 @@ export default function Account() {
       password,
     };
 
+    for (const [field, label] of [
+      ["name", "First name"],
+      ["lastname", "Last name"],
+      ["taxId", "Tax ID"],
+      ["homeAddress", "Home address"],
+    ]) {
+      if (!userData[field]) {
+        setNotice(`${label} is required.`);
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
     try {
       await registerUser(userData);
       setNotice(
@@ -228,6 +259,8 @@ export default function Account() {
         error.message ||
         "Registration failed. Please try again."
       );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -326,6 +359,7 @@ export default function Account() {
         <AuthPage
           mode="create-account"
           notice={notice}
+          isSubmitting={isSubmitting}
           onSubmit={handleRegister}
           onNotice={setNotice}
         />
@@ -340,7 +374,7 @@ export default function Account() {
             <p>Sign in to view your account.</p>
             <a
               className="account-primary-button"
-              href="/sign-in"
+              href={signInPath(path)}
             >
               Sign in
             </a>
@@ -508,6 +542,7 @@ function AuthPage({
                   name="name"
                   autoComplete="given-name"
                   placeholder="Your first name"
+                  maxLength={100}
                   required
                 />
 
@@ -519,6 +554,7 @@ function AuthPage({
                   name="lastname"
                   autoComplete="family-name"
                   placeholder="Your last name"
+                  maxLength={100}
                   required
                 />
 
@@ -530,6 +566,7 @@ function AuthPage({
                   name="taxId"
                   type="text"
                   placeholder="Your tax ID"
+                  maxLength={20}
                   required
                 />
 
@@ -541,6 +578,7 @@ function AuthPage({
                   name="homeAddress"
                   autoComplete="street-address"
                   placeholder="Your home address"
+                  maxLength={300}
                   required
                 />
               </>
@@ -555,6 +593,7 @@ function AuthPage({
               type="email"
               autoComplete="email"
               placeholder="Your email address"
+              maxLength={254}
               required
             />
 
@@ -575,7 +614,8 @@ function AuthPage({
                   ? "Your password"
                   : "Create a password"
               }
-              minLength="8"
+              // Only new passwords need 8 characters; the login API has no minimum.
+              minLength={isSignIn ? undefined : 8}
               required
             />
 
@@ -626,7 +666,7 @@ function AuthPage({
               disabled={isSubmitting}
             >
               {isSubmitting
-                ? "Signing in…"
+                ? isSignIn ? "Signing in…" : "Creating account…"
                 : isSignIn
                   ? "Log in"
                   : "Create Account"}

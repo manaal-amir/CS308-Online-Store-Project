@@ -11,7 +11,6 @@
 .product-add-button:focus-visible,
 .account-primary-button:focus-visible,
 .vinyl-button:focus-visible,
-.newsletter-form button:focus-visible,
 .cart-empty a:focus-visible {
   outline-color: var(--vinyl-cream);
   box-shadow: 0 0 0 1px var(--vinyl-burgundy);
@@ -21,7 +20,6 @@
 .product-add-button,
 .account-primary-button,
 .vinyl-button,
-.newsletter-form button,
 .cart-empty a {
   border: 1px solid transparent;
   border-radius: 7px;
@@ -35,7 +33,6 @@
 .product-add-button:hover:not(:disabled),
 .account-primary-button:hover:not(:disabled),
 .vinyl-button:hover,
-.newsletter-form button:hover,
 .cart-empty a:hover {
   background: #5E091F;
   transform: translateY(-1px);
@@ -45,7 +42,6 @@
 .product-add-button:active:not(:disabled),
 .account-primary-button:active:not(:disabled),
 .vinyl-button:active,
-.newsletter-form button:active,
 .cart-empty a:active {
   transform: translateY(0);
 }

@@ -197,7 +197,6 @@ function CatalogCardContent({
 }) {
   const saved = wishlist?.savedIds.includes(String(product.id)) ?? false;
   const [cartError, setCartError] = useState("");
-  const [wishlistError, setWishlistError] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const addInProgress = useRef(false);
   const { items: cart, add, loading: cartLoading, isAuthenticated } = cartState;
