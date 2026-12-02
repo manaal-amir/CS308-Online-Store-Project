@@ -27,4 +27,22 @@ describe("AverageRating", () => {
 
     expect(container.textContent).toBe("");
   });
+
+
+  test("shows No ratings yet when averageRating is null and ratingCount is zero", () => {
+    render(
+      <AverageRating averageRating={null} ratingCount={0} />
+    );
+
+    expect(screen.getByText("No ratings yet")).toBeTruthy();
+  });
+
+  test("does not invent a rating when averageRating is null but reviews exist", () => {
+    const { container } = render(
+      <AverageRating averageRating={null} ratingCount={3} />
+    );
+
+    expect(container.textContent).toBe("");
+  });
+
 });
