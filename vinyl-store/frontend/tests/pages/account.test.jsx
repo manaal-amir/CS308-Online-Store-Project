@@ -11,7 +11,6 @@ import {
 import Account from "../../src/pages/account.jsx";
 import { addToGuestCart, getGuestCart, resetGuestCartForTests } from "../../src/utils/guestCart.js";
 import { getAuthSession, saveAuthSession } from "../../src/utils/authSession.js";
-import { toggleLocalWishlist } from "../../src/utils/localWishlist.js";
 import { formatPrice } from "../../src/utils/productFormat.js";
 
 const authenticated = {
@@ -208,56 +207,367 @@ test("a product manager sees staff tools and personal details without customer n
   expect(fetchMock.mock.calls.some(([url]) => url === "/api/orders")).toBe(false);
 });
 
+
 describe("account wishlist", () => {
-  const savedProduct = {
-    id: 17,
+  const savedItem = {
+    productId: 17,
     name: "Test Record",
-    artist: { name: "Test Artist" },
+    model: "Vinyl",
+    artist: "Test Artist",
     price: 1234.5,
     imageUrl: null,
+    stock: 5,
+    addedAt: "2026-11-27T10:00:00.000Z",
   };
 
-  test("loads matching product data and current price from a products object response", async () => {
+  function mockWishlistApi({
+    items = [savedItem],
+    loadError = null,
+    removeError = null,
+  } = {}) {
+    const fetchMock = vi.fn(async (url, options = {}) => {
+      const method = options.method || "GET";
+
+      if (url === "/api/cart" && method === "GET") {
+        return response({
+          items: [],
+          itemCount: 0,
+          total: 0,
+        });
+      }
+
+      if (url === "/api/wishlist" && method === "GET") {
+        if (loadError) {
+          return response(
+            { error: loadError },
+            false,
+            503
+          );
+        }
+
+        return response({ items });
+      }
+
+      if (
+        url === "/api/wishlist/17" &&
+        method === "DELETE"
+      ) {
+        if (removeError) {
+          return response(
+            { error: removeError },
+            false,
+            503
+          );
+        }
+
+        return response({
+          productId: 17,
+          removed: true,
+        });
+      }
+
+      throw new Error(
+        `Unexpected request: ${method} ${url}`
+      );
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  function openWishlist() {
     saveAuthSession(authenticated, true);
-    toggleLocalWishlist(savedProduct.id);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
-      response({ products: [savedProduct] }),
-    ));
     window.history.pushState({}, "", "/wishlist");
+    return render(<Account />);
+  }
 
-    render(<Account />);
+  test("loads saved records from the wishlist API", async () => {
+    const fetchMock = mockWishlistApi();
 
-    expect(await screen.findByRole("heading", { name: "Test Record" })).toBeTruthy();
+    openWishlist();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Test Record",
+      })
+    ).toBeTruthy();
+
     expect(screen.getByText("Test Artist")).toBeTruthy();
-    expect(screen.getByText(formatPrice(savedProduct.price))).toBeTruthy();
-    expect(screen.getByRole("link", { name: "View Product" }).getAttribute("href"))
-      .toBe("/product/17");
-    expect(document.querySelector(".record-artwork")).toBeTruthy();
+
+    expect(
+      screen.getByText(formatPrice(savedItem.price))
+    ).toBeTruthy();
+
+    expect(
+      screen
+        .getByRole("link", { name: "View Product" })
+        .getAttribute("href")
+    ).toBe("/product/17");
+
+    expect(
+      document.querySelector(".record-artwork")
+    ).toBeTruthy();
+
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, options]) =>
+          url === "/api/wishlist" &&
+          options?.headers?.Authorization ===
+          "Bearer jwt-test-token"
+      )
+    ).toBe(true);
   });
 
-  test("shows the empty wishlist for a signed-in user with no saved products", async () => {
+  test("shows the empty wishlist when the API returns no items", async () => {
+    mockWishlistApi({ items: [] });
+
+    openWishlist();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Your wishlist is waiting.",
+      })
+    ).toBeTruthy();
+  });
+
+  test("shows an error when loading the wishlist fails", async () => {
+    mockWishlistApi({
+      loadError: "Wishlist unavailable",
+    });
+
+    openWishlist();
+
+    expect(
+      (await screen.findByRole("alert")).textContent
+    ).toContain(
+      "Wishlist request failed: Wishlist unavailable"
+    );
+
+    expect(
+      screen.queryByRole("heading", {
+        name: "Test Record",
+      })
+    ).toBeNull();
+
+    expect(
+      screen.queryByRole("heading", {
+        name: "Your wishlist is waiting.",
+      })
+    ).toBeNull();
+  });
+
+  test("removes a saved record through the API", async () => {
+    const fetchMock = mockWishlistApi();
+
+    openWishlist();
+
+    const removeButton = await screen.findByRole(
+      "button",
+      { name: "Remove Test Record from wishlist" }
+    );
+
+    fireEvent.click(removeButton);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Your wishlist is waiting.",
+      })
+    ).toBeTruthy();
+
+    expect(
+      screen.queryByRole("heading", {
+        name: "Test Record",
+      })
+    ).toBeNull();
+
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, options]) =>
+          url === "/api/wishlist/17" &&
+          options?.method === "DELETE" &&
+          options?.headers?.Authorization ===
+          "Bearer jwt-test-token"
+      )
+    ).toBe(true);
+  });
+
+  test("keeps the record when removal fails", async () => {
+    const fetchMock = mockWishlistApi({
+      removeError: "Removal failed",
+    });
+
+    openWishlist();
+
+    const removeButton = await screen.findByRole(
+      "button",
+      { name: "Remove Test Record from wishlist" }
+    );
+
+    fireEvent.click(removeButton);
+
+    expect(
+      (await screen.findByRole("alert")).textContent
+    ).toContain("Removal failed");
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Test Record",
+      })
+    ).toBeTruthy();
+
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, options]) =>
+          url === "/api/wishlist/17" &&
+          options?.method === "DELETE"
+      )
+    ).toBe(true);
+
+    await waitFor(() => {
+      expect(removeButton.disabled).toBe(false);
+    });
+  });
+
+
+  test("displays product artwork provided by the wishlist API", async () => {
+    mockWishlistApi({
+      items: [
+        {
+          ...savedItem,
+          imageUrl: "/product-images/test-record.png",
+        },
+      ],
+    });
+
+    openWishlist();
+
+    const image = await screen.findByRole("img", {
+      name: "Test Record cover",
+    });
+
+    expect(image.getAttribute("src")).toBe(
+      "/product-images/test-record.png"
+    );
+  });
+
+
+  test("sorts wishlist records by date, artist, and price", async () => {
+    mockWishlistApi({
+      items: [
+        {
+          ...savedItem,
+          productId: 17,
+          name: "Older Record",
+          artist: "Z Artist",
+          price: 200,
+          addedAt: "2026-11-20T10:00:00.000Z",
+        },
+        {
+          ...savedItem,
+          productId: 18,
+          name: "Newer Record",
+          artist: "A Artist",
+          price: 500,
+          addedAt: "2026-11-27T10:00:00.000Z",
+        },
+      ],
+    });
+
+    openWishlist();
+
+    await screen.findByRole("heading", {
+      name: "Newer Record",
+    });
+
+    const titles = () =>
+      Array.from(
+        document.querySelectorAll(".wishlist-card h2")
+      ).map((element) => element.textContent);
+
+    expect(titles()).toEqual([
+      "Newer Record",
+      "Older Record",
+    ]);
+
+    const sortSelect = screen.getByLabelText("Sort by");
+
+    fireEvent.change(sortSelect, {
+      target: { value: "artist" },
+    });
+
+    expect(titles()).toEqual([
+      "Newer Record",
+      "Older Record",
+    ]);
+
+    fireEvent.change(sortSelect, {
+      target: { value: "price" },
+    });
+
+    expect(titles()).toEqual([
+      "Older Record",
+      "Newer Record",
+    ]);
+  });
+
+  test("profile overview displays the backend wishlist count", async () => {
     saveAuthSession(authenticated, true);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ products: [] })));
-    window.history.pushState({}, "", "/wishlist");
+
+    const fetchMock = vi.fn(async (url) => {
+      if (url === "/api/wishlist") {
+        return response({
+          items: [savedItem],
+        });
+      }
+
+      if (url === "/api/users/me") {
+        return response({
+          ...authenticated.user,
+          name: "Test",
+          lastname: "Member",
+          homeAddress: "Test Street",
+        });
+      }
+
+      if (url === "/api/orders") {
+        return response({ orders: [] });
+      }
+
+      if (url === "/api/cart") {
+        return response({
+          items: [],
+          itemCount: 0,
+          total: 0,
+        });
+      }
+
+      throw new Error(`Unexpected request: ${url}`);
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    window.history.pushState({}, "", "/profile");
 
     render(<Account />);
 
-    expect(await screen.findByRole("heading", { name: "Your wishlist is waiting." }))
-      .toBeTruthy();
-  });
+    await waitFor(() => {
+      const wishlistStat = screen
+        .getByText("Records saved for later")
+        .closest(".account-stat-card");
 
-  test("reports product API failures instead of showing invented wishlist data", async () => {
-    saveAuthSession(authenticated, true);
-    toggleLocalWishlist(savedProduct.id);
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Catalog unavailable")));
-    window.history.pushState({}, "", "/wishlist");
+      expect(
+        within(wishlistStat).getByText("1")
+      ).toBeTruthy();
+    });
 
-    render(<Account />);
-
-    expect((await screen.findByRole("alert")).textContent)
-      .toContain("Could not load your wishlist: Catalog unavailable");
+    expect(
+      fetchMock.mock.calls.some(
+        ([url]) => url === "/api/wishlist"
+      )
+    ).toBe(true);
   });
 });
+
 
 describe("account settings profile data", () => {
   test("loads the actual profile when the login session contains only basic identity", async () => {

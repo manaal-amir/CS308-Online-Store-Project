@@ -1026,3 +1026,12 @@
     margin: 4px 0 0;
   }
 }
+
+.wishlist-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: inherit;
+}
