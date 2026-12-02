@@ -1,54 +1,28 @@
-import { useState } from "react";
-
+// The newsletter service has no backend yet, so this section only announces it.
+// Do not collect email addresses here until a subscription endpoint exists.
 export default function NewsLetter() {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    setSubmitted(true);
-  }
-
   return (
-    <section className="newsletter-section" id="newsletter">
+    <section
+      className="newsletter-section"
+      id="newsletter"
+      aria-labelledby="newsletter-heading"
+    >
       <div className="section-inner">
         <span className="eyebrow">
           STAY IN THE GROOVE
         </span>
 
-        <h2>Good music. Straight to your inbox.</h2>
+        <h2 id="newsletter-heading">Good music. Straight to your inbox.</h2>
 
         <p>
-          New drops, hidden gems, and stories worth sharing. Join our magazine newsletter!
+          New drops, hidden gems, and stories worth sharing. Our magazine
+          newsletter is on its way.
         </p>
 
-        <form
-          className="newsletter-form"
-          onSubmit={handleSubmit}
-        >
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setSubmitted(false);
-            }}
-            placeholder="Your email address"
-            aria-label="Email address"
-            required
-          />
-
-          <button type="submit">
-            SUBSCRIBE →
-          </button>
-        </form>
-
-        {submitted && (
-          <p className="form-note" role="status">
-            Newsletter sign-up will be available
-            when the service is connected.
-          </p>
-        )}
+        <p className="newsletter-coming-soon">
+          <span className="coming-soon-badge">COMING SOON</span>
+          <span>Sign-ups will open here once the newsletter launches.</span>
+        </p>
       </div>
     </section>
   );

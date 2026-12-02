@@ -1,20 +1,18 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { getProducts } from "../services/api.js";
 import useCart from "../hooks/useCart.js";
 import { getCheckoutDestination } from "../utils/checkoutNavigation.js";
+import { formatPrice } from "../utils/productFormat.js";
 
 import "../styles/home.css";
 import "../styles/cart.css";
 
-function formatPrice(value) {
-    return new Intl.NumberFormat("tr-TR", {
-        style: "currency",
-        currency: "TRY",
-        maximumFractionDigits: 2,
-    }).format(Number(value));
+function availableStock(item) {
+    const stock = Number(item.quantity);
+    return Number.isInteger(stock) && stock > 0 ? stock : 0;
 }
 
 export default function Cart() {
@@ -25,31 +23,47 @@ export default function Cart() {
         isAuthenticated,
         update,
         remove,
+        refresh,
     } = useCart();
     const [products, setProducts] = useState([]);
     const [productError, setProductError] = useState("");
     const [productsLoading, setProductsLoading] = useState(!isAuthenticated);
     const [productsUnavailable, setProductsUnavailable] = useState(false);
     const [productLoadAttempt, setProductLoadAttempt] = useState(0);
+    const [adjustedStock, setAdjustedStock] = useState({});
+    const stockAdjustments = useRef(new Map());
 
     useEffect(() => {
         if (isAuthenticated) {
-            return undefined;
+            const checkStock = () => refresh(false).catch(() => {});
+            window.addEventListener("focus", checkStock);
+            const timer = window.setInterval(checkStock, 30000);
+            return () => {
+                window.removeEventListener("focus", checkStock);
+                window.clearInterval(timer);
+            };
         }
 
         const controller = new AbortController();
         setProductsLoading(true);
         setProductsUnavailable(false);
+        let checkingStock = false;
 
         async function loadProducts() {
+            if (checkingStock) return;
+            checkingStock = true;
             try {
                 const items = await getProducts(controller.signal);
-                if (!controller.signal.aborted) setProducts(items);
+                if (!controller.signal.aborted) {
+                    setProducts(items);
+                    setProductsUnavailable(false);
+                }
             } catch (err) {
                 if (!controller.signal.aborted && err.name !== "AbortError") {
                     setProductsUnavailable(true);
                 }
             } finally {
+                checkingStock = false;
                 if (!controller.signal.aborted) {
                     setProductsLoading(false);
                 }
@@ -57,8 +71,14 @@ export default function Cart() {
         }
 
         loadProducts();
-        return () => controller.abort();
-    }, [isAuthenticated, productLoadAttempt]);
+        window.addEventListener("focus", loadProducts);
+        const timer = window.setInterval(loadProducts, 30000);
+        return () => {
+            controller.abort();
+            window.removeEventListener("focus", loadProducts);
+            window.clearInterval(timer);
+        };
+    }, [isAuthenticated, productLoadAttempt, refresh]);
 
     const cartItems = isAuthenticated
         ? cart.map((item) => ({
@@ -84,9 +104,41 @@ export default function Cart() {
         0
     );
 
+    // Stock can drop after an item was added (another customer bought it, or a
+    // product manager lowered it). Those lines would fail at checkout, so flag them.
+    const overStockItems = cartItems.filter(
+        (item) => item.cartQuantity > availableStock(item),
+    );
+
+    useEffect(() => {
+        if (cartLoading || (!isAuthenticated && (productsLoading || productsUnavailable))) return;
+
+        for (const id of stockAdjustments.current.keys()) {
+            if (!overStockItems.some((item) => item.id === id)) {
+                stockAdjustments.current.delete(id);
+            }
+        }
+
+        for (const item of overStockItems) {
+            const stock = availableStock(item);
+            const attempt = `${item.cartQuantity}:${stock}`;
+            if (!stock || stockAdjustments.current.get(item.id) === attempt) continue;
+
+            stockAdjustments.current.set(item.id, attempt);
+            Promise.resolve()
+                .then(() => update(item.id, stock, stock))
+                .then(() => {
+                    setAdjustedStock((previous) => ({ ...previous, [item.id]: stock }));
+                    setProductError("");
+                })
+                .catch((error) => setProductError(error.message));
+        }
+    }, [cartLoading, isAuthenticated, overStockItems, productsLoading, productsUnavailable, update]);
+
     async function changeQuantity(product, quantity) {
         try {
             await update(product.id, quantity, Number(product.quantity));
+            setProductError("");
         } catch (err) {
             setProductError(err.message);
         }
@@ -179,8 +231,9 @@ export default function Cart() {
                                             <button
                                                 type="button"
                                                 aria-label={`Decrease quantity of ${item.name}`}
+                                                disabled={availableStock(item) === 0}
                                                 onClick={() =>
-                                                    changeQuantity(item, item.cartQuantity - 1)
+                                                    changeQuantity(item, Math.min(item.cartQuantity - 1, availableStock(item)))
                                                 }
                                             >
                                                 −
@@ -206,6 +259,19 @@ export default function Cart() {
                                                 Remove
                                             </button>
                                         </div>
+                                        {item.cartQuantity > availableStock(item) && (
+                                            <p className="cart-checkout-warning" role="alert">
+                                                {availableStock(item) === 0
+                                                    ? "This record is now out of stock. Remove it to continue."
+                                                    : `Only ${availableStock(item)} left in stock. Your cart quantity needs to be reduced.`}
+                                            </p>
+                                        )}
+                                        {item.cartQuantity === availableStock(item) &&
+                                            adjustedStock[item.id] === item.cartQuantity && (
+                                                <p className="cart-checkout-warning" role="status">
+                                                    Only {item.cartQuantity} left in stock. We adjusted your cart quantity.
+                                                </p>
+                                            )}
                                     </div>
                                 </article>
                             ))}
@@ -221,13 +287,22 @@ export default function Cart() {
                                 type="button"
                                 className="cart-checkout-button"
                                 onClick={handleCheckout}
-                                disabled={cartItems.length === 0 || missingItems.length > 0}
+                                disabled={
+                                    cartItems.length === 0 ||
+                                    missingItems.length > 0 ||
+                                    overStockItems.length > 0
+                                }
                             >
                                 Proceed to Checkout
                             </button>
                             {missingItems.length > 0 && (
                                 <p className="cart-checkout-warning">
                                     Remove unavailable products before checking out.
+                                </p>
+                            )}
+                            {overStockItems.length > 0 && (
+                                <p className="cart-checkout-warning">
+                                    Checkout is available once all quantities match current stock.
                                 </p>
                             )}
                         </aside>

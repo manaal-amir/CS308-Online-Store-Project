@@ -1,7 +1,7 @@
 // Tests for the profile overview's latest order panel (replaces the hardcoded sample order).
 import React from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import Account, { LatestOrderPanel } from "./account.jsx";
 import { saveAuthSession } from "../utils/authSession.js";
 

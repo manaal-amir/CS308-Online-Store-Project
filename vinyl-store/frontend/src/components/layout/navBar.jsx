@@ -131,7 +131,7 @@ export default function NavBar() {
 
           {cartCount > 0 && (
             <span className="cart-count-badge" aria-hidden="true">
-              {cartCount}
+              {cartCount > 99 ? "99+" : cartCount}
             </span>
           )}
         </a>

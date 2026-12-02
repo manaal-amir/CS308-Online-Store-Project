@@ -3,8 +3,16 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Account from "./account.jsx";
+import App from "../App.jsx";
 import { ProductDetails } from "./productDetail.jsx";
-import { getAuthSession } from "../utils/authSession.js";
+import { getAuthSession, monitorAuthSession } from "../utils/authSession.js";
+
+vi.mock("../utils/authSession.js", async (importOriginal) => ({
+  ...await importOriginal(),
+  monitorAuthSession: vi.fn(),
+}));
+
+vi.mock("./checkout.jsx", () => ({ default: () => null }));
 
 const authenticated = {
   token: "jwt-test-token",
@@ -52,6 +60,28 @@ afterEach(() => {
 });
 
 describe("after signing in", () => {
+  test("returns to checkout after the session expires on a trailing-slash URL", async () => {
+    window.history.replaceState({}, "", "/checkout/");
+    const replace = vi.fn();
+    vi.stubGlobal("location", { ...window.location, replace });
+    const { unmount } = render(<App />);
+
+    monitorAuthSession.mock.lastCall[0]();
+
+    expect(replace).toHaveBeenCalledWith("/sign-in?expired=1&returnTo=%2Fcheckout");
+    unmount();
+    vi.unstubAllGlobals();
+    const signInUrl = new URL(replace.mock.lastCall[0], window.location.origin);
+    window.history.replaceState({}, "", signInUrl);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(authenticated)));
+    const assign = stubLocation(signInUrl.search);
+    render(<Account />);
+
+    await signIn();
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/checkout"));
+  });
+
   test("a customer who came from a record's page goes back to that record", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(authenticated)));
     const assign = stubLocation("?returnTo=%2Fproduct%2F7");

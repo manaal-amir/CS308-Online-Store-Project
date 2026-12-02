@@ -1,6 +1,7 @@
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import storyImage from "../assets/about/our-story.png";
+import approachImage from "../assets/about/our-storey-2.png";
 import "../styles/home.css";
 
 export default function About() {
@@ -46,6 +47,14 @@ export default function About() {
 
         <section className="story-section">
           <div className="section-inner about-grid">
+            <img
+              className="story-photo"
+              src={approachImage}
+              alt=""
+              width={3200}
+              height={2133}
+              loading="lazy"
+            />
             <div className="story-copy">
               <span className="eyebrow">OUR APPROACH</span>
               <h2>A collection takes shape over time</h2>

@@ -254,3 +254,77 @@ describe("proceed to checkout", () => {
     expect(assign).toHaveBeenCalledWith("/checkout");
   });
 });
+
+describe("stock that dropped after items were added", () => {
+  test("automatically reduces a guest cart to the remaining stock and warns the customer", async () => {
+    addToGuestCart(product.id, 5, 5);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [{ ...product, quantity: 2 }],
+    }));
+    render(<Cart />);
+
+    expect(await screen.findByText(/only 2 left in stock.*we adjusted your cart quantity/i)).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Proceed to Checkout" }).disabled).toBe(false));
+    expect(getGuestCart()).toEqual([{ productId: product.id, quantity: 2 }]);
+  });
+
+  function renderAccountCart(stock) {
+    saveAuthSession({ token: "customer-token", user: { id: 8, role: "CUSTOMER" } });
+    const accountItem = {
+      productId: 17,
+      name: "Account Record",
+      artist: "Account Artist",
+      imageUrl: null,
+      price: 100,
+      quantity: 3,
+      stock,
+      lineTotal: 300,
+    };
+    vi.stubGlobal("fetch", vi.fn(async (_url, options) => {
+      if (options?.method === "PATCH") accountItem.quantity = JSON.parse(options.body).quantity;
+      return {
+      ok: true,
+      status: 200,
+      json: async () => ({ items: [{ ...accountItem }], itemCount: accountItem.quantity, total: 100 * accountItem.quantity }),
+      };
+    }));
+    render(<Cart />);
+  }
+
+  test("automatically adjusts the account cart and permits checkout", async () => {
+    renderAccountCart(1);
+
+    expect(await screen.findByText(/only 1 left in stock.*we adjusted your cart quantity/i)).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Proceed to Checkout" }).disabled).toBe(false));
+  });
+
+  test("shows out of stock when an item sells out while the guest cart is open", async () => {
+    addToGuestCart(product.id, 1, product.quantity);
+    let stock = product.quantity;
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      json: async () => [{ ...product, quantity: stock }],
+    })));
+    render(<Cart />);
+    await screen.findByRole("heading", { name: product.name });
+    expect(screen.getByRole("button", { name: "Proceed to Checkout" }).disabled).toBe(false);
+
+    stock = 0;
+    fireEvent.focus(window);
+
+    expect(await screen.findByText(/now out of stock/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Proceed to Checkout" }).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Remove" }).disabled).toBe(false);
+  });
+
+  test("tells the customer to remove a record that sold out", async () => {
+    renderAccountCart(0);
+
+    await screen.findByRole("heading", { name: "Account Record" });
+    expect(screen.getByText(/now out of stock/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Decrease quantity of Account Record" }).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Remove" }).disabled).toBe(false);
+    expect(screen.getByRole("button", { name: "Proceed to Checkout" }).disabled).toBe(true);
+  });
+});
