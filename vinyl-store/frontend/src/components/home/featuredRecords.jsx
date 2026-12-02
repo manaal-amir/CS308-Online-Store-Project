@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
-import { getCatalogProducts } from "../../services/api.js";
+import { getProducts } from "../../services/api.js";
 import RecordCard from "../records/recordCard.jsx";
 
 export default function FeaturedRecords() {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isPreview, setIsPreview] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    getCatalogProducts(controller.signal)
-      .then(({ products: items, source, apiError }) => {
+    setStatus("loading");
+    getProducts(controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return;
         const vinylRecords = items.filter((product) => {
           const category =
             typeof product.category === "object"
@@ -24,19 +25,16 @@ export default function FeaturedRecords() {
         });
 
         setProducts(vinylRecords.slice(0, 4));
-        setIsPreview(source === "spreadsheet-preview");
-        setErrorMessage(apiError);
         setStatus("ready");
       })
       .catch((error) => {
-        if (error.name !== "AbortError") {
-          setErrorMessage(error.message);
+        if (!controller.signal.aborted && error.name !== "AbortError") {
           setStatus("error");
         }
       });
 
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   return (
     <section className="featured-section" id="featured">
@@ -57,13 +55,17 @@ export default function FeaturedRecords() {
           </p>
         )}
 
+        {status === "error" && (
+          <>
+            <p role="alert">Could not load featured records. Please try again.</p>
+            <button type="button" className="clear-filters" onClick={() => setAttempt(attempt + 1)}>
+              Retry
+            </button>
+          </>
+        )}
+
         {status === "ready" && (
           <>
-            {isPreview && (
-              <p className="catalog-preview-note" role="status">
-                Showing spreadsheet preview records. Live product API unavailable: {errorMessage}
-              </p>
-            )}
             {products.length > 0 ? (
               <div className="record-grid">
                 {products.map((product) => (

@@ -52,6 +52,21 @@
   border-bottom: 1px solid var(--vinyl-border);
 }
 
+.catalogue-record-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.catalogue-record-list strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .catalogue-record-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .catalogue-records small {
   display: block;
   color: var(--vinyl-muted);

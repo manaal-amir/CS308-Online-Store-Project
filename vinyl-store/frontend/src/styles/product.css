@@ -80,12 +80,13 @@
 
 .product-price {
   margin-top: 22px;
+  margin-bottom: 12px;
   color: var(--vinyl-ink);
   font-size: 26px;
 }
 
 .product-stock {
-  margin: 6px 0 18px;
+  margin: 6px 0 8px;
   color: var(--vinyl-muted);
   font-size: 13px;
 }
@@ -94,11 +95,17 @@
   color: var(--vinyl-burgundy);
 }
 
+.product-purchase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
 .product-quantity-control {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin: 0 0 16px;
   color: var(--vinyl-ink);
 }
 
@@ -106,6 +113,7 @@
   width: 36px;
   height: 36px;
   border: 1px solid var(--vinyl-border);
+  border-radius: 7px;
   background: transparent;
   color: var(--vinyl-ink);
   cursor: pointer;
@@ -125,6 +133,13 @@
   gap: 8px;
   padding: 9px 20px;
   font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .product-add-button {
+    flex-basis: 100%;
+    min-width: 0;
+  }
 }
 
 .product-feedback {
@@ -189,4 +204,33 @@
   .product-info h1 {
     font-size: 34px;
   }
+}
+
+.product-wishlist-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #8b1538;
+  border-radius: 7px;
+  background: transparent;
+  color: #8b1538;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.product-wishlist-button span {
+  font-size: 22px;
+}
+
+.product-wishlist-button.is-saved {
+  background: #8b1538;
+  color: #fff;
+}
+
+.product-wishlist-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

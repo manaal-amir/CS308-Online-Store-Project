@@ -151,16 +151,6 @@
   min-width: 0;
 }
 
-.catalog-preview-note {
-  margin: 0 0 16px;
-  padding: 9px 12px;
-  border-left: 2px solid var(--vinyl-accent);
-  background: var(--vinyl-surface);
-  color: var(--vinyl-ink);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
 .catalog-record {
   display: flex;
   height: 100%;
@@ -671,4 +661,18 @@
   .catalog-tools select {
     flex: 1;
   }
+}
+.average-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8b1538;
+}
+
+.average-rating span {
+  font-size: 18px;
+  color: #c18b35;
 }

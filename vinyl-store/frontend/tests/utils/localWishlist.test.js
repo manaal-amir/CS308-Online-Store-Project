@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { clearAuthSession, saveAuthSession } from "./authSession.js";
+import { clearAuthSession, saveAuthSession } from "../../src/utils/authSession.js";
 import {
   getLocalWishlistIds,
   isInLocalWishlist,
   subscribeToLocalWishlist,
   toggleLocalWishlist,
-} from "./localWishlist.js";
+} from "../../src/utils/localWishlist.js";
 
 const firstUser = {
   token: "first-user-token",

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import CatalogueRecords from "./catalogueRecords.jsx";
+import CatalogueRecords from "../../../src/components/records/catalogueRecords.jsx";
 
 afterEach(() => {
   vi.restoreAllMocks();

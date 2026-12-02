@@ -26,4 +26,51 @@ async function getProductById(req, res, next) {
   }
 }
 
-module.exports = { getProducts, getProductById };
+//PATCH /api/products/:id/stock
+async function updateStock(req, res, next) {
+  try {
+    const product = await productService.updateStock(req.params.id, req.body.quantity);
+    res.status(200).json(product);
+  } catch (err) {
+    next(err);
+  }
+}
+
+//GET /api/products/options
+async function getProductOptions(req, res, next) {
+  try {
+    const options = await productService.getProductOptions();
+    res.status(200).json(options);
+  } catch (err) {
+    next(err);
+  }
+}
+
+//POST /api/products
+async function createProduct(req, res, next) {
+  try {
+    const product = await productService.createProduct(req.body);
+    res.status(201).json(product);
+  } catch (err) {
+    next(err);
+  }
+}
+
+//DELETE /api/products/:id
+async function removeProduct(req, res, next) {
+  try {
+    const result = await productService.removeProduct(req.params.id);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  getProducts,
+  getProductById,
+  updateStock,
+  getProductOptions,
+  createProduct,
+  removeProduct,
+};

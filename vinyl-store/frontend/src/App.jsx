@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { monitorAuthSession } from "./utils/authSession.js";
 import Cart from "./pages/cart.jsx";
 import Home from "./pages/home.jsx";
+import About from "./pages/about.jsx";
 import Shop from "./pages/shop.jsx";
 import Genre from "./pages/genre.jsx";
 import Genres from "./pages/genres.jsx";
@@ -15,6 +16,7 @@ import ManageCatalogue from "./pages/manageCatalogue.jsx";
 import ManagerInvoices from "./pages/managerInvoices.jsx";
 import Checkout from "./pages/checkout.jsx";
 import Invoice from "./pages/invoice.jsx";
+import PendingComments from "./pages/pendingComments.jsx";
 
 function App() {
   useEffect(() => monitorAuthSession(() => {
@@ -27,6 +29,10 @@ function App() {
 
   const path = window.location.pathname;
   const genre = new URLSearchParams(window.location.search).get("genre");
+
+  if (path === "/about" || path === "/about/") {
+    return <About />;
+  }
 
   if (path === "/genres") {
     return <Genres />;
@@ -50,6 +56,7 @@ function App() {
       <StaffPanel path={path}>
         {path === "/manager/deliveries" && <Deliveries embedded />}
         {path === "/manager/catalogue" && <ManageCatalogue />}
+        {path === "/manager/comments" && <PendingComments />}
         {path === "/manager/invoices" && <ManagerInvoices />}
       </StaffPanel>
     );

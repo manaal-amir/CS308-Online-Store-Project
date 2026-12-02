@@ -1,16 +1,13 @@
-// Displays catalog records and prevents spreadsheet-preview items from being added to the cart.
+// Displays products from the live catalogue.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getCatalogProducts } from "../../services/api.js";
+import { getProducts } from "../../services/api.js";
 import useCart from "../../hooks/useCart.js";
 import { getAuthSession } from "../../utils/authSession.js";
-import {
-  isInLocalWishlist,
-  subscribeToLocalWishlist,
-  toggleLocalWishlist,
-} from "../../utils/localWishlist.js";
+import useWishlist from "../../hooks/useWishlist.js";
 import CartIcon from "../icons/cartIcon.jsx";
 import CartToast from "../feedback/cartToast.jsx";
 import useCartToast from "../../hooks/useCartToast.js";
+import AverageRating from "../reviews/averageRating.jsx";
 
 function getRelationName(value) {
   return typeof value === "object" && value !== null ? value.name : value;
@@ -31,46 +28,57 @@ function formatPrice(value) {
 export default function CatalogRecords({
   genres = [],
   categories = [],
+  onCatalogueLoaded,
   genre,
   sort = "newest",
   stockStatus = "all",
-  maxPrice = 14990,
+  maxPrice = Infinity,
   search = "",
 }) {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isPreview, setIsPreview] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { notification, showCartToast, dismissCartToast } = useCartToast();
   const cart = useCart();
+  const wishlist = useWishlist();
   const isPopularitySort = sort === "popularity";
 
   useEffect(() => {
     const controller = new AbortController();
     setStatus("loading");
-    setErrorMessage("");
 
-    getCatalogProducts(
+    getProducts(
       controller.signal,
       isPopularitySort ? "popularity" : undefined,
     )
-      .then(({ products: items, source, apiError }) => {
+      .then((items) => {
         if (controller.signal.aborted) return;
 
         setProducts(items);
-        setIsPreview(source === "spreadsheet-preview");
-        setErrorMessage(apiError);
+        if (onCatalogueLoaded) {
+          const categories = new Set();
+          let priceCeiling = 0;
+          for (const item of items) {
+            const category = getRelationName(item.category);
+            if (category) categories.add(category);
+            const price = Number(item.price);
+            if (Number.isFinite(price)) priceCeiling = Math.max(priceCeiling, price);
+          }
+          onCatalogueLoaded({
+            categories: [...categories].sort((a, b) => a.localeCompare(b)),
+            priceCeiling,
+          });
+        }
         setStatus("ready");
       })
       .catch((error) => {
         if (!controller.signal.aborted && error.name !== "AbortError") {
-          setErrorMessage(error.message);
           setStatus("error");
         }
       });
 
     return () => controller.abort();
-  }, [isPopularitySort]);
+  }, [isPopularitySort, onCatalogueLoaded, attempt]);
 
   const records = useMemo(() => {
     const selectedGenres = genre ? [genre] : genres;
@@ -128,9 +136,10 @@ export default function CatalogRecords({
   if (status === "error") {
     return (
       <div className="catalog-results">
-        <p className="catalog-state" role="alert">
-          Could not load records from the product API. {errorMessage}
-        </p>
+        <p className="catalog-state" role="alert">Could not load records. Please try again.</p>
+        <button type="button" className="clear-filters" onClick={() => setAttempt(attempt + 1)}>
+          Retry
+        </button>
         <CartToast notification={notification} onDismiss={dismissCartToast} />
       </div>
     );
@@ -139,8 +148,10 @@ export default function CatalogRecords({
   return (
     <div className="catalog-results">
       {cart.error && <p className="catalog-state" role="alert">{cart.error}</p>}
-      {isPreview && (
-        <CatalogPreviewNotice />
+      {wishlist.error && (
+        <p className="catalog-state" role="alert">
+          {wishlist.error}
+        </p>
       )}
       {records.length === 0 ? (
         <p className="catalog-state">
@@ -154,7 +165,7 @@ export default function CatalogRecords({
             <CatalogCard
               key={product.id}
               product={product}
-              isPreview={isPreview}
+              wishlist={wishlist}
               onCartAdded={(cartItem) =>
                 showCartToast(product.name, cartItem?.quantity)
               }
@@ -168,14 +179,6 @@ export default function CatalogRecords({
   );
 }
 
-export function CatalogPreviewNotice() {
-  return (
-    <p className="catalog-preview-note" role="status">
-      Take a look around! These preview records are just for browsing and can’t be added to your cart.
-    </p>
-  );
-}
-
 export function CatalogCard(props) {
   if (props.cart) {
     return <CatalogCardContent {...props} cartState={props.cart} />;
@@ -185,25 +188,32 @@ export function CatalogCard(props) {
 
 function CatalogCardWithCart(props) {
   const cartState = useCart();
-  return <CatalogCardContent {...props} cartState={cartState} />;
+  const wishlist = useWishlist();
+
+  return (
+    <CatalogCardContent
+      {...props}
+      cartState={cartState}
+      wishlist={wishlist}
+      showWishlistError
+    />
+  );
 }
 
 function CatalogCardContent({
   product,
-  isPreview = false,
   onCartAdded,
   cartState,
+  wishlist,
+  showWishlistError = false,
 }) {
-  const [saved, setSaved] = useState(() => isInLocalWishlist(product.id));
+  const saved = wishlist?.savedIds.includes(String(product.id)) ?? false;
   const [cartError, setCartError] = useState("");
   const [wishlistError, setWishlistError] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const addInProgress = useRef(false);
   const { items: cart, add, loading: cartLoading, isAuthenticated } = cartState;
 
-  useEffect(() => subscribeToLocalWishlist((ids) => {
-    setSaved(ids.includes(String(product.id)));
-  }), [product.id]);
 
   function handleAddToCart() {
     if (addInProgress.current) return;
@@ -214,7 +224,6 @@ function CatalogCardContent({
       setIsAdding(false);
     };
     try {
-      if (isPreview) return;
       const result = add(Number(product.id), 1, stock);
       if (result && typeof result.then === "function") {
         result
@@ -235,24 +244,22 @@ function CatalogCardContent({
     } catch (error) {
       setCartError(error.message);
       finishAdding();
-    } finally {
-      if (isPreview) finishAdding();
     }
   }
 
   function handleToggleWishlist() {
     const session = getAuthSession();
+
     if (!session?.token || session.user?.id == null) {
       window.location.href = "/sign-in";
       return;
     }
 
-    try {
-      toggleLocalWishlist(product.id);
-      setWishlistError("");
-    } catch (error) {
-      setWishlistError(error.message);
+    if (wishlist?.loading || wishlist?.savingId != null) {
+      return;
     }
+
+    wishlist?.toggleWishlist(product.id);
   }
 
   const artist = getRelationName(product.artist) || product.distributor || "Various Artists";
@@ -287,6 +294,7 @@ function CatalogCardContent({
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           aria-pressed={saved}
           onClick={handleToggleWishlist}
+          disabled={Boolean(wishlist?.loading) || wishlist?.savingId != null}
         >
           {saved ? "♥" : "♡"}
         </button>
@@ -297,6 +305,10 @@ function CatalogCardContent({
         </span>
         <h2>{artist}</h2>
         <p>{product.name}</p>
+        <AverageRating
+          averageRating={product.averageRating}
+          ratingCount={product.ratingCount}
+        />
         <span className="catalog-record-price">{formatPrice(product.price)}</span>
         <span
           className={`catalog-stock${isOutOfStock ? " is-out" : ""}`}
@@ -305,30 +317,30 @@ function CatalogCardContent({
           {isOutOfStock ? "Out of stock" : "\u00a0"}
         </span>
       </a>
-      
-       <button
+
+      <button
         type="button"
         className="catalog-add-button"
         onClick={handleAddToCart}
         disabled={
-          isPreview || isOutOfStock || isAtStockLimit || isAdding ||
+          isOutOfStock || isAtStockLimit || isAdding ||
           (isAuthenticated && cartLoading)
         }
-       >
-       {!isOutOfStock && <CartIcon />}
-       {isOutOfStock
-         ? "Out of Stock"
-         : isAtStockLimit
-           ? "Stock Limit Reached"
-           : "Add to Cart"}
-       </button>
+      >
+        {!isOutOfStock && <CartIcon />}
+        {isOutOfStock
+          ? "Out of Stock"
+          : isAtStockLimit
+            ? "Stock Limit Reached"
+            : "Add to Cart"}
+      </button>
 
       {cartError && (
-       <p role="alert">{cartError}</p>
+        <p role="alert">{cartError}</p>
       )}
 
-      {wishlistError && (
-        <p role="alert">{wishlistError}</p>
+      {showWishlistError && wishlist?.error && (
+        <p role="alert">{wishlist.error}</p>
       )}
 
     </article>

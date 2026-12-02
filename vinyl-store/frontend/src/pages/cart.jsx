@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
-import { getCatalogProducts } from "../services/api.js";
+import { getProducts } from "../services/api.js";
 import useCart from "../hooks/useCart.js";
 import { getCheckoutDestination } from "../utils/checkoutNavigation.js";
 
@@ -29,6 +29,8 @@ export default function Cart() {
     const [products, setProducts] = useState([]);
     const [productError, setProductError] = useState("");
     const [productsLoading, setProductsLoading] = useState(!isAuthenticated);
+    const [productsUnavailable, setProductsUnavailable] = useState(false);
+    const [productLoadAttempt, setProductLoadAttempt] = useState(0);
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -36,14 +38,16 @@ export default function Cart() {
         }
 
         const controller = new AbortController();
+        setProductsLoading(true);
+        setProductsUnavailable(false);
 
         async function loadProducts() {
             try {
-                const result = await getCatalogProducts(controller.signal);
-                setProducts(result.products);
+                const items = await getProducts(controller.signal);
+                if (!controller.signal.aborted) setProducts(items);
             } catch (err) {
-                if (err.name !== "AbortError") {
-                    setProductError("Could not load products.");
+                if (!controller.signal.aborted && err.name !== "AbortError") {
+                    setProductsUnavailable(true);
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -54,7 +58,7 @@ export default function Cart() {
 
         loadProducts();
         return () => controller.abort();
-    }, [isAuthenticated]);
+    }, [isAuthenticated, productLoadAttempt]);
 
     const cartItems = isAuthenticated
         ? cart.map((item) => ({
@@ -103,7 +107,7 @@ export default function Cart() {
     }
 
     const error = cartError || productError;
-    const loading = cartLoading || productsLoading;
+    const loading = cartLoading || (!isAuthenticated && productsLoading);
 
     return (
         <div className="vinyl-site">
@@ -114,7 +118,14 @@ export default function Cart() {
 
                 {error && <p role="alert">{error}</p>}
 
-                {loading ? (
+                {!isAuthenticated && productsUnavailable ? (
+                    <>
+                        <p role="alert">Could not load cart products. Please try again.</p>
+                        <button type="button" onClick={() => setProductLoadAttempt(productLoadAttempt + 1)}>
+                            Retry
+                        </button>
+                    </>
+                ) : loading ? (
                     <p>Loading cart...</p>
                 ) : cart.length === 0 ? (
                     error ? null : (

@@ -1,6 +1,7 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const bcrypt = require("bcrypt");
+const productImages = require("./data/product-images.json");
 
 async function main() {
   console.log("Seeding database...");
@@ -914,10 +915,13 @@ async function main() {
     }
   }
 
-   for (const p of products) {
-    await prisma.product.upsert({
+  for (const p of products) {
+    const image = productImages[p.serialNumber];
+    const imageUrl = image?.name === p.name ? image.imageUrl : null;
+    const saved = await prisma.product.upsert({
       where: { serialNumber: p.serialNumber },
       update: {},
+      select: { imageUrl: true },
       create: {
         name: p.name,
         model: p.model,
@@ -928,12 +932,23 @@ async function main() {
         warrantyStatus: p.warrantyStatus,
         distributor: p.distributor,
         description: p.description.replace(/\s+/g, " ").trim(),
-        imageUrl: null, // covers added later
+        imageUrl,
         category: { connect: { name: p.category ?? "Vinyl" } },
         artist: p.artist ? { connect: { name: p.artist } } : undefined,
         genre: p.genre ? { connect: { name: p.genre } } : undefined,
       },
     });
+
+    if (imageUrl && !saved.imageUrl) {
+      await prisma.product.updateMany({
+        where: {
+          serialNumber: p.serialNumber,
+          name: p.name,
+          OR: [{ imageUrl: null }, { imageUrl: "" }],
+        },
+        data: { imageUrl },
+      });
+    }
   }
 
 

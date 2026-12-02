@@ -29,6 +29,7 @@ import Footer from "../components/layout/footer.jsx";
 import heroImage from "../assets/hero/hero.png";
 import "../styles/home.css";
 import "../styles/account.css";
+import { getUserProfile } from "../services/userProfileApi.js";
 
 //only allow known pages as returnTo, so the link can't send users to another site
 const ALLOWED_RETURN_PATHS = [
@@ -70,8 +71,8 @@ const recommendedRecords = [
 
 const profileSections = [
   { href: "/profile", label: "Profile overview", icon: "◉" },
-  { href: "/orders", label: "My Orders", icon: "▤" },
-  { href: "/wishlist", label: "Wishlist", icon: "♡" },
+  { href: "/orders", label: "My Orders", icon: "▤", customerOnly: true },
+  { href: "/wishlist", label: "Wishlist", icon: "♡", customerOnly: true },
   {
     href: "/account-settings",
     label: "Account Settings",
@@ -132,7 +133,7 @@ export default function Account() {
       const version = ++requestVersion;
       const savedIds = getLocalWishlistIds();
 
-      if (!session?.user?.id || savedIds.length === 0) {
+      if (session?.user?.role !== "CUSTOMER" || !session.user.id || savedIds.length === 0) {
         setWishlist([]);
         setWishlistLoading(false);
         setWishlistError("");
@@ -183,7 +184,7 @@ export default function Account() {
       requestVersion++;
       unsubscribe();
     };
-  }, [session?.user?.id]);
+  }, [session?.user?.id, session?.user?.role]);
 
   function handleRemoveWishlist(productId) {
     try {
@@ -231,10 +232,12 @@ export default function Account() {
         "Account created successfully! You can now sign in."
       );
       form.reset();
+      window.history.replaceState({}, "", "/sign-in");
+      setPath("/sign-in");
     } catch (error) {
       setNotice(
         error.message ||
-          "Registration failed. Please try again."
+        "Registration failed. Please try again."
       );
     }
   }
@@ -296,7 +299,7 @@ export default function Account() {
     } catch (error) {
       setNotice(
         error.message ||
-          "Sign in failed. Please try again."
+        "Sign in failed. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -357,7 +360,7 @@ export default function Account() {
       );
     }
 
-    if (path === "/wishlist") {
+    if (path === "/wishlist" && session.user.role === "CUSTOMER") {
       return (
         <AccountShell
           activePath={path}
@@ -382,6 +385,8 @@ export default function Account() {
           onLogout={handleLogout}
         >
           <SettingsPage
+            key={session.token}
+            token={session.token}
             notice={notice}
             setNotice={setNotice}
           />
@@ -449,9 +454,8 @@ function AuthPage({
 
   return (
     <div
-      className={`auth-page${
-        isSignIn ? " is-sign-in" : " is-create-account"
-      }`}
+      className={`auth-page${isSignIn ? " is-sign-in" : " is-create-account"
+        }`}
     >
       <p className="account-breadcrumb">
         <a href="/">Home</a>
@@ -678,9 +682,11 @@ function AccountShell({
   onLogout,
 }) {
   const isStaff = ["PRODUCT_MANAGER", "SALES_MANAGER", "SUPPORT_AGENT"].includes(user?.role);
+  const availableSections = profileSections.filter(({ customerOnly }) =>
+    !customerOnly || user?.role === "CUSTOMER");
   const sections = isStaff
-    ? [...profileSections, { href: "/manager", label: "Staff panel", icon: "▦" }]
-    : profileSections;
+    ? [...availableSections, { href: "/manager", label: "Staff panel", icon: "▦" }]
+    : availableSections;
 
   const accountLabel =
     user?.email?.split("@")[0] || "Your account";
@@ -843,6 +849,41 @@ export function LatestOrderPanel({ summary }) {
   );
 }
 
+function useAccountProfile(token) {
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    setProfile(null);
+    setProfileError("");
+    setProfileLoading(true);
+
+    getUserProfile(token, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setProfile(data);
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted && error.name !== "AbortError") {
+          setProfileError(error.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setProfileLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [token]);
+
+  return { profile, profileLoading, profileError };
+}
+
 function OverviewPage({
   token,
   user,
@@ -852,7 +893,8 @@ function OverviewPage({
   wishlistError,
 }) {
   const orderSummary = useOrderSummary(token, user?.role);
-
+  const { profile, profileLoading, profileError } = useAccountProfile(token);
+  const isCustomer = user?.role === "CUSTOMER";
   return (
     <>
       <header className="account-heading">
@@ -874,7 +916,7 @@ function OverviewPage({
         </p>
       )}
 
-      {wishlistError && (
+      {isCustomer && wishlistError && (
         <p
           className="account-notice"
           role="alert"
@@ -884,31 +926,31 @@ function OverviewPage({
       )}
 
       <div className="account-stat-grid">
-        <StatCard
-          label="Total orders"
-          value={orderSummary.status === "ready" ? orderSummary.orders.length : "—"}
-          detail={
-            orderSummary.status === "ready"
-              ? "Orders you have placed"
-              : "Order history not available"
-          }
-        />
-        <StatCard
-          label="Wishlist"
-          value={
-            wishlistLoading || wishlistError
-              ? "—"
-              : wishlistCount
-          }
-          detail="Records saved for later"
-        />
+        {isCustomer && (
+          <>
+            <StatCard
+              label="Total orders"
+              value={orderSummary.status === "ready" ? orderSummary.orders.length : "—"}
+              detail={
+                orderSummary.status === "ready"
+                  ? "Orders you have placed"
+                  : "Order history not available"
+              }
+            />
+            <StatCard
+              label="Wishlist"
+              value={wishlistLoading || wishlistError ? "—" : wishlistCount}
+              detail="Records saved for later"
+            />
+          </>
+        )}
         <StatCard
           label="Member since"
           value={
             user?.createdAt
               ? new Date(
-                  user.createdAt
-                ).getFullYear()
+                user.createdAt
+              ).getFullYear()
               : "—"
           }
           detail="Your account"
@@ -916,7 +958,7 @@ function OverviewPage({
       </div>
 
       <div className="overview-columns">
-        <LatestOrderPanel summary={orderSummary} />
+        {isCustomer && <LatestOrderPanel summary={orderSummary} />}
 
         <section className="account-panel account-details">
           <div className="account-panel-heading">
@@ -931,29 +973,47 @@ function OverviewPage({
             </a>
           </div>
 
+
           <dl>
-            {user?.email ? (
+            {profileLoading && (
+              <div>
+                <dt>Status</dt>
+                <dd>Loading your profile...</dd>
+              </div>
+            )}
+
+            {profileError && (
+              <div>
+                <dt>Status</dt>
+                <dd role="alert">
+                  Could not load your profile: {profileError}
+                </dd>
+              </div>
+            )}
+
+            {profile && (
               <>
                 <div>
                   <dt>Account ID</dt>
-                  <dd>{user.id}</dd>
+                  <dd>{profile.id}</dd>
+                </div>
+                <div>
+                  <dt>First name</dt>
+                  <dd>{profile.name || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Last name</dt>
+                  <dd>{profile.lastname || "—"}</dd>
                 </div>
                 <div>
                   <dt>Email</dt>
-                  <dd>{user.email}</dd>
+                  <dd>{profile.email}</dd>
                 </div>
                 <div>
-                  <dt>Role</dt>
-                  <dd>{user.role}</dd>
+                  <dt>Home address</dt>
+                  <dd>{profile.homeAddress || "—"}</dd>
                 </div>
               </>
-            ) : (
-              <div>
-                <dt>Status</dt>
-                <dd>
-                  Sign in to view your account.
-                </dd>
-              </div>
             )}
           </dl>
         </section>
@@ -1140,7 +1200,21 @@ function WishlistCard({ record, onRemove }) {
   );
 }
 
-function SettingsPage({ notice, setNotice }) {
+function SettingsPage({ token, notice, setNotice }) {
+  const { profile, profileLoading, profileError } = useAccountProfile(token);
+  if (profileLoading) return <p role="status">Loading your profile...</p>;
+  if (profileError) return <p role="alert">Could not load your profile: {profileError}</p>;
+  return <SettingsForm user={profile} notice={notice} setNotice={setNotice} />;
+}
+
+function SettingsForm({ user, notice, setNotice }) {
+  const initials =
+    [user?.name?.[0], user?.lastname?.[0]]
+      .filter(Boolean)
+      .join("")
+      .toUpperCase() ||
+    user?.email?.charAt(0).toUpperCase() ||
+    "?";
   const [preferences, setPreferences] = useState({
     updates: true,
     offers: true,
@@ -1182,7 +1256,7 @@ function SettingsPage({ notice, setNotice }) {
         <section className="settings-panel">
           <div className="settings-section-heading">
             <span className="account-avatar small">
-              JL
+              {initials}
             </span>
             <div>
               <h2>Personal information</h2>
@@ -1198,7 +1272,7 @@ function SettingsPage({ notice, setNotice }) {
               First name
               <input
                 name="firstName"
-                defaultValue="Jamie"
+                defaultValue={user?.name ?? ""}
               />
             </label>
 
@@ -1206,7 +1280,7 @@ function SettingsPage({ notice, setNotice }) {
               Last name
               <input
                 name="lastName"
-                defaultValue="Laurent"
+                defaultValue={user?.lastname ?? ""}
               />
             </label>
 
@@ -1215,15 +1289,15 @@ function SettingsPage({ notice, setNotice }) {
               <input
                 name="email"
                 type="email"
-                defaultValue="jamie.laurent@email.com"
+                defaultValue={user?.email ?? ""}
               />
             </label>
 
             <label>
-              Location
+              Home address
               <input
-                name="location"
-                defaultValue="Brooklyn, New York"
+                name="homeAddress"
+                defaultValue={user?.homeAddress ?? ""}
               />
             </label>
 
@@ -1231,7 +1305,7 @@ function SettingsPage({ notice, setNotice }) {
               A little about you
               <textarea
                 name="bio"
-                defaultValue="Sunday mornings, a fresh coffee, and a record with a story to tell."
+                defaultValue=""
                 rows="3"
               />
             </label>

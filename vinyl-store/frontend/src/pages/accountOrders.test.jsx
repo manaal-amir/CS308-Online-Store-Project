@@ -87,7 +87,7 @@ describe("profile overview", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ error: "boom" }, false, 500)));
     openProfile();
 
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("could not load"));
+    await screen.findByText("We could not load your orders right now.");
     expect(screen.queryByText(/VN-2048/)).toBeNull();
   });
 
@@ -96,7 +96,9 @@ describe("profile overview", () => {
     vi.stubGlobal("fetch", fetchMock);
     openProfile("PRODUCT_MANAGER");
 
-    expect(await screen.findByText(/only available for customer accounts/)).toBeTruthy();
+    await screen.findByRole("heading", { name: "Account information" });
+    expect(screen.queryByRole("heading", { name: /latest order/i })).toBeNull();
+    expect(screen.queryByText(/only available for customer accounts/)).toBeNull();
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/orders"))).toBe(false);
   });
 });
