@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getMyReview, postComment } from "../../services/reviewsApi.js";
 import { getAuthSession } from "../../utils/authSession.js";
+import { signInPath } from "../../utils/returnTo.js";
 import "../../styles/commentForm.css";
 
 export const MAX_COMMENT_LENGTH = 1000;
@@ -71,7 +72,7 @@ export default function CommentForm({ productId }) {
 
       {state === "guest" && (
         <p className="comment-form-note">
-          <a href="/sign-in">Sign in</a> to comment on records that have been delivered to you.
+          <a href={signInPath(`/product/${productId}`)}>Sign in</a> to comment on records that have been delivered to you.
         </p>
       )}
       {state === "loading" && (

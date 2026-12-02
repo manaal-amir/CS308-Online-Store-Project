@@ -22,6 +22,7 @@ import "../styles/home.css";
 import "../styles/catalog.css";
 import "../styles/product.css";
 import AverageRating from "../components/reviews/averageRating.jsx";
+import { signInPath } from "../utils/returnTo.js";
 
 export function ProductDetails({ product }) {
   const [cartError, setCartError] = useState("");
@@ -44,7 +45,7 @@ export function ProductDetails({ product }) {
     const session = getAuthSession();
 
     if (!session?.token || session.user?.id == null) {
-      window.location.href = "/sign-in";
+      window.location.href = signInPath(`/product/${product.id}`);
       return;
     }
 

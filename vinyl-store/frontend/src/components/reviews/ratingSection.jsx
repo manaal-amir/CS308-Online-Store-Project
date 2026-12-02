@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import StarRating from "./starRating.jsx";
 import { getMyReview, rateProduct } from "../../services/reviewsApi.js";
 import { getAuthSession } from "../../utils/authSession.js";
+import { signInPath } from "../../utils/returnTo.js";
 import "../../styles/reviews.css";
 
 export function ratingSummaryText({ averageRating, ratingCount }) {
@@ -64,7 +65,7 @@ export default function RatingSection({ productId }) {
 
       {state === "guest" && (
         <p className="reviews-note">
-          <a href="/sign-in">Sign in</a> to rate records that have been delivered to you.
+          <a href={signInPath(`/product/${productId}`)}>Sign in</a> to rate records that have been delivered to you.
         </p>
       )}
       {state === "loading" && (
