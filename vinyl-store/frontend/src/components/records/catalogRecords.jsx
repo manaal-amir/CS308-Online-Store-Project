@@ -8,6 +8,7 @@ import CartIcon from "../icons/cartIcon.jsx";
 import CartToast from "../feedback/cartToast.jsx";
 import useCartToast from "../../hooks/useCartToast.js";
 import AverageRating from "../reviews/averageRating.jsx";
+import { buildCatalogueFilters } from "../../utils/catalogueFilters.js";
 
 function getRelationName(value) {
   return typeof value === "object" && value !== null ? value.name : value;
@@ -55,20 +56,7 @@ export default function CatalogRecords({
         if (controller.signal.aborted) return;
 
         setProducts(items);
-        if (onCatalogueLoaded) {
-          const categories = new Set();
-          let priceCeiling = 0;
-          for (const item of items) {
-            const category = getRelationName(item.category);
-            if (category) categories.add(category);
-            const price = Number(item.price);
-            if (Number.isFinite(price)) priceCeiling = Math.max(priceCeiling, price);
-          }
-          onCatalogueLoaded({
-            categories: [...categories].sort((a, b) => a.localeCompare(b)),
-            priceCeiling,
-          });
-        }
+        if (onCatalogueLoaded) onCatalogueLoaded(buildCatalogueFilters(items));
         setStatus("ready");
       })
       .catch((error) => {

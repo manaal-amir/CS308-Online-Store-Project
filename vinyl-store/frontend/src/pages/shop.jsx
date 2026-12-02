@@ -5,26 +5,22 @@ import CatalogRecords from "../components/records/catalogRecords.jsx";
 import "../styles/home.css";
 import "../styles/catalog.css";
 
-const genres = [
-  "Jazz",
-  "Pop",
-  "Rock",
-  "Classical",
-  "Hip-Hop/Rap",
-  "Electronic",
-];
-
 export default function Shop() {
   const isNewArrivals = new URLSearchParams(window.location.search).get("sort") === "newest";
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [{ categories, priceCeiling }, setCatalogueFilters] = useState({
+  // Genres and formats come from the loaded products, so records and genres that
+  // product managers add or remove show up here without a code change.
+  const [{ genres, categories, priceCeiling }, setCatalogueFilters] = useState({
+    genres: [],
     categories: [],
     priceCeiling: 0,
   });
   const [stockStatus, setStockStatus] = useState("all");
   const [selectedMaxPrice, setSelectedMaxPrice] = useState(null);
   const maxPrice = Math.min(selectedMaxPrice ?? priceCeiling, priceCeiling);
+  // A genre that was ticked and then removed no longer filters anything.
+  const activeGenres = selectedGenres.filter((genre) => genres.includes(genre));
   const [searchQuery, setSearchQuery] = useState(
     () => new URLSearchParams(window.location.search).get("search") || "",
   );
@@ -218,7 +214,7 @@ export default function Shop() {
             </button>
           </aside>
           <CatalogRecords
-            genres={selectedGenres}
+            genres={activeGenres}
             categories={selectedCategories}
             onCatalogueLoaded={setCatalogueFilters}
             stockStatus={stockStatus}
