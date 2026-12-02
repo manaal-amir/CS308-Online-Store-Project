@@ -12,6 +12,7 @@ const staffRoles = {
     { href: "/manager/deliveries", label: "Deliveries" },
     { href: "/manager/catalogue", label: "Catalogue" },
     { href: "/manager/comments", label: "Comments" },
+    { href: "/manager/invoices", label: "Invoices" },
   ] },
   SALES_MANAGER: { title: "Sales management", tabs: [overviewTab] },
   SUPPORT_AGENT: { title: "Customer support", tabs: [overviewTab] },
