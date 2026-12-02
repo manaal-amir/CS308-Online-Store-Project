@@ -13,6 +13,7 @@ import OrderDetail from "./pages/orderDetail.jsx";
 import Deliveries from "./pages/deliveries.jsx";
 import StaffPanel from "./pages/staffPanel.jsx";
 import ManageCatalogue from "./pages/manageCatalogue.jsx";
+import ManagerInvoices from "./pages/managerInvoices.jsx";
 import Checkout from "./pages/checkout.jsx";
 import Invoice from "./pages/invoice.jsx";
 import PendingComments from "./pages/pendingComments.jsx";
@@ -57,6 +58,7 @@ function App() {
         {path === "/manager/deliveries" && <Deliveries embedded />}
         {path === "/manager/catalogue" && <ManageCatalogue />}
         {path === "/manager/comments" && <PendingComments />}
+        {path === "/manager/invoices" && <ManagerInvoices />}
         {path === "/manager/genres" && <ManageGenres />}
       </StaffPanel>
     );

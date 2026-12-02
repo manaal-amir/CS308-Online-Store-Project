@@ -3,7 +3,9 @@
 const ALLOWED_RETURN_PATHS = [
   /^\/(?:checkout|profile|wishlist|account-settings|orders)$/,
   /^\/(?:invoice|orders|product)\/\d+\/?$/,
-  /^\/manager(?:\/(?:deliveries|catalogue))?\/?$/,
+  // The staff panel and any one of its tabs (deliveries, catalogue, comments, invoices, genres...),
+  // so a new tab does not need this list changed to come back to it after signing in.
+  /^\/manager(?:\/[a-z-]+)?\/?$/,
 ];
 
 export function isSafeReturnTo(path) {
