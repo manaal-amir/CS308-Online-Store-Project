@@ -16,10 +16,9 @@ import {
   saveAuthSession,
 } from "../utils/authSession.js";
 import {
-  getLocalWishlistIds,
-  toggleLocalWishlist,
-  subscribeToLocalWishlist,
-} from "../utils/localWishlist.js";
+  getWishlist,
+  removeFromWishlist,
+} from "../services/wishlistApi.js";
 import { formatPrice } from "../utils/productFormat.js";
 import { getOrders } from "../services/ordersApi.js";
 import { formatOrderDate } from "../utils/orderStatus.js";
@@ -77,19 +76,24 @@ const profileSections = [
   },
 ];
 
-function productToWishlistRecord(product) {
+
+function productToWishlistRecord(item) {
+  const title = item.name || item.model || "Untitled record";
+
   const artist =
-    typeof product.artist === "object"
-      ? product.artist?.name
-      : product.artist;
+    typeof item.artist === "object"
+      ? item.artist?.name || ""
+      : item.artist || "";
 
   return {
-    id: product.id,
-    title: product.name,
-    artist: artist || product.distributor || "",
-    price: Number(product.price),
+    id: item.productId,
+    title,
+    artist,
+    price: Number(item.price ?? 0),
+    imageUrl: item.imageUrl || null,
+    addedAt: item.addedAt,
     cover: "blue",
-    initials: String(product.name || "")
+    initials: title
       .split(/\s+/)
       .slice(0, 2)
       .map((word) => word.charAt(0).toUpperCase())
@@ -97,12 +101,14 @@ function productToWishlistRecord(product) {
   };
 }
 
+
 export default function Account() {
   const [path, setPath] = useState(currentPath);
   const [session, setSession] = useState(getAuthSession);
   const [wishlist, setWishlist] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [wishlistError, setWishlistError] = useState("");
+  const [removingWishlistId, setRemovingWishlistId] = useState(null);
   const [notice, setNotice] = useState(() =>
     path === "/sign-in" && new URLSearchParams(window.location.search).get("expired") === "1"
       ? "Your session has expired. Please sign in again."
@@ -122,78 +128,77 @@ export default function Account() {
     };
   }, []);
 
+
   useEffect(() => {
-    let cancelled = false;
-    let requestVersion = 0;
+    const controller = new AbortController();
 
-    async function loadWishlist() {
-      const version = ++requestVersion;
-      const savedIds = getLocalWishlistIds();
+    const isCustomer =
+      session?.user?.role === "CUSTOMER" &&
+      session?.user?.id != null &&
+      Boolean(session?.token);
 
-      if (session?.user?.role !== "CUSTOMER" || !session.user.id || savedIds.length === 0) {
-        setWishlist([]);
-        setWishlistLoading(false);
-        setWishlistError("");
-        return;
-      }
-
-      setWishlistLoading(true);
+    if (
+      (path !== "/wishlist" && path !== "/profile") ||
+      !isCustomer
+    ) {
+      setWishlist([]);
+      setWishlistLoading(false);
       setWishlistError("");
+      return () => controller.abort();
+    }
 
-      try {
-        const products = await getProducts();
+    setWishlistLoading(true);
+    setWishlistError("");
 
-        if (cancelled || version !== requestVersion) {
-          return;
+    getWishlist(session.token, controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) {
+          setWishlist(items.map(productToWishlistRecord));
         }
-
-        const byId = new Map(
-          products.map((product) => [
-            String(product.id),
-            product,
-          ])
-        );
-
-        const records = savedIds
-          .map((id) => byId.get(id))
-          .filter(Boolean)
-          .map(productToWishlistRecord);
-
-        setWishlist(records);
-      } catch (error) {
-        if (!cancelled && version === requestVersion) {
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted && error.name !== "AbortError") {
+          setWishlist([]);
           setWishlistError(error.message);
         }
-      } finally {
-        if (!cancelled && version === requestVersion) {
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
           setWishlistLoading(false);
         }
-      }
+      });
+
+    return () => controller.abort();
+  }, [path, session?.token, session?.user?.id, session?.user?.role]);
+
+  async function handleRemoveWishlist(productId) {
+    if (!session?.token || session?.user?.id == null) {
+      setWishlistError("Please sign in to manage your wishlist.");
+      return;
     }
 
-    loadWishlist();
+    if (removingWishlistId !== null) {
+      return;
+    }
 
-    const unsubscribe =
-      subscribeToLocalWishlist(loadWishlist);
+    setRemovingWishlistId(String(productId));
+    setWishlistError("");
 
-    return () => {
-      cancelled = true;
-      requestVersion++;
-      unsubscribe();
-    };
-  }, [session?.user?.id, session?.user?.role]);
-
-  function handleRemoveWishlist(productId) {
     try {
-      setWishlistError("");
+      await removeFromWishlist(session.token, productId);
 
-      if (getLocalWishlistIds().includes(String(productId))) {
-        toggleLocalWishlist(productId);
-      }
+      setWishlist((current) =>
+        current.filter(
+          (record) => String(record.id) !== String(productId)
+        )
+      );
     } catch (error) {
       setWishlistError(error.message);
+    } finally {
+      setRemovingWishlistId(null);
     }
   }
+
 
   async function handleRegister(event) {
     event.preventDefault();
@@ -395,6 +400,7 @@ export default function Account() {
             loading={wishlistLoading}
             error={wishlistError}
             onRemove={handleRemoveWishlist}
+            removingId={removingWishlistId}
           />
         </AccountShell>
       );
@@ -1089,6 +1095,7 @@ function WishlistPage({
   onRemove,
   loading,
   error,
+  removingId,
 }) {
   const [sort, setSort] = useState("recent");
 
@@ -1100,8 +1107,16 @@ function WishlistPage({
         );
       }
 
+
       if (sort === "price") {
         return first.price - second.price;
+      }
+
+      if (sort === "recent") {
+        const firstDate = Date.parse(first.addedAt || "") || 0;
+        const secondDate = Date.parse(second.addedAt || "") || 0;
+
+        return secondDate - firstDate;
       }
 
       return 0;
@@ -1148,16 +1163,17 @@ function WishlistPage({
           className="account-notice"
           role="alert"
         >
-          Could not load your wishlist: {error}
+          Wishlist request failed: {error}
         </p>
       )}
 
       {loading ? (
         <p>Loading your wishlist...</p>
-      ) : error ? null : records.length ? (
+      ) : error && records.length === 0 ? null : records.length ? (
         <div className="wishlist-grid">
           {sortedRecords.map((record) => (
             <WishlistCard
+              removing={removingId === String(record.id)}
               key={record.id}
               record={record}
               onRemove={() =>
@@ -1195,19 +1211,31 @@ function WishlistPage({
   );
 }
 
-function WishlistCard({ record, onRemove }) {
+function WishlistCard({ record, onRemove, removing = false }) {
   return (
     <article className="wishlist-card">
+
       <div className="wishlist-artwork">
-        <RecordArtwork record={record} />
+        {record.imageUrl ? (
+          <img
+            className="wishlist-cover-image"
+            src={record.imageUrl}
+            alt={`${record.title} cover`}
+            loading="lazy"
+          />
+        ) : (
+          <RecordArtwork record={record} />
+        )}
+
 
         <button
           type="button"
           className="wishlist-remove"
+          disabled={removing}
           onClick={onRemove}
           aria-label={`Remove ${record.title} from wishlist`}
         >
-          ♥
+          {removing ? "…" : "♥"}
         </button>
       </div>
 
