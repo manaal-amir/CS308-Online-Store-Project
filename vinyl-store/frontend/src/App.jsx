@@ -17,6 +17,7 @@ import ManagerInvoices from "./pages/managerInvoices.jsx";
 import Checkout from "./pages/checkout.jsx";
 import Invoice from "./pages/invoice.jsx";
 import PendingComments from "./pages/pendingComments.jsx";
+import ManageGenres from "./pages/manageGenres.jsx";
 
 function App() {
   useEffect(() => monitorAuthSession(() => {
@@ -60,6 +61,7 @@ function App() {
         {path === "/manager/catalogue" && <ManageCatalogue />}
         {path === "/manager/comments" && <PendingComments />}
         {path === "/manager/invoices" && <ManagerInvoices />}
+        {path === "/manager/genres" && <ManageGenres />}
       </StaffPanel>
     );
   }
