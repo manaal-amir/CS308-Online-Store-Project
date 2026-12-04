@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { randomUUID } = require('node:crypto');
 const prisma = require('../../config/prisma');
 
 //emails are not case sensitive, so "Person@x.com" and "person@x.com" must be the same account
@@ -54,6 +55,7 @@ async function login({ email, password }) {
   }
   const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
     expiresIn: '1d',
+    jwtid: randomUUID(),
   });
   return { token, user: { id: user.id, email: user.email, role: user.role } };
 }

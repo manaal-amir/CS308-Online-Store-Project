@@ -57,6 +57,13 @@ enum ChatSenderType {
 
 // PEOPLE TABLE
 /// all users share this table: customers, managers, agents
+model RevokedToken {
+  digest    String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
 model User {
   id           Int      @id @default(autoincrement())
   name         String

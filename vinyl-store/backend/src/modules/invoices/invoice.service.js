@@ -1,4 +1,5 @@
 const prisma = require('../../config/prisma');
+const invoiceManagerRoles = ['SALES_MANAGER', 'PRODUCT_MANAGER'];
 
 function generateInvoiceNumber(orderId) {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -37,9 +38,9 @@ async function buildInvoice(orderId, user) {
   }
 
   const isOwner = order.userId === user.id;
-  const isStaff = ['SALES_MANAGER', 'PRODUCT_MANAGER', 'SUPPORT_AGENT'].includes(user.role);
+  const isManager = invoiceManagerRoles.includes(user.role);
   // 404, not 403 — don't leak existence
-  if (!isOwner && !isStaff) {
+  if (!isOwner && !isManager) {
     const err = new Error('Order not found');
     err.status = 404;
     throw err;
@@ -65,7 +66,7 @@ async function buildInvoice(orderId, user) {
 }
 
 //finds an existing invoice for GET /api/invoices/:orderId, never creates one
-//owner and staff can see it, anyone else gets 404
+//The owner and invoice managers can see it.
 async function getInvoiceForRead(orderId, user) {
   const invoice = await prisma.invoice.findUnique({
     where: { orderId },
@@ -92,9 +93,9 @@ async function getInvoiceForRead(orderId, user) {
   }
 
   const isOwner = invoice.order.userId === user.id;
-  const isStaff = ['SALES_MANAGER', 'PRODUCT_MANAGER', 'SUPPORT_AGENT'].includes(user.role);
+  const isManager = invoiceManagerRoles.includes(user.role);
   // 404, not 403 — don't leak existence
-  if (!isOwner && !isStaff) {
+  if (!isOwner && !isManager) {
     const err = new Error('Invoice not found');
     err.status = 404;
     throw err;
@@ -111,7 +112,8 @@ async function getInvoiceForRead(orderId, user) {
 //turns a from/to query value into a Date, invalid text gives a 400 instead of a 500
 function parseDate(value, name) {
   const d = new Date(value);
-  if (isNaN(d.getTime())) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) {
     const err = new Error(`${name} must be a valid date (YYYY-MM-DD)`);
     err.status = 400;
     throw err;
@@ -127,6 +129,11 @@ async function listInvoices({ from, to } = {}) {
     if (from) where.issuedAt.gte = parseDate(from, 'from');
     if (to) {
       const toDate = parseDate(to, 'to');
+      if (where.issuedAt.gte > toDate) {
+        const err = new Error('The start date must be on or before the end date');
+        err.status = 400;
+        throw err;
+      }
       toDate.setUTCHours(23, 59, 59, 999);
       where.issuedAt.lte = toDate;
     }

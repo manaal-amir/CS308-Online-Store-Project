@@ -10,6 +10,7 @@ async function getMe(userId) {
       email: true,
       homeAddress: true,
       role: true,
+      createdAt: true,
     },
   });
   if (!user) {

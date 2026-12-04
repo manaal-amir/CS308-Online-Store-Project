@@ -50,6 +50,12 @@ describe('getInvoiceForRead', () => {
     });
   });
 
+  it('does not expose customer invoices to support agents', async () => {
+    prisma.invoice.findUnique.mockResolvedValue(invoice);
+    await expect(getInvoiceForRead(1, { id: 99, role: 'SUPPORT_AGENT' }))
+      .rejects.toMatchObject({ status: 404 });
+  });
+
   it('returns 404 when the order has no invoice', async () => {
     prisma.invoice.findUnique.mockResolvedValue(null);
     await expect(getInvoiceForRead(1, { id: 2, role: 'CUSTOMER' })).rejects.toMatchObject({

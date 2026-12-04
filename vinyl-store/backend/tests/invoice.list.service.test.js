@@ -36,6 +36,12 @@ describe('listInvoices', () => {
   it('returns 400 for an invalid to date', async () => {
     await expect(listInvoices({ to: 'not-a-date' })).rejects.toMatchObject({ status: 400 });
   });
+  it('rejects reversed ranges and nonexistent calendar dates', async () => {
+    await expect(listInvoices({ from: '2026-12-02', to: '2026-12-01' }))
+      .rejects.toMatchObject({ status: 400 });
+    await expect(listInvoices({ from: '2026-02-30' })).rejects.toMatchObject({ status: 400 });
+    expect(prisma.invoice.findMany).not.toHaveBeenCalled();
+  });
   it('returns an empty array when there are no invoices', async () => {
     prisma.invoice.findMany.mockResolvedValue([]);
     const result = await listInvoices({});

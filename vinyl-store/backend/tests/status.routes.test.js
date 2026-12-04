@@ -19,7 +19,7 @@ app.use('/api/orders', orderRoutes);
 app.use(errorHandler);
 
 function tokenFor(role) {
-  return jwt.sign({ id: 7, role }, process.env.JWT_SECRET);
+  return jwt.sign({ id: 7, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 
 beforeEach(() => jest.resetAllMocks());

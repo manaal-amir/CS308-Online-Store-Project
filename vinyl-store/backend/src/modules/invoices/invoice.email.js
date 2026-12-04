@@ -1,26 +1,37 @@
 const nodemailer = require('nodemailer');
 
-const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+const { INVOICE_EMAIL_MODE, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM } = process.env;
+const usingSmtp = INVOICE_EMAIL_MODE === 'smtp' || (!INVOICE_EMAIL_MODE && Boolean(SMTP_HOST));
 
 function buildTransport() {
-  if (SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASS) {
-    return nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT),
-      secure: Number(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    });
+  if (INVOICE_EMAIL_MODE && !['smtp', 'capture'].includes(INVOICE_EMAIL_MODE)) {
+    throw new Error('INVOICE_EMAIL_MODE must be smtp or capture');
   }
-  return nodemailer.createTransport({ jsonTransport: true });
+  if (!usingSmtp) return nodemailer.createTransport({ jsonTransport: true });
+
+  const port = Number(SMTP_PORT || 587);
+  if (!SMTP_HOST || !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('Invoice SMTP requires SMTP_HOST and a valid SMTP_PORT');
+  }
+  if (Boolean(SMTP_USER) !== Boolean(SMTP_PASS)) {
+    throw new Error('Set both SMTP_USER and SMTP_PASS for authenticated invoice email');
+  }
+  if (INVOICE_EMAIL_MODE === 'smtp' && !MAIL_FROM) {
+    throw new Error('Set MAIL_FROM to your approved invoice sender address');
+  }
+
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure: port === 465,
+    auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
+  });
 }
 
 const transport = buildTransport();
 
-// Same 4-var check as buildTransport — if any var is missing, we're on jsonTransport
-const usingSmtp = Boolean(SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASS);
-
 async function sendInvoiceEmail(invoice, pdfBuffer) {
-  const from = process.env.MAIL_FROM || 'invoices@vinylstore.test';
+  const from = MAIL_FROM || (SMTP_USER?.includes('@') ? SMTP_USER : 'invoices@vinylstore.test');
 
   const mail = {
     from,
@@ -33,6 +44,7 @@ async function sendInvoiceEmail(invoice, pdfBuffer) {
   const info = await transport.sendMail(mail);
 
   if (usingSmtp) {
+    if (!info.accepted?.length) throw new Error('SMTP did not accept the invoice recipient');
     console.log(`[invoice-email] Sent to ${invoice.customer.email} via SMTP (${info.messageId})`);
   } else {
     console.log(

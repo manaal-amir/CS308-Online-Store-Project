@@ -90,10 +90,7 @@ export default function Shop() {
             <select
               id="record-sort"
               value={sort}
-              onChange={(event) => {
-                clearSearch();
-                setSort(event.target.value);
-              }}
+              onChange={(event) => setSort(event.target.value)}
             >
               <option value="newest">Newest</option>
               <option value="popularity">Popularity</option>

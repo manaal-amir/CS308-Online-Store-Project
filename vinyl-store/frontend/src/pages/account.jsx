@@ -39,32 +39,6 @@ function currentPath() {
   return window.location.pathname.replace(/(.)\/+$/, "$1");
 }
 
-// These recommendations are unchanged from your original UI.
-// They are separate from the user's saved wishlist.
-const recommendedRecords = [
-  {
-    title: "Kind of Blue",
-    artist: "Miles Davis",
-    price: 26.99,
-    cover: "blue",
-    initials: "MD",
-  },
-  {
-    title: "Led Zeppelin IV",
-    artist: "Led Zeppelin",
-    price: 31.99,
-    cover: "cream",
-    initials: "LZ",
-  },
-  {
-    title: "Discovery",
-    artist: "Daft Punk",
-    price: 29.99,
-    cover: "pink",
-    initials: "DP",
-  },
-];
-
 const profileSections = [
   { href: "/profile", label: "Profile overview", icon: "◉" },
   { href: "/orders", label: "My Orders", icon: "▤", customerOnly: true },
@@ -77,7 +51,7 @@ const profileSections = [
 ];
 
 
-function productToWishlistRecord(item) {
+function toAccountRecord(item) {
   const title = item.name || item.model || "Untitled record";
 
   const artist =
@@ -86,7 +60,7 @@ function productToWishlistRecord(item) {
       : item.artist || "";
 
   return {
-    id: item.productId,
+    id: item.productId ?? item.id,
     title,
     artist,
     price: Number(item.price ?? 0),
@@ -108,6 +82,7 @@ export default function Account() {
   const [wishlist, setWishlist] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [wishlistError, setWishlistError] = useState("");
+  const [wishlistLoadAttempt, setWishlistLoadAttempt] = useState(0);
   const [removingWishlistId, setRemovingWishlistId] = useState(null);
   const [notice, setNotice] = useState(() =>
     path === "/sign-in" && new URLSearchParams(window.location.search).get("expired") === "1"
@@ -153,7 +128,7 @@ export default function Account() {
     getWishlist(session.token, controller.signal)
       .then((items) => {
         if (!controller.signal.aborted) {
-          setWishlist(items.map(productToWishlistRecord));
+          setWishlist(items.map(toAccountRecord));
         }
       })
       .catch((error) => {
@@ -169,7 +144,7 @@ export default function Account() {
       });
 
     return () => controller.abort();
-  }, [path, session?.token, session?.user?.id, session?.user?.role]);
+  }, [path, session?.token, session?.user?.id, session?.user?.role, wishlistLoadAttempt]);
 
   async function handleRemoveWishlist(productId) {
     if (!session?.token || session?.user?.id == null) {
@@ -289,7 +264,7 @@ export default function Account() {
       setSession(authenticated);
 
       //merge the guest cart first, so checkout sees the merged items
-      if (getGuestCart().length > 0) {
+      if (authenticated.user?.role === "CUSTOMER" && getGuestCart().length > 0) {
         try {
           const result = await mergeGuestCartAfterLogin(
             authenticated.token,
@@ -336,6 +311,15 @@ export default function Account() {
   function handleLogout(event) {
     event.preventDefault();
 
+    if (session?.token) {
+      fetch(`${API_BASE_URL}/api/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.token}` },
+        keepalive: true,
+      }).catch(() => {
+        // Local sign-out still works if the server is unreachable.
+      });
+    }
     clearAuthSession();
     setSession(null);
     setWishlist([]);
@@ -399,6 +383,7 @@ export default function Account() {
             records={wishlist}
             loading={wishlistLoading}
             error={wishlistError}
+            onRetry={() => setWishlistLoadAttempt((attempt) => attempt + 1)}
             onRemove={handleRemoveWishlist}
             removingId={removingWishlistId}
           />
@@ -930,6 +915,7 @@ function OverviewPage({
   const orderSummary = useOrderSummary(token, user?.role);
   const { profile, profileLoading, profileError } = useAccountProfile(token);
   const isCustomer = user?.role === "CUSTOMER";
+  const memberYear = profile?.createdAt ? new Date(profile.createdAt).getFullYear() : NaN;
   return (
     <>
       <header className="account-heading">
@@ -981,13 +967,7 @@ function OverviewPage({
         )}
         <StatCard
           label="Member since"
-          value={
-            user?.createdAt
-              ? new Date(
-                user.createdAt
-              ).getFullYear()
-              : "—"
-          }
+          value={Number.isFinite(memberYear) ? memberYear : "—"}
           detail="Your account"
         />
       </div>
@@ -1054,29 +1034,46 @@ function OverviewPage({
         </section>
       </div>
 
-      <section className="account-recommendations">
-        <div className="account-panel-heading">
-          <div>
-            <span className="account-eyebrow">
-              CURATED FOR YOU
-            </span>
-            <h2>You might also love</h2>
-          </div>
-          <a href="/shop">
-            Explore all records →
-          </a>
-        </div>
-
-        <div className="account-mini-grid">
-          {recommendedRecords.map((record) => (
-            <MiniRecord
-              key={record.title}
-              record={record}
-            />
-          ))}
-        </div>
-      </section>
+      {isCustomer && <AccountRecommendations />}
     </>
+  );
+}
+
+function AccountRecommendations() {
+  const [records, setRecords] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getProducts(controller.signal, "popularity")
+      .then((products) => {
+        if (!controller.signal.aborted) {
+          setRecords(products
+            .filter((product) => Number(product.quantity) > 0 && product.imageUrl)
+            .slice(0, 3)
+            .map(toAccountRecord));
+        }
+      })
+      .catch(() => {
+        // The rest of the profile is still available if recommendations cannot load.
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  if (records.length === 0) return null;
+
+  return (
+    <section className="account-recommendations">
+      <div className="account-panel-heading">
+        <h2>You might also love</h2>
+        <a href="/shop">Explore all records →</a>
+      </div>
+
+      <div className="account-mini-grid">
+        {records.map((record) => <MiniRecord key={record.id} record={record} />)}
+      </div>
+    </section>
   );
 }
 
@@ -1093,6 +1090,7 @@ function StatCard({ label, value, detail }) {
 function WishlistPage({
   records,
   onRemove,
+  onRetry,
   loading,
   error,
   removingId,
@@ -1159,12 +1157,14 @@ function WishlistPage({
       </header>
 
       {error && (
-        <p
-          className="account-notice"
-          role="alert"
-        >
-          Wishlist request failed: {error}
-        </p>
+        <div className="account-notice">
+          <p role="alert">Wishlist request failed: {error}</p>
+          {records.length === 0 && (
+            <button type="button" className="account-secondary-button" onClick={onRetry}>
+              Retry wishlist
+            </button>
+          )}
+        </div>
       )}
 
       {loading ? (
@@ -1203,10 +1203,11 @@ function WishlistPage({
         </div>
       )}
 
-      <p className="wishlist-footnote">
-        ♡ Select the heart on a record to
-        save it to your wishlist.
-      </p>
+      {!loading && !error && (
+        <p className="wishlist-footnote">
+          ♡ Select the heart on a record to save it to your wishlist.
+        </p>
+      )}
     </>
   );
 }
@@ -1503,13 +1504,25 @@ function PreferenceToggle({
 }
 
 function MiniRecord({ record }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <article className="mini-record">
       <a
-        href="/shop"
+        href={`/product/${record.id}`}
         className="mini-record-art"
       >
-        <RecordArtwork record={record} />
+        {imageFailed ? (
+          <RecordArtwork record={record} />
+        ) : (
+          <img
+            className="mini-record-cover"
+            src={record.imageUrl}
+            alt={`${record.title} cover`}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+          />
+        )}
       </a>
       <h3>{record.artist}</h3>
       <p>{record.title}</p>

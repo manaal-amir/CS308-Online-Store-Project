@@ -17,7 +17,7 @@ process.env.JWT_SECRET = 'test-secret';
 
 //makes a token like the login route does
 function tokenFor(role) {
-  return jwt.sign({ id: 7, role }, process.env.JWT_SECRET);
+  return jwt.sign({ id: 7, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 const productManager = `Bearer ${tokenFor('PRODUCT_MANAGER')}`;
 
@@ -67,6 +67,26 @@ describe('product routes', () => {
     expect(productService.getProducts).toHaveBeenCalledWith({ genre: 'Rock' });
   });
 
+  it('rejects overlong product names before writing to the database', async () => {
+    const response = await request(app).post('/api/products')
+      .set('Authorization', productManager)
+      .send({
+        name: 'A'.repeat(201),
+        model: 'LP',
+        serialNumber: 'LP-001',
+        distributor: 'Distributor',
+        warrantyStatus: 'None',
+        description: 'Test record',
+        quantity: 1,
+        price: 100,
+        categoryId: 1,
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toContain('name must be at most 200 characters');
+    expect(productService.createProduct).not.toHaveBeenCalled();
+  });
+
   it('returns one product by id', async () => {
     productService.getProductById.mockResolvedValue({ id: 1, name: 'Kind of Blue' });
 
@@ -84,10 +104,11 @@ describe('product routes', () => {
     expect(response.status).toBe(404);
   });
 
-  it('returns 400 for a non-numeric id', async () => {
+  it('returns 404 for a non-numeric product ID', async () => {
     const response = await request(app).get('/api/products/abc');
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(404);
+    expect(productService.getProductById).not.toHaveBeenCalled();
   });
 
   it('passes the search query param through to the service', async () => {

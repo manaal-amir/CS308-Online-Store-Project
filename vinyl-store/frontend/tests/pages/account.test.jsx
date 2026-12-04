@@ -354,6 +354,12 @@ describe("account wishlist", () => {
         name: "Your wishlist is waiting.",
       })
     ).toBeNull();
+    expect(screen.queryByText(/select the heart/i)).toBeNull();
+
+    mockWishlistApi();
+    fireEvent.click(screen.getByRole("button", { name: "Retry wishlist" }));
+    expect(await screen.findByRole("heading", { name: "Test Record" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   test("removes a saved record through the API", async () => {

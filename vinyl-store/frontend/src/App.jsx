@@ -18,11 +18,22 @@ import Checkout from "./pages/checkout.jsx";
 import Invoice from "./pages/invoice.jsx";
 import PendingComments from "./pages/pendingComments.jsx";
 import ManageGenres from "./pages/manageGenres.jsx";
+import NavBar from "./components/layout/navBar.jsx";
+import Footer from "./components/layout/footer.jsx";
+
+const managerPaths = new Set([
+  "/manager",
+  "/manager/deliveries",
+  "/manager/catalogue",
+  "/manager/comments",
+  "/manager/invoices",
+  "/manager/genres",
+]);
 
 function App() {
   useEffect(() => monitorAuthSession(() => {
     const pathname = currentPath();
-    if (!/^\/(?:checkout|profile|wishlist|account-settings|orders(?:\/\d+)?|invoice\/\d+|manager(?:\/.*)?)\/?$/.test(pathname)) return;
+    if (!managerPaths.has(pathname) && !/^\/(?:checkout|profile|wishlist|account-settings|orders(?:\/\d+)?|invoice\/\d+)$/.test(pathname)) return;
 
     const query = new URLSearchParams({ expired: "1", returnTo: pathname });
     window.location.replace(`/sign-in?${query}`);
@@ -54,7 +65,7 @@ function App() {
     return <ProductDetail id={productMatch[1]} />;
   }
 
-  if (path === "/manager" || path.startsWith("/manager/")) {
+  if (managerPaths.has(path)) {
     return (
       <StaffPanel path={path}>
         {path === "/manager/deliveries" && <Deliveries embedded />}
@@ -98,7 +109,19 @@ function App() {
     return <Account />;
   }
 
-  return <Home />;
+  if (path === "/") return <Home />;
+
+  return (
+    <div className="vinyl-site orders-site">
+      <NavBar />
+      <main className="orders-page">
+        <h1>404 – Page not found</h1>
+        <p>The page you’re looking for doesn’t exist.</p>
+        <a href="/">Back to home</a>
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
 function currentPath() {

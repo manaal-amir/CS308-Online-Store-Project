@@ -1,4 +1,4 @@
-// Product manager invoices page (SCRUM-67 / SCRUM-165): every invoice with its customer,
+// Manager invoices page: every invoice with its customer,
 // total and issue date, with an optional date range.
 import { useEffect, useState } from "react";
 import { getInvoices } from "../services/invoicesApi.js";
@@ -71,7 +71,7 @@ export function InvoiceTable({ invoices }) {
 
 export default function ManagerInvoices() {
   const [session] = useState(getAuthSession);
-  const isManager = session?.user?.role === "PRODUCT_MANAGER";
+  const isManager = ["PRODUCT_MANAGER", "SALES_MANAGER"].includes(session?.user?.role);
   const [fromInput, setFromInput] = useState("");
   const [toInput, setToInput] = useState("");
   const [range, setRange] = useState({ from: "", to: "" });
@@ -135,7 +135,7 @@ export default function ManagerInvoices() {
       <h1>Invoices</h1>
 
       {status === "forbidden" && (
-        <p className="orders-state" role="alert">Only product managers can see the invoices.</p>
+        <p className="orders-state" role="alert">Only product and sales managers can see the invoices.</p>
       )}
       {status === "guest" && (
         <p className="orders-state" role="status">

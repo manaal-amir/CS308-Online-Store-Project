@@ -12,6 +12,7 @@ const profile = {
   email: "nora@example.com",
   homeAddress: "Test Street, Istanbul",
   role: "CUSTOMER",
+  createdAt: "2024-06-15T12:00:00Z",
 };
 
 function response(data, status = 200) {
@@ -38,6 +39,27 @@ afterEach(() => {
 });
 
 describe("profile overview API integration", () => {
+  test("recommendations use catalog covers and link to the matching products", async () => {
+    saveAuthSession({ token: "tok", user: profile });
+    const cover = "https://example.com/cover.jpg";
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (String(url).includes("/api/products?sort=popularity")) {
+        return response([
+          { id: 72, name: "Catalog Record", artist: { name: "Catalog Artist" }, price: 500, quantity: 2, imageUrl: cover },
+          { id: 73, name: "Sold-out Record", price: 500, quantity: 0, imageUrl: cover },
+        ]);
+      }
+      return response(String(url).includes("/api/users/me") ? profile : []);
+    }));
+
+    openProfile();
+
+    const image = await screen.findByRole("img", { name: "Catalog Record cover" });
+    expect(image.getAttribute("src")).toBe(cover);
+    expect(image.closest("a").getAttribute("href")).toBe("/product/72");
+    expect(screen.queryByText("Sold-out Record")).toBeNull();
+  });
+
   test("displays real user information from the backend", async () => {
     saveAuthSession({
       token: "tok",
@@ -67,6 +89,7 @@ describe("profile overview API integration", () => {
     expect(screen.getByText("Nora")).toBeTruthy();
     expect(screen.getByText("Yilmaz")).toBeTruthy();
     expect(screen.getByText("nora@example.com")).toBeTruthy();
+    expect(screen.getByText("Member since").parentElement.textContent).toContain("2024");
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/users/me"),

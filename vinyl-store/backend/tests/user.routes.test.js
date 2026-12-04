@@ -8,7 +8,7 @@ jest.mock('../src/modules/users/user.service', () => ({ getMe: jest.fn() }));
 const userService = require('../src/modules/users/user.service');
 
 function tokenFor(role = 'CUSTOMER', id = 1) {
-  return jwt.sign({ id, role }, process.env.JWT_SECRET);
+  return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 
 beforeEach(() => jest.resetAllMocks());

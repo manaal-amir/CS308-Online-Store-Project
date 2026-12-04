@@ -1,4 +1,5 @@
 const authService = require('./auth.service');
+const { revokeToken } = require('./tokenRevocation');
 
 //the request body is already checked by the validate middleware in auth.routes.js
 
@@ -29,10 +30,13 @@ async function login(req, res, next) {
   }
 }
 
-async function logout(req, res) {
-  // JWT is stateless — logout is client-side token deletion.
-  // This endpoint exists so the frontend has something to call.
-  res.status(200).json({ message: 'Logged out' });
+async function logout(req, res, next) {
+  try {
+    await revokeToken(req.authToken, req.user.exp);
+    res.status(200).json({ message: 'Logged out' });
+  } catch (err) {
+    next(err);
+  }
 }
 
 module.exports = { register, login, logout };

@@ -13,7 +13,7 @@ jest.mock('../src/modules/wishlist/wishlist.service', () => ({
 const wishlistService = require('../src/modules/wishlist/wishlist.service');
 
 function tokenFor(role = 'CUSTOMER', id = 1) {
-  return jwt.sign({ id, role }, process.env.JWT_SECRET);
+  return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 
 beforeEach(() => jest.resetAllMocks());

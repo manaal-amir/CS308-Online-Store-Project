@@ -49,10 +49,11 @@ async function getProducts({ genre, search, sort } = {}) {
   }
 
   if (search) {
+    const literalSearch = search.replace(/[\\%_]/g, '\\$&');
     conditions.push({
       OR: [
-        { name: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { name: { contains: literalSearch, mode: 'insensitive' } },
+        { description: { contains: literalSearch, mode: 'insensitive' } },
       ],
     });
   }
