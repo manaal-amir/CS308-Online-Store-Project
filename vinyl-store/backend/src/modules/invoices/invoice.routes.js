@@ -15,6 +15,7 @@ router.get(
 router.get(
   '/:orderId',
   authenticate,
+  authorize('CUSTOMER', 'PRODUCT_MANAGER', 'SALES_MANAGER'),
   validate({
     params: {
       orderId: { required: true, type: 'integer', min: 1, max: 2147483647 },

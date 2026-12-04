@@ -30,6 +30,10 @@ function isValidSession(session) {
   return Boolean(session?.token && session.user?.id != null);
 }
 
+function cartUnavailable(session) {
+  return isValidSession(session) && session.user.role !== "CUSTOMER";
+}
+
 export function notifyAuthenticatedCartChanged() {
   window.dispatchEvent(new Event(CART_CHANGED_EVENT));
 }
@@ -38,11 +42,11 @@ export default function useCart() {
   const [session, setSession] = useState(getAuthSession);
 
   const [items, setItems] = useState(() =>
-    isValidSession(getAuthSession()) ? [] : getGuestCart()
+    isValidSession(session) ? [] : getGuestCart()
   );
 
   const [loading, setLoading] = useState(() =>
-    isValidSession(getAuthSession())
+    isValidSession(session) && !cartUnavailable(session)
   );
 
   const [error, setError] = useState("");
@@ -50,6 +54,13 @@ export default function useCart() {
   const refresh = useCallback(async (showLoading = true) => {
     const currentSession = getAuthSession();
     setSession(currentSession);
+
+    if (cartUnavailable(currentSession)) {
+      setItems([]);
+      setError("");
+      setLoading(false);
+      return [];
+    }
 
     if (!isValidSession(currentSession)) {
       const guestItems = getGuestCart();
@@ -149,6 +160,7 @@ export default function useCart() {
 
   function add(productId, quantity = 1, stock) {
     const currentSession = getAuthSession();
+    if (cartUnavailable(currentSession)) throw new Error("Only customer accounts can use the cart.");
 
     if (!isValidSession(currentSession)) {
       return addToGuestCart(
@@ -180,6 +192,7 @@ export default function useCart() {
 
   function update(productId, quantity, stock) {
     const currentSession = getAuthSession();
+    if (cartUnavailable(currentSession)) throw new Error("Only customer accounts can use the cart.");
 
     if (!isValidSession(currentSession)) {
       return updateGuestCartItem(
@@ -212,6 +225,7 @@ export default function useCart() {
 
   function remove(productId) {
     const currentSession = getAuthSession();
+    if (cartUnavailable(currentSession)) throw new Error("Only customer accounts can use the cart.");
 
     if (!isValidSession(currentSession)) {
       return removeFromGuestCart(Number(productId));

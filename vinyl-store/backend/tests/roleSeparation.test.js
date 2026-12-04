@@ -6,7 +6,7 @@ const app = require('../src/app');
 process.env.JWT_SECRET = 'test-secret';
 
 function tokenFor(role) {
-  return jwt.sign({ id: 1, role }, process.env.JWT_SECRET);
+  return jwt.sign({ id: 1, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 
 describe('role separation', () => {

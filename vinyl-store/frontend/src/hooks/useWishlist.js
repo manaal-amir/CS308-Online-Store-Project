@@ -9,7 +9,7 @@ import {
 
 export default function useWishlist() {
   const [session] = useState(getAuthSession);
-  const token = session?.token;
+  const token = session?.user?.role === "CUSTOMER" ? session.token : undefined;
   const userId = session?.user?.id;
 
   const [savedIds, setSavedIds] = useState([]);
@@ -52,7 +52,8 @@ export default function useWishlist() {
 
   async function toggleWishlist(productId) {
     if (!token || userId == null) {
-      throw new Error("Please sign in to use your wishlist.");
+      setError(session ? "Only customer accounts can use the wishlist." : "Please sign in to use your wishlist.");
+      return;
     }
 
     if (busyRef.current || loading) return;

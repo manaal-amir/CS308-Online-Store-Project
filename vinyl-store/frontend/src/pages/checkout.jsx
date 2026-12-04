@@ -45,6 +45,13 @@ export default function Checkout() {
             return;
         }
 
+        if (session.user?.role !== "CUSTOMER") {
+            setCartError("Only customer accounts can check out.");
+            setCartLoading(false);
+            setAddressLoading(false);
+            return;
+        }
+
         const controller = new AbortController();
 
         getUserProfile(session.token, controller.signal)

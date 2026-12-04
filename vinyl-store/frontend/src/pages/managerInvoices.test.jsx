@@ -141,20 +141,21 @@ describe("ManagerInvoices page", () => {
     expect(screen.getByText("Loading invoices…")).toBeTruthy();
   });
 
-  test("a customer is told only product managers can see invoices, and nothing is requested", async () => {
+  test("a customer is told who can see invoices, and nothing is requested", async () => {
     saveAuthSession(customer);
     render(<ManagerInvoices />);
 
-    expect((await screen.findByRole("alert")).textContent).toContain("Only product managers");
+    expect((await screen.findByRole("alert")).textContent).toContain("Only product and sales managers");
     expect(getInvoices).not.toHaveBeenCalled();
   });
 
-  test("a sales manager is not shown the product manager page", async () => {
+  test("a sales manager can load invoices", async () => {
     saveAuthSession(sales);
+    getInvoices.mockResolvedValue([]);
     render(<ManagerInvoices />);
 
-    expect((await screen.findByRole("alert")).textContent).toContain("Only product managers");
-    expect(getInvoices).not.toHaveBeenCalled();
+    await screen.findByText("No invoices have been issued yet.");
+    expect(getInvoices).toHaveBeenCalledWith("sm-token", expect.objectContaining({ from: "", to: "" }));
   });
 
   test("a guest is sent to sign in and nothing is requested", () => {
@@ -169,7 +170,7 @@ describe("ManagerInvoices page", () => {
     getInvoices.mockRejectedValue(Object.assign(new Error("Forbidden"), { status: 403 }));
     render(<ManagerInvoices />);
 
-    expect((await screen.findByRole("alert")).textContent).toContain("Only product managers");
+    expect((await screen.findByRole("alert")).textContent).toContain("Only product and sales managers");
   });
 
   test("an expired session (401) is cleared", async () => {
@@ -264,10 +265,10 @@ describe("staff panel", () => {
     expect(tab.getAttribute("aria-current")).toBe("page");
   });
 
-  test("a sales manager has no Invoices tab", () => {
+  test("a sales manager can open Invoices from the overview", () => {
     saveAuthSession(sales);
     render(<StaffPanel path="/manager" />);
 
-    expect(screen.queryByRole("link", { name: "Invoices" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Invoices" }).getAttribute("href")).toBe("/manager/invoices");
   });
 });

@@ -25,7 +25,7 @@ app.use(errorHandler);
 
 //makes a token like the login route does
 function tokenFor(role) {
-  return jwt.sign({ id: 3, role }, process.env.JWT_SECRET);
+  return jwt.sign({ id: 3, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 const manager = `Bearer ${tokenFor('PRODUCT_MANAGER')}`;
 

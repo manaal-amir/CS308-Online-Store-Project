@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Backend for Vinyl & Records online store",
   "main": "src/server.js",
+  "jest": {
+    "setupFiles": ["<rootDir>/tests/setupTokenRevocation.js"]
+  },
   "prisma": {
     "seed": "node prisma/seed.js"
   },

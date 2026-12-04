@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  getAuthSession.mockReturnValue({ token: "test-token" });
+  getAuthSession.mockReturnValue({ token: "test-token", user: { id: 8, role: "CUSTOMER" } });
   getUserProfile.mockResolvedValue({ homeAddress: "10 Saved Street" });
 
   getAuthenticatedCart.mockResolvedValue({
@@ -48,6 +48,14 @@ beforeEach(() => {
     itemCount: 2,
     total: 200,
   });
+});
+
+test("staff checkout displays a message without requesting the cart", () => {
+  getAuthSession.mockReturnValue({ token: "staff-token", user: { id: 9, role: "PRODUCT_MANAGER" } });
+  render(<Checkout />);
+
+  expect(screen.getByRole("alert").textContent).toContain("Only customer accounts");
+  expect(getAuthenticatedCart).not.toHaveBeenCalled();
 });
 
 test("checkout displays products from the server cart", async () => {

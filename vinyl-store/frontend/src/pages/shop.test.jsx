@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import Shop from "./shop.jsx";
 import { getProducts } from "../services/api.js";
+import { saveAuthSession } from "../utils/authSession.js";
 
 vi.mock("../services/api.js", () => ({ getProducts: vi.fn() }));
 vi.mock("../components/layout/navBar.jsx", () => ({ default: () => <nav /> }));
@@ -56,6 +57,34 @@ afterEach(() => {
 });
 
 describe("Shop genre filter", () => {
+  test("sorting keeps the search text and matching results", async () => {
+    window.history.replaceState({}, "", "/shop?search=Blue");
+    getProducts.mockResolvedValue([
+      product(1, "Kind of Blue", "Jazz"),
+      product(2, "Abbey Road", "Rock"),
+    ]);
+    render(<Shop />);
+    await catalogueLoaded();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), {
+      target: { value: "price-low" },
+    });
+
+    expect(window.location.search).toBe("?search=Blue");
+    expect(isShown("Kind of Blue")).toBe(true);
+    expect(isShown("Abbey Road")).toBe(false);
+  });
+
+  test("staff can browse the shop without loading a cart or wishlist", async () => {
+    saveAuthSession({ token: "staff-token", user: { id: 9, role: "PRODUCT_MANAGER" } });
+    getProducts.mockResolvedValue([product(1, "Kind of Blue", "Jazz")]);
+    render(<Shop />);
+    await catalogueLoaded();
+
+    expect(isShown("Kind of Blue")).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   test("lists the genres of the loaded products, sorted", async () => {
     getProducts.mockResolvedValue([
       product(1, "Kind of Blue", "Jazz"),
