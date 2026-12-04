@@ -144,7 +144,6 @@ JWT_SECRET=your_jwt_secret_here
 PORT=3000
 
 # SMTP for invoice emails (Ethereal or Gmail App Password)
-INVOICE_EMAIL_MODE=smtp
 SMTP_HOST=smtp.ethereal.email
 SMTP_PORT=587
 SMTP_USER=your_username
@@ -203,10 +202,6 @@ You are free to use AI, but paste the **Project Structure** to the AI first, plu
 - Read `prisma/schema.prisma` before writing database-related code.
 
 Don't accept AI-suggested folder changes unless discussed with the team first; the structure is team-agreed.
-
----
-
-**End-to-end tests:** see [vinyl-store/tests/e2e/README.md](vinyl-store/tests/e2e/README.md) (`cd vinyl-store/tests/e2e && npx playwright test`).
 
 ---
 
