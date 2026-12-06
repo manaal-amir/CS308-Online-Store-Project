@@ -26,6 +26,11 @@ const createRules = {
   },
 };
 
+//an order id in the url, e.g. /api/returns/options/42
+const optionsRules = {
+  params: { orderId: { required: true, type: 'integer', min: 1, max: MAX_INT } },
+};
+
 //the sales manager filters the list by status, pending if it is missing
 const listRules = {
   query: { status: { type: 'string', enum: ['PENDING', 'APPROVED', 'REJECTED'] } },
@@ -39,6 +44,8 @@ const reviewRules = {
 
 router.post('/', customerOnly, validate(createRules), returnController.create);
 router.get('/mine', customerOnly, returnController.listMine);
+//what can still be returned from one order, for the Return button on the order pages
+router.get('/options/:orderId', customerOnly, validate(optionsRules), returnController.options);
 
 //sales managers review the requests (requirement 16)
 router.get('/', salesManagerOnly, validate(listRules), returnController.list);

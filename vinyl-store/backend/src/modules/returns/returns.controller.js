@@ -19,6 +19,17 @@ async function create(req, res, next) {
   }
 }
 
+//GET /api/returns/options/:orderId
+async function options(req, res, next) {
+  try {
+    //req.params.orderId is already a number, the validate middleware converted it
+    const result = await returnService.getReturnOptions(req.user.id, req.params.orderId);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 //GET /api/returns/mine
 async function listMine(req, res, next) {
   try {
@@ -55,4 +66,4 @@ async function review(req, res, next) {
   }
 }
 
-module.exports = { create, listMine, list, review };
+module.exports = { create, options, listMine, list, review };

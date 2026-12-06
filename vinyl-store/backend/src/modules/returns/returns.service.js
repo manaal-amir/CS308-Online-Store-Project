@@ -5,8 +5,12 @@ const { sendRefundEmail } = require('./refund.email');
 const RETURN_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-//pending and approved requests use up the quantity bought, a rejected one gives it back
-const ACTIVE_STATUSES = ['PENDING', 'APPROVED'];
+//copies that are waiting, returned, or rejected cannot be asked for again
+//a rejection is final for those copies, so a customer cannot keep sending the same request
+const USED_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
+
+//the store is in turkey, so dates in messages are shown in istanbul time, not utc
+const STORE_TIME_ZONE = 'Europe/Istanbul';
 
 //every request is sent with its order item and record name, so the frontend can show it
 const requestInclude = {
@@ -29,6 +33,26 @@ function refundAmountFor(unitPrice, quantity) {
 //the last moment a return can be asked for, 30 days after the order was placed
 function returnDeadline(orderCreatedAt) {
   return new Date(new Date(orderCreatedAt).getTime() + RETURN_WINDOW_DAYS * DAY_MS);
+}
+
+//a date as YYYY-MM-DD in the store's time zone, e.g. for the last day to ask for a return
+function formatStoreDate(date) {
+  return date.toLocaleDateString('en-CA', { timeZone: STORE_TIME_ZONE });
+}
+
+//why an order cannot be returned any more, or null if it still can
+//used both when creating a request and when showing the options, so the two never disagree
+function returnBlockedReason(order) {
+  //requirement 14: only delivered orders can be returned
+  if (order.status !== 'DELIVERED') {
+    return `Only delivered orders can be returned, this order is ${order.status}`;
+  }
+  //requirement 16: only within 30 days of the purchase
+  const deadline = returnDeadline(order.createdAt);
+  if (Date.now() > deadline.getTime()) {
+    return `The 30-day return period for this order ended on ${formatStoreDate(deadline)}`;
+  }
+  return null;
 }
 
 //turns a saved request into a simple object for the frontend
@@ -72,30 +96,22 @@ async function createReturnRequest(userId, { orderItemId, quantity, reason }) {
       throw httpError(404, 'Order item not found');
     }
 
-    //requirement 14: only delivered orders can be returned
-    if (item.order.status !== 'DELIVERED') {
-      throw httpError(
-        409,
-        `Only delivered orders can be returned, this order is ${item.order.status}`
-      );
+    const blocked = returnBlockedReason(item.order);
+    if (blocked) {
+      throw httpError(409, blocked);
     }
 
-    const deadline = returnDeadline(item.order.createdAt);
-    if (Date.now() > deadline.getTime()) {
-      throw httpError(
-        409,
-        `The 30-day return period for this order ended on ${deadline.toISOString().slice(0, 10)}`
-      );
-    }
-
-    //copies already returned or waiting for review cannot be asked for again
+    //copies already waiting, returned or rejected cannot be asked for again
     const taken = await tx.refundRequest.aggregate({
-      where: { orderItemId, status: { in: ACTIVE_STATUSES } },
+      where: { orderItemId, status: { in: USED_STATUSES } },
       _sum: { quantity: true },
     });
     const remaining = item.quantity - (taken._sum.quantity || 0);
     if (remaining <= 0) {
-      throw httpError(409, 'All copies of this record are already returned or waiting for review');
+      throw httpError(
+        409,
+        'All copies of this record are already returned, rejected or waiting for review'
+      );
     }
     if (quantity > remaining) {
       throw httpError(409, `You can return at most ${remaining} of this record`);
@@ -113,6 +129,65 @@ async function createReturnRequest(userId, { orderItemId, quantity, reason }) {
     });
     return formatReturn(created);
   });
+}
+
+//what the customer can still return from one of their orders, so the frontend shows the right button
+//for each record: how many were bought, how many can still be returned, and the last day to ask
+//the rules are the same ones checked when a request is created, so the button and the server agree
+async function getReturnOptions(userId, orderId) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: {
+      userId: true,
+      status: true,
+      createdAt: true,
+      items: {
+        orderBy: { id: 'asc' },
+        select: {
+          id: true,
+          productId: true,
+          quantity: true,
+          unitPrice: true,
+          product: { select: { name: true } },
+          RefundRequests: { where: { status: { in: USED_STATUSES } }, select: { quantity: true } },
+        },
+      },
+    },
+  });
+
+  //another customer's order looks the same as a missing one
+  if (!order || order.userId !== userId) {
+    throw httpError(404, 'Order not found');
+  }
+
+  const deadline = returnDeadline(order.createdAt);
+  const blocked = returnBlockedReason(order);
+  const items = order.items.map((item) => {
+    const used = item.RefundRequests.reduce((sum, r) => sum + r.quantity, 0);
+    return {
+      orderItemId: item.id,
+      productId: item.productId,
+      productName: item.product.name,
+      unitPrice: Number(item.unitPrice),
+      purchasedQuantity: item.quantity,
+      returnableQuantity: blocked ? 0 : Math.max(item.quantity - used, 0),
+    };
+  });
+  const canReturn = items.some((item) => item.returnableQuantity > 0);
+
+  return {
+    orderId,
+    status: order.status,
+    returnDeadline: formatStoreDate(deadline),
+    canReturn,
+    //a message the frontend can show when nothing can be returned
+    blockedReason:
+      blocked ||
+      (canReturn
+        ? null
+        : 'Every record in this order is already returned, rejected or waiting for review'),
+    items,
+  };
 }
 
 //the customer's own return requests, newest first, so they can follow each one
@@ -246,9 +321,11 @@ async function notifyRefund(refund) {
 
 module.exports = {
   createReturnRequest,
+  getReturnOptions,
   listMyReturns,
   listReturnRequests,
   reviewReturnRequest,
   refundAmountFor,
   returnDeadline,
+  formatStoreDate,
 };

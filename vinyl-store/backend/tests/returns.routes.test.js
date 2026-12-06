@@ -10,6 +10,7 @@ const jwt = require('jsonwebtoken');
 jest.mock('../src/modules/returns/returns.service', () => ({
   createReturnRequest: jest.fn(),
   listMyReturns: jest.fn(),
+  getReturnOptions: jest.fn(),
   listReturnRequests: jest.fn(),
   reviewReturnRequest: jest.fn(),
 }));
@@ -224,5 +225,36 @@ describe('PATCH /api/returns/:id', () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error).toBe(err.message);
+  });
+});
+
+describe('GET /api/returns/options/:orderId', () => {
+  //test 16: guests and staff cannot see a customer's return options
+  it('rejects guests and staff', async () => {
+    expect((await request(app).get('/api/returns/options/42')).status).toBe(401);
+    const res = await request(app)
+      .get('/api/returns/options/42')
+      .set('Authorization', `Bearer ${tokenFor('PRODUCT_MANAGER')}`);
+    expect(res.status).toBe(403);
+    expect(returnService.getReturnOptions).not.toHaveBeenCalled();
+  });
+
+  //test 17: the order id must be a positive whole number
+  it('rejects an invalid order id', async () => {
+    const res = await request(app).get('/api/returns/options/abc').set('Authorization', customer);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('orderId must be an integer');
+  });
+
+  //test 18: a customer gets the options of their order
+  it('returns the options for the logged in customer', async () => {
+    const options = { orderId: 42, canReturn: true, items: [] };
+    returnService.getReturnOptions.mockResolvedValue(options);
+
+    const res = await request(app).get('/api/returns/options/42').set('Authorization', customer);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(options);
+    expect(returnService.getReturnOptions).toHaveBeenCalledWith(7, 42);
   });
 });
