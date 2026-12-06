@@ -13,6 +13,7 @@ const commentRoutes = require('./modules/reviews/comments.routes');
 const userRoutes = require('./modules/users/user.routes');
 const wishlistRoutes = require('./modules/wishlist/wishlist.routes');
 const genreRoutes = require('./modules/genres/genre.routes');
+const chatRoutes = require('./modules/chat/chat.routes');
 
 const app = express();
 
@@ -51,6 +52,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 //add and remove genres, only for product managers
 app.use('/api/genres', genreRoutes);
+
+app.use('/api/chat', chatRoutes);
 
 //any request that didn't match a route above becomes a 404
 app.use(notFound);
