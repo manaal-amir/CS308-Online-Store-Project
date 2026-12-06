@@ -30,8 +30,13 @@ function buildTransport() {
 
 const transport = buildTransport();
 
+//the address store emails come from, the same for invoices and refunds
+function senderAddress() {
+  return MAIL_FROM || (SMTP_USER?.includes('@') ? SMTP_USER : 'invoices@vinylstore.test');
+}
+
 async function sendInvoiceEmail(invoice, pdfBuffer) {
-  const from = MAIL_FROM || (SMTP_USER?.includes('@') ? SMTP_USER : 'invoices@vinylstore.test');
+  const from = senderAddress();
 
   const mail = {
     from,
@@ -55,4 +60,15 @@ async function sendInvoiceEmail(invoice, pdfBuffer) {
   return { sent: usingSmtp, preview: info.message };
 }
 
-module.exports = { sendInvoiceEmail };
+//sends any other store email (e.g. the refund email) with the same smtp setup and sender as invoices
+//returns { sent } like sendInvoiceEmail, sent is false when smtp is not set up and the email is only captured
+async function sendStoreMail(mail) {
+  const from = senderAddress();
+  const info = await transport.sendMail({ from, ...mail });
+  if (usingSmtp && !info.accepted?.length) {
+    throw new Error('SMTP did not accept the recipient');
+  }
+  return { sent: usingSmtp };
+}
+
+module.exports = { sendInvoiceEmail, sendStoreMail };

@@ -341,6 +341,7 @@ model RefundRequest {
 
   @@index([status])
   @@index([orderItemId])
+  @@index([requesterId]) //a customer's own return requests
 }
 
 // LIVE CHAT TABLES
