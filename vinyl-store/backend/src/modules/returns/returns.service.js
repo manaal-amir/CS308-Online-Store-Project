@@ -30,9 +30,14 @@ function refundAmountFor(unitPrice, quantity) {
   return (Math.round(Number(unitPrice) * 100) * quantity) / 100;
 }
 
-//the last moment a return can be asked for, 30 days after the order was placed
+//the last moment a return can be asked for: the end of the 30th day after the order, in istanbul time
+//so the date the customer sees is the whole last day, not a cut-off at the time of day they ordered
 function returnDeadline(orderCreatedAt) {
-  return new Date(new Date(orderCreatedAt).getTime() + RETURN_WINDOW_DAYS * DAY_MS);
+  const lastDay = formatStoreDate(
+    new Date(new Date(orderCreatedAt).getTime() + RETURN_WINDOW_DAYS * DAY_MS)
+  );
+  //istanbul is utc+3 all year, turkey stopped changing its clocks in 2016
+  return new Date(`${lastDay}T23:59:59.999+03:00`);
 }
 
 //a date as YYYY-MM-DD in the store's time zone, e.g. for the last day to ask for a return

@@ -81,10 +81,15 @@ describe('refund amount', () => {
     expect(refundAmountFor('0.10', 3)).toBe(0.3);
   });
 
-  //test 2: the deadline is 30 days after the order
-  it('ends the return period 30 days after the order', () => {
+  //test 2: the return period ends at the end of the 30th day, in istanbul time
+  it('ends the return period at the end of the 30th day in istanbul', () => {
+    //ordered at 15:00 istanbul on dec 1, the last day is dec 31 until 23:59:59 istanbul
     expect(returnDeadline(new Date('2026-12-01T12:00:00Z'))).toEqual(
-      new Date('2026-12-31T12:00:00Z')
+      new Date('2026-12-31T20:59:59.999Z')
+    );
+    //ordered at 01:30 istanbul on dec 2 (still dec 1 in utc), the last day is jan 1
+    expect(returnDeadline(new Date('2026-12-01T22:30:00Z'))).toEqual(
+      new Date('2027-01-01T20:59:59.999Z')
     );
   });
 });
@@ -190,7 +195,37 @@ describe('create return request', () => {
     });
   });
 
-  //test 12: pending, approved and rejected requests all use up the quantity, a rejection is final
+  //test 12: on the last day a request is accepted until midnight istanbul, even after the time of the order
+  it('accepts a request in the evening of the last day', async () => {
+    //ordered at 15:00 istanbul on dec 1, asking at 18:00 istanbul on dec 31
+    const now = jest.spyOn(Date, 'now').mockReturnValue(new Date('2026-12-31T15:00:00Z').getTime());
+    tx.orderItem.findUnique.mockResolvedValue(
+      deliveredItem({
+        order: { userId: 7, status: 'DELIVERED', createdAt: new Date('2026-12-01T12:00:00Z') },
+      })
+    );
+    await expect(createReturnRequest(7, { orderItemId: 11, quantity: 1 })).resolves.toMatchObject({
+      status: 'PENDING',
+    });
+    now.mockRestore();
+  });
+
+  //test 13: one minute after midnight istanbul the period has ended, and the message shows the last day
+  it('rejects a request just after the last day ends', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(new Date('2026-12-31T21:01:00Z').getTime());
+    tx.orderItem.findUnique.mockResolvedValue(
+      deliveredItem({
+        order: { userId: 7, status: 'DELIVERED', createdAt: new Date('2026-12-01T12:00:00Z') },
+      })
+    );
+    await expect(createReturnRequest(7, { orderItemId: 11, quantity: 1 })).rejects.toMatchObject({
+      status: 409,
+      message: 'The 30-day return period for this order ended on 2026-12-31',
+    });
+    now.mockRestore();
+  });
+
+  //test 14: pending, approved and rejected requests all use up the quantity, a rejection is final
   it('counts pending, approved and rejected requests', async () => {
     await createReturnRequest(7, { orderItemId: 11, quantity: 1 });
     expect(tx.refundRequest.aggregate).toHaveBeenCalledWith({
@@ -199,7 +234,7 @@ describe('create return request', () => {
     });
   });
 
-  //test 13: asking for more copies than are left gives 409 with how many are left
+  //test 15: asking for more copies than are left gives 409 with how many are left
   it('gives 409 when asking for more copies than are left', async () => {
     tx.refundRequest.aggregate.mockResolvedValue({ _sum: { quantity: 1 } });
     await expect(createReturnRequest(7, { orderItemId: 11, quantity: 2 })).rejects.toMatchObject({
@@ -209,7 +244,7 @@ describe('create return request', () => {
     expect(tx.refundRequest.create).not.toHaveBeenCalled();
   });
 
-  //test 14: when every copy is already returned, rejected or waiting, nothing more can be asked for
+  //test 16: when every copy is already returned, rejected or waiting, nothing more can be asked for
   it('gives 409 when every copy is already returned, rejected or waiting', async () => {
     tx.refundRequest.aggregate.mockResolvedValue({ _sum: { quantity: 2 } });
     await expect(createReturnRequest(7, { orderItemId: 11, quantity: 1 })).rejects.toMatchObject({
@@ -220,7 +255,7 @@ describe('create return request', () => {
 });
 
 describe('list my returns', () => {
-  //test 15: only the customer's own requests, newest first
+  //test 17: only the customer's own requests, newest first
   it("asks for the customer's own requests newest first", async () => {
     prisma.refundRequest.findMany.mockResolvedValue([]);
     await listMyReturns(7);
@@ -231,7 +266,7 @@ describe('list my returns', () => {
     });
   });
 
-  //test 16: an approved request shows the saved refund amount, a pending one the expected amount
+  //test 18: an approved request shows the saved refund amount, a pending one the expected amount
   it('uses the saved amount once approved and the expected amount before', async () => {
     const orderItem = {
       id: 11,
@@ -305,7 +340,7 @@ const managerInclude = {
 };
 
 describe('list return requests for the sales manager', () => {
-  //test 17: pending requests by default, oldest first, with the customer
+  //test 19: pending requests by default, oldest first, with the customer
   it('lists pending requests oldest first with the customer', async () => {
     prisma.refundRequest.findMany.mockResolvedValue([managerRow()]);
 
@@ -326,7 +361,7 @@ describe('list return requests for the sales manager', () => {
     });
   });
 
-  //test 18: reviewed requests show the latest decisions first, with who decided
+  //test 20: reviewed requests show the latest decisions first, with who decided
   it('lists reviewed requests newest decision first with the reviewer', async () => {
     prisma.refundRequest.findMany.mockResolvedValue([
       managerRow({
@@ -374,7 +409,7 @@ describe('review a return request', () => {
     sendRefundEmail.mockResolvedValue({ sent: true });
   });
 
-  //test 19: a missing request gives 404 and nothing is changed
+  //test 21: a missing request gives 404 and nothing is changed
   it('gives 404 when the request does not exist', async () => {
     reviewTx.refundRequest.findUnique.mockResolvedValue(null);
     await expect(reviewReturnRequest(3, 1, 'APPROVED')).rejects.toMatchObject({
@@ -384,7 +419,7 @@ describe('review a return request', () => {
     expect(reviewTx.refundRequest.updateMany).not.toHaveBeenCalled();
   });
 
-  //test 20: only a pending request is changed, and the manager and time are saved
+  //test 22: only a pending request is changed, and the manager and time are saved
   it.each(['APPROVED', 'REJECTED'])(
     'saves the %s decision on a pending request',
     async (status) => {
@@ -396,13 +431,13 @@ describe('review a return request', () => {
     }
   );
 
-  //test 21: the reviewed request comes back as the manager sees it
+  //test 23: the reviewed request comes back as the manager sees it
   it('returns the reviewed request with the customer', async () => {
     const result = await reviewReturnRequest(3, 1, 'APPROVED');
     expect(result).toMatchObject({ id: 1, status: 'APPROVED', customer: { name: 'Ada Lovelace' } });
   });
 
-  //test 22: a request that was already reviewed gives 409 with its current status
+  //test 24: a request that was already reviewed gives 409 with its current status
   it('gives 409 when the request was already reviewed', async () => {
     reviewTx.refundRequest.updateMany.mockResolvedValue({ count: 0 });
     reviewTx.refundRequest.findUnique
@@ -416,13 +451,13 @@ describe('review a return request', () => {
     expect(reviewTx.product.update).not.toHaveBeenCalled();
   });
 
-  //test 23: approving saves the refund as the price paid times the copies returned
+  //test 25: approving saves the refund as the price paid times the copies returned
   it('saves the refund amount at the price actually paid when approving', async () => {
     await reviewReturnRequest(3, 1, 'APPROVED');
     expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBe(39.98);
   });
 
-  //test 24: a discount at purchase stays in the refund, even after the campaign ends
+  //test 26: a discount at purchase stays in the refund, even after the campaign ends
   it('uses the discounted price paid, not the current price', async () => {
     reviewTx.refundRequest.findUnique.mockImplementation(({ include }) =>
       Promise.resolve(
@@ -435,7 +470,7 @@ describe('review a return request', () => {
     expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBe(15);
   });
 
-  //test 25: approving puts the returned copies back in stock
+  //test 27: approving puts the returned copies back in stock
   it('adds the returned copies back to stock when approving', async () => {
     await reviewReturnRequest(3, 1, 'APPROVED');
     expect(reviewTx.product.update).toHaveBeenCalledWith({
@@ -444,14 +479,14 @@ describe('review a return request', () => {
     });
   });
 
-  //test 26: rejecting gives no refund and leaves the stock alone
+  //test 28: rejecting gives no refund and leaves the stock alone
   it('saves no refund and keeps the stock when rejecting', async () => {
     await reviewReturnRequest(3, 1, 'REJECTED');
     expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBeNull();
     expect(reviewTx.product.update).not.toHaveBeenCalled();
   });
 
-  //test 27: an approved refund is emailed to the customer after it is saved
+  //test 29: an approved refund is emailed to the customer after it is saved
   it('emails the customer after approving and says it was sent', async () => {
     const result = await reviewReturnRequest(3, 1, 'APPROVED');
     expect(sendRefundEmail).toHaveBeenCalledWith(
@@ -460,7 +495,7 @@ describe('review a return request', () => {
     expect(result.emailSent).toBe(true);
   });
 
-  //test 28: a failed email is logged but the refund still counts
+  //test 30: a failed email is logged but the refund still counts
   it('keeps the approval when the email fails', async () => {
     sendRefundEmail.mockRejectedValue(new Error('smtp down'));
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -472,7 +507,7 @@ describe('review a return request', () => {
     log.mockRestore();
   });
 
-  //test 29: no email for a rejection or for a decision that lost the race
+  //test 31: no email for a rejection or for a decision that lost the race
   it('sends no email when rejecting or when the request was already reviewed', async () => {
     await reviewReturnRequest(3, 1, 'REJECTED');
     reviewTx.refundRequest.updateMany.mockResolvedValue({ count: 0 });
@@ -513,7 +548,7 @@ describe('return options for one order', () => {
     };
   }
 
-  //test 30: a missing order and another customer's order both give 404
+  //test 32: a missing order and another customer's order both give 404
   it("gives 404 for a missing order or another customer's order", async () => {
     prisma.order.findUnique.mockResolvedValue(null);
     await expect(getReturnOptions(7, 42)).rejects.toMatchObject({
@@ -524,7 +559,7 @@ describe('return options for one order', () => {
     await expect(getReturnOptions(7, 42)).rejects.toMatchObject({ status: 404 });
   });
 
-  //test 31: only requests that use up copies are counted, the same rule as creating a request
+  //test 33: only requests that use up copies are counted, the same rule as creating a request
   it('counts the same request statuses as creating a request', async () => {
     prisma.order.findUnique.mockResolvedValue(orderRow());
     await getReturnOptions(7, 42);
@@ -535,7 +570,7 @@ describe('return options for one order', () => {
     });
   });
 
-  //test 32: a delivered order inside the 30 days shows how many copies are left per record
+  //test 34: a delivered order inside the 30 days shows how many copies are left per record
   it('lists how many copies of each record can still be returned', async () => {
     const createdAt = new Date(Date.now() - 3 * DAY_MS);
     prisma.order.findUnique.mockResolvedValue(orderRow({ createdAt }));
@@ -569,7 +604,7 @@ describe('return options for one order', () => {
     });
   });
 
-  //test 33: an order that is not delivered or is too old can return nothing, with the reason
+  //test 35: an order that is not delivered or is too old can return nothing, with the reason
   it.each([
     [{ status: 'IN_TRANSIT' }, 'Only delivered orders can be returned, this order is IN_TRANSIT'],
     [
@@ -586,7 +621,7 @@ describe('return options for one order', () => {
     expect(result.items.map((item) => item.returnableQuantity)).toEqual([0, 0]);
   });
 
-  //test 34: when every copy is already used up, the order says so
+  //test 36: when every copy is already used up, the order says so
   it('explains when every record is already returned, rejected or waiting', async () => {
     const row = orderRow();
     row.items[0].RefundRequests = [{ quantity: 2 }];
