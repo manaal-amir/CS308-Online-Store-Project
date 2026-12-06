@@ -1,5 +1,8 @@
 const prisma = require('../../config/prisma');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 
 function httpError(status, message) {
   const err = new Error(message);
@@ -88,9 +91,26 @@ async function closeConversation(conversationId, userId, role) {
   });
 }
 
+async function saveAttachment(conversationId, userId, role, attachment) {
+  const conversation = await prisma.chatConversation.findUnique({ where: { id: conversationId } });
+  if (!conversation) throw httpError(404, 'Conversation not found');
+  if (role !== 'SUPPORT_AGENT' && conversation.customerId !== userId) throw httpError(403, 'Forbidden');
+
+  const uploadDir = path.join(__dirname, '../../../uploads', String(conversationId));
+  if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+  const fileName = `${crypto.randomUUID()}.${attachment.extension}`;
+  const filePath = path.join(uploadDir, fileName);
+  const url = `/uploads/${conversationId}/${fileName}`;
+
+  fs.writeFileSync(filePath, attachment.buffer);
+  return url;
+}
+
 module.exports = {
   startConversation,
   getQueue,
   claimConversation,
   closeConversation,
+  saveAttachment,
 };
