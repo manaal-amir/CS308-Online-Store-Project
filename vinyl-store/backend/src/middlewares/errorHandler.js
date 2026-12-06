@@ -10,11 +10,24 @@ const PRISMA_CLIENT_ERRORS = {
   P2028: { status: 503, message: 'The server is busy, please try again' },
 };
 
+//multer (file uploads, e.g. chat attachments) errors that come from what the user sent
+//LIMIT_FILE_SIZE: the file is bigger than the largest allowed attachment
+//LIMIT_FILE_COUNT and LIMIT_UNEXPECTED_FILE: more than one file, or the file is not in the "file" field
+const UPLOAD_ERRORS = {
+  LIMIT_FILE_SIZE: 'Files can be at most 25 MB',
+  LIMIT_FILE_COUNT: 'Attach one file per message',
+  LIMIT_UNEXPECTED_FILE: 'Attach one file per message, in the "file" field',
+};
+
 //turns known library errors into a clear status and message, returns null for anything else
 function knownError(err) {
   //express.json() could not read the request body because it is not valid json
   if (err.type === 'entity.parse.failed') {
     return { status: 400, message: 'Invalid JSON body' };
+  }
+  //multer could not accept the upload, the user sent too much or the wrong way
+  if (err.name === 'MulterError') {
+    return { status: 400, message: UPLOAD_ERRORS[err.code] || 'The upload could not be read' };
   }
   //prisma errors carry a code like P2002
   if (typeof err.code === 'string' && PRISMA_CLIENT_ERRORS[err.code]) {
