@@ -11,6 +11,11 @@ const describeIfDb = process.env.DATABASE_URL ? describe : describe.skip;
 //database calls are slower than fake ones, so allow up to 20 seconds per test
 jest.setTimeout(20000);
 
+//approving a refund emails the customer, silence it here
+jest.mock('../src/modules/returns/refund.email', () => ({
+  sendRefundEmail: jest.fn().mockResolvedValue({ sent: false }),
+}));
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 //turns the results of several requests into short text, e.g. ["ok", "409 ..."]

@@ -7,7 +7,11 @@ jest.mock('../src/config/prisma', () => ({
   refundRequest: { findMany: jest.fn() },
 }));
 
+//replace the refund email with a fake, so no email is built or sent
+jest.mock('../src/modules/returns/refund.email', () => ({ sendRefundEmail: jest.fn() }));
+
 const prisma = require('../src/config/prisma');
+const { sendRefundEmail } = require('../src/modules/returns/refund.email');
 const {
   createReturnRequest,
   listMyReturns,
@@ -273,6 +277,7 @@ function managerRow(overrides = {}) {
       productId: 5,
       unitPrice: '19.99',
       product: { name: 'Blue Train' },
+      order: { cardLast4: '4242' },
     },
     requester: { id: 7, name: 'Ada', lastname: 'Lovelace', email: 'ada@x.com' },
     resolvedBy: null,
@@ -281,7 +286,9 @@ function managerRow(overrides = {}) {
 }
 
 const managerInclude = {
-  orderItem: { include: { product: { select: { name: true } } } },
+  orderItem: {
+    include: { product: { select: { name: true } }, order: { select: { cardLast4: true } } },
+  },
   requester: { select: { id: true, name: true, lastname: true, email: true } },
   resolvedBy: { select: { id: true, name: true, lastname: true } },
 };
@@ -302,6 +309,7 @@ describe('list return requests for the sales manager', () => {
       id: 1,
       productName: 'Blue Train',
       refundAmount: 39.98,
+      cardLast4: '4242',
       customer: { id: 7, name: 'Ada Lovelace', email: 'ada@x.com' },
       resolvedBy: null,
     });
@@ -352,6 +360,7 @@ describe('review a return request', () => {
       product: { update: jest.fn().mockResolvedValue({}) },
     };
     prisma.$transaction.mockImplementation((callback) => callback(reviewTx));
+    sendRefundEmail.mockResolvedValue({ sent: true });
   });
 
   //test 18: a missing request gives 404 and nothing is changed
@@ -429,5 +438,37 @@ describe('review a return request', () => {
     await reviewReturnRequest(3, 1, 'REJECTED');
     expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBeNull();
     expect(reviewTx.product.update).not.toHaveBeenCalled();
+  });
+
+  //test 26: an approved refund is emailed to the customer after it is saved
+  it('emails the customer after approving and says it was sent', async () => {
+    const result = await reviewReturnRequest(3, 1, 'APPROVED');
+    expect(sendRefundEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, refundAmount: 39.98, cardLast4: '4242' })
+    );
+    expect(result.emailSent).toBe(true);
+  });
+
+  //test 27: a failed email is logged but the refund still counts
+  it('keeps the approval when the email fails', async () => {
+    sendRefundEmail.mockRejectedValue(new Error('smtp down'));
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const result = await reviewReturnRequest(3, 1, 'APPROVED');
+
+    expect(result).toMatchObject({ status: 'APPROVED', emailSent: false });
+    expect(log).toHaveBeenCalledWith('[returns] refund email for request 1 failed: smtp down');
+    log.mockRestore();
+  });
+
+  //test 28: no email for a rejection or for a decision that lost the race
+  it('sends no email when rejecting or when the request was already reviewed', async () => {
+    await reviewReturnRequest(3, 1, 'REJECTED');
+    reviewTx.refundRequest.updateMany.mockResolvedValue({ count: 0 });
+    reviewTx.refundRequest.findUnique
+      .mockResolvedValueOnce(pendingRequest)
+      .mockResolvedValueOnce({ status: 'APPROVED' });
+    await expect(reviewReturnRequest(3, 1, 'APPROVED')).rejects.toMatchObject({ status: 409 });
+    expect(sendRefundEmail).not.toHaveBeenCalled();
   });
 });

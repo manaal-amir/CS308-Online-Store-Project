@@ -1,4 +1,5 @@
 const prisma = require('../../config/prisma');
+const { sendRefundEmail } = require('./refund.email');
 
 //a customer has 30 days from the purchase to ask for a return (requirement 16)
 const RETURN_WINDOW_DAYS = 30;
@@ -124,9 +125,14 @@ async function listMyReturns(userId) {
   return requests.map(formatReturn);
 }
 
-//sales managers also see who asked for the return and who reviewed it
+//sales managers also see who asked for the return, who reviewed it, and the card the refund goes back to
 const managerInclude = {
-  ...requestInclude,
+  orderItem: {
+    include: {
+      product: { select: { name: true } },
+      order: { select: { cardLast4: true } },
+    },
+  },
   requester: { select: { id: true, name: true, lastname: true, email: true } },
   resolvedBy: { select: { id: true, name: true, lastname: true } },
 };
@@ -135,6 +141,7 @@ const managerInclude = {
 function formatManagerReturn(request) {
   return {
     ...formatReturn(request),
+    cardLast4: request.orderItem.order.cardLast4,
     customer: {
       id: request.requester.id,
       name: `${request.requester.name} ${request.requester.lastname}`,
@@ -170,7 +177,7 @@ async function listReturnRequests(status = 'PENDING') {
 //and the customer gets back the price they actually paid, discount included, even if the price changed since
 //everything happens together in one transaction, or not at all
 async function reviewReturnRequest(managerId, requestId, status) {
-  return prisma.$transaction(async (tx) => {
+  const reviewed = await prisma.$transaction(async (tx) => {
     const request = await tx.refundRequest.findUnique({
       where: { id: requestId },
       select: {
@@ -217,6 +224,24 @@ async function reviewReturnRequest(managerId, requestId, status) {
     });
     return formatManagerReturn(saved);
   });
+
+  //the customer is emailed only after the decision is saved, so a mail problem never undoes a refund
+  if (status === 'APPROVED') {
+    reviewed.emailSent = await notifyRefund(reviewed);
+  }
+  return reviewed;
+}
+
+//emails the customer about an approved refund, returns whether it was really sent
+//a failed email is logged but does not fail the request, the refund is already saved
+async function notifyRefund(refund) {
+  try {
+    const result = await sendRefundEmail(refund);
+    return result.sent;
+  } catch (err) {
+    console.error(`[returns] refund email for request ${refund.id} failed: ${err.message}`);
+    return false;
+  }
 }
 
 module.exports = {
