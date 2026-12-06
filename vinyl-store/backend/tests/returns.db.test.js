@@ -216,4 +216,51 @@ describeIfDb('return requests with the real database', () => {
       /^409 This return request was already reviewed, it is (APPROVED|REJECTED)$/
     );
   });
+
+  //test 7: approving puts the copies back in stock and saves the refund, rejecting does neither
+  it('restocks and saves the refund on approval, but not on rejection', async () => {
+    const userId = await makeCustomer();
+    const managerId = await makeCustomer('SALES_MANAGER');
+    const approveItem = await makeOrder(userId, { quantity: 2 });
+    const rejectItem = await makeOrder(userId, { quantity: 2 });
+    const toApprove = await returnService.createReturnRequest(userId, {
+      orderItemId: approveItem,
+      quantity: 2,
+    });
+    const toReject = await returnService.createReturnRequest(userId, {
+      orderItemId: rejectItem,
+      quantity: 1,
+    });
+    const stockBefore = (await prisma.product.findUnique({ where: { id: product.id } })).quantity;
+
+    const approved = await returnService.reviewReturnRequest(managerId, toApprove.id, 'APPROVED');
+    await returnService.reviewReturnRequest(managerId, toReject.id, 'REJECTED');
+
+    expect(approved.refundAmount).toBe(39.98);
+    const stockAfter = (await prisma.product.findUnique({ where: { id: product.id } })).quantity;
+    expect(stockAfter).toBe(stockBefore + 2);
+    const rejected = await prisma.refundRequest.findUnique({ where: { id: toReject.id } });
+    expect(rejected.refundAmount).toBeNull();
+  });
+
+  //test 8: two approvals of the same request at once add the stock back only once
+  it('adds the stock back only once when two managers approve at once', async () => {
+    const userId = await makeCustomer();
+    const managerId = await makeCustomer('SALES_MANAGER');
+    const orderItemId = await makeOrder(userId, { quantity: 1 });
+    const req = await returnService.createReturnRequest(userId, { orderItemId, quantity: 1 });
+    const stockBefore = (await prisma.product.findUnique({ where: { id: product.id } })).quantity;
+
+    const results = await Promise.allSettled([
+      returnService.reviewReturnRequest(managerId, req.id, 'APPROVED'),
+      returnService.reviewReturnRequest(managerId, req.id, 'APPROVED'),
+    ]);
+
+    expect(summarize(results)).toEqual([
+      '409 This return request was already reviewed, it is APPROVED',
+      'ok',
+    ]);
+    const stockAfter = (await prisma.product.findUnique({ where: { id: product.id } })).quantity;
+    expect(stockAfter).toBe(stockBefore + 1);
+  });
 });

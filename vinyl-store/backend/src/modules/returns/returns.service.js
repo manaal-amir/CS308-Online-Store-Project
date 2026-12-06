@@ -166,21 +166,34 @@ async function listReturnRequests(status = 'PENDING') {
 
 //a sales manager approves or rejects a pending return request (requirement 16)
 //a request is reviewed only once, it never goes back to pending
+//approving means the records came back to the store: the copies go back in stock
+//and the customer gets back the price they actually paid, discount included, even if the price changed since
+//everything happens together in one transaction, or not at all
 async function reviewReturnRequest(managerId, requestId, status) {
   return prisma.$transaction(async (tx) => {
     const request = await tx.refundRequest.findUnique({
       where: { id: requestId },
-      select: { id: true },
+      select: {
+        id: true,
+        quantity: true,
+        orderItem: { select: { productId: true, unitPrice: true } },
+      },
     });
     if (!request) {
       throw httpError(404, 'Return request not found');
     }
 
+    const approved = status === 'APPROVED';
+    //the money given back is saved with the decision, the mock bank always accepts refunds
+    const refundAmount = approved
+      ? refundAmountFor(request.orderItem.unitPrice, request.quantity)
+      : null;
+
     //change the status only if the request is still pending, in one step
-    //so two managers deciding at the same moment cannot both change it
+    //so two managers deciding at the same moment cannot both change it, and stock comes back only once
     const changed = await tx.refundRequest.updateMany({
       where: { id: requestId, status: 'PENDING' },
-      data: { status, resolvedAt: new Date(), resolvedById: managerId },
+      data: { status, resolvedAt: new Date(), resolvedById: managerId, refundAmount },
     });
     if (changed.count === 0) {
       const current = await tx.refundRequest.findUnique({
@@ -188,6 +201,14 @@ async function reviewReturnRequest(managerId, requestId, status) {
         select: { status: true },
       });
       throw httpError(409, `This return request was already reviewed, it is ${current.status}`);
+    }
+
+    //the returned copies can be sold again
+    if (approved) {
+      await tx.product.update({
+        where: { id: request.orderItem.productId },
+        data: { quantity: { increment: request.quantity } },
+      });
     }
 
     const saved = await tx.refundRequest.findUnique({

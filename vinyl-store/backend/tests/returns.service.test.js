@@ -329,6 +329,12 @@ describe('list return requests for the sales manager', () => {
 
 describe('review a return request', () => {
   let reviewTx;
+  //2 copies of record 5 bought at 19.99, waiting for review
+  const pendingRequest = {
+    id: 1,
+    quantity: 2,
+    orderItem: { productId: 5, unitPrice: '19.99' },
+  };
 
   beforeEach(() => {
     //by default the request exists and is still pending
@@ -338,13 +344,12 @@ describe('review a return request', () => {
           .fn()
           .mockImplementation(({ include }) =>
             Promise.resolve(
-              include
-                ? managerRow({ status: 'APPROVED', resolvedAt: requestedAt })
-                : { id: 1, status: 'PENDING' }
+              include ? managerRow({ status: 'APPROVED', resolvedAt: requestedAt }) : pendingRequest
             )
           ),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
+      product: { update: jest.fn().mockResolvedValue({}) },
     };
     prisma.$transaction.mockImplementation((callback) => callback(reviewTx));
   });
@@ -381,11 +386,48 @@ describe('review a return request', () => {
   it('gives 409 when the request was already reviewed', async () => {
     reviewTx.refundRequest.updateMany.mockResolvedValue({ count: 0 });
     reviewTx.refundRequest.findUnique
-      .mockResolvedValueOnce({ id: 1 })
+      .mockResolvedValueOnce(pendingRequest)
       .mockResolvedValueOnce({ status: 'REJECTED' });
     await expect(reviewReturnRequest(3, 1, 'APPROVED')).rejects.toMatchObject({
       status: 409,
       message: 'This return request was already reviewed, it is REJECTED',
     });
+    //a decision that lost the race must not add stock again
+    expect(reviewTx.product.update).not.toHaveBeenCalled();
+  });
+
+  //test 22: approving saves the refund as the price paid times the copies returned
+  it('saves the refund amount at the price actually paid when approving', async () => {
+    await reviewReturnRequest(3, 1, 'APPROVED');
+    expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBe(39.98);
+  });
+
+  //test 23: a discount at purchase stays in the refund, even after the campaign ends
+  it('uses the discounted price paid, not the current price', async () => {
+    reviewTx.refundRequest.findUnique.mockImplementation(({ include }) =>
+      Promise.resolve(
+        include
+          ? managerRow({ status: 'APPROVED' })
+          : { id: 1, quantity: 1, orderItem: { productId: 5, unitPrice: '15.00' } }
+      )
+    );
+    await reviewReturnRequest(3, 1, 'APPROVED');
+    expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBe(15);
+  });
+
+  //test 24: approving puts the returned copies back in stock
+  it('adds the returned copies back to stock when approving', async () => {
+    await reviewReturnRequest(3, 1, 'APPROVED');
+    expect(reviewTx.product.update).toHaveBeenCalledWith({
+      where: { id: 5 },
+      data: { quantity: { increment: 2 } },
+    });
+  });
+
+  //test 25: rejecting gives no refund and leaves the stock alone
+  it('saves no refund and keeps the stock when rejecting', async () => {
+    await reviewReturnRequest(3, 1, 'REJECTED');
+    expect(reviewTx.refundRequest.updateMany.mock.calls[0][0].data.refundAmount).toBeNull();
+    expect(reviewTx.product.update).not.toHaveBeenCalled();
   });
 });
