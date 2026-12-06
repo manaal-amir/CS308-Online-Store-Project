@@ -27,14 +27,15 @@ describeIfDb('return requests with the real database', () => {
   let product;
   const userIds = [];
 
-  //makes a throwaway customer
-  async function makeCustomer() {
+  //makes a throwaway user, a customer unless another role is given
+  async function makeCustomer(role = 'CUSTOMER') {
     const user = await prisma.user.create({
       data: {
         name: 'Return',
         lastname: 'Test',
         email: `return-test-${Date.now()}-${Math.random()}@x.com`,
         passwordHash: 'not-a-real-hash',
+        role,
       },
     });
     userIds.push(user.id);
@@ -167,5 +168,52 @@ describeIfDb('return requests with the real database', () => {
 
     const saved = await prisma.refundRequest.count({ where: { requesterId: userId } });
     expect(saved).toBe(0);
+  });
+
+  //test 5: the pending list is oldest first, and an approved request leaves it with the reviewer saved
+  it('lists pending requests oldest first and approves one', async () => {
+    const userId = await makeCustomer();
+    const managerId = await makeCustomer('SALES_MANAGER');
+    const firstItem = await makeOrder(userId);
+    const secondItem = await makeOrder(userId);
+    const older = await returnService.createReturnRequest(userId, {
+      orderItemId: firstItem,
+      quantity: 1,
+    });
+    const newer = await returnService.createReturnRequest(userId, {
+      orderItemId: secondItem,
+      quantity: 1,
+    });
+
+    const pending = await returnService.listReturnRequests('PENDING');
+    //other test files may have pending requests too, so only look at this test's ones
+    const mine = pending.filter((r) => [older.id, newer.id].includes(r.id));
+    expect(mine.map((r) => r.id)).toEqual([older.id, newer.id]);
+    expect(mine[0].customer).toMatchObject({ id: userId, name: 'Return Test' });
+
+    const approved = await returnService.reviewReturnRequest(managerId, older.id, 'APPROVED');
+    expect(approved).toMatchObject({ status: 'APPROVED', resolvedBy: { id: managerId } });
+    const stillPending = await returnService.listReturnRequests('PENDING');
+    expect(stillPending.map((r) => r.id)).not.toContain(older.id);
+  });
+
+  //test 6: two managers deciding the same request at once, only the first decision counts
+  it('accepts only one of two decisions made at once', async () => {
+    const userId = await makeCustomer();
+    const managerId = await makeCustomer('SALES_MANAGER');
+    const orderItemId = await makeOrder(userId);
+    const req = await returnService.createReturnRequest(userId, { orderItemId, quantity: 1 });
+
+    const results = await Promise.allSettled([
+      returnService.reviewReturnRequest(managerId, req.id, 'APPROVED'),
+      returnService.reviewReturnRequest(managerId, req.id, 'REJECTED'),
+    ]);
+
+    const outcomes = summarize(results);
+    expect(outcomes).toHaveLength(2);
+    expect(outcomes.filter((o) => o === 'ok')).toHaveLength(1);
+    expect(outcomes.find((o) => o !== 'ok')).toMatch(
+      /^409 This return request was already reviewed, it is (APPROVED|REJECTED)$/
+    );
   });
 });

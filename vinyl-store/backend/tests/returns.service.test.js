@@ -11,6 +11,8 @@ const prisma = require('../src/config/prisma');
 const {
   createReturnRequest,
   listMyReturns,
+  listReturnRequests,
+  reviewReturnRequest,
   refundAmountFor,
   returnDeadline,
 } = require('../src/modules/returns/returns.service');
@@ -252,5 +254,138 @@ describe('list my returns', () => {
       [2, 'APPROVED', 15],
       [1, 'PENDING', 39.98],
     ]);
+  });
+});
+
+//a saved request as the sales manager sees it in the database
+function managerRow(overrides = {}) {
+  return {
+    id: 1,
+    quantity: 2,
+    status: 'PENDING',
+    refundAmount: null,
+    reason: 'Warped',
+    requestedAt,
+    resolvedAt: null,
+    orderItem: {
+      id: 11,
+      orderId: 42,
+      productId: 5,
+      unitPrice: '19.99',
+      product: { name: 'Blue Train' },
+    },
+    requester: { id: 7, name: 'Ada', lastname: 'Lovelace', email: 'ada@x.com' },
+    resolvedBy: null,
+    ...overrides,
+  };
+}
+
+const managerInclude = {
+  orderItem: { include: { product: { select: { name: true } } } },
+  requester: { select: { id: true, name: true, lastname: true, email: true } },
+  resolvedBy: { select: { id: true, name: true, lastname: true } },
+};
+
+describe('list return requests for the sales manager', () => {
+  //test 16: pending requests by default, oldest first, with the customer
+  it('lists pending requests oldest first with the customer', async () => {
+    prisma.refundRequest.findMany.mockResolvedValue([managerRow()]);
+
+    const result = await listReturnRequests();
+
+    expect(prisma.refundRequest.findMany).toHaveBeenCalledWith({
+      where: { status: 'PENDING' },
+      orderBy: [{ requestedAt: 'asc' }, { id: 'asc' }],
+      include: managerInclude,
+    });
+    expect(result[0]).toMatchObject({
+      id: 1,
+      productName: 'Blue Train',
+      refundAmount: 39.98,
+      customer: { id: 7, name: 'Ada Lovelace', email: 'ada@x.com' },
+      resolvedBy: null,
+    });
+  });
+
+  //test 17: reviewed requests show the latest decisions first, with who decided
+  it('lists reviewed requests newest decision first with the reviewer', async () => {
+    prisma.refundRequest.findMany.mockResolvedValue([
+      managerRow({
+        status: 'REJECTED',
+        resolvedAt: requestedAt,
+        resolvedBy: { id: 3, name: 'Sam', lastname: 'Sales' },
+      }),
+    ]);
+
+    const result = await listReturnRequests('REJECTED');
+
+    expect(prisma.refundRequest.findMany.mock.calls[0][0]).toMatchObject({
+      where: { status: 'REJECTED' },
+      orderBy: [{ resolvedAt: 'desc' }, { id: 'desc' }],
+    });
+    expect(result[0].resolvedBy).toEqual({ id: 3, name: 'Sam Sales' });
+  });
+});
+
+describe('review a return request', () => {
+  let reviewTx;
+
+  beforeEach(() => {
+    //by default the request exists and is still pending
+    reviewTx = {
+      refundRequest: {
+        findUnique: jest
+          .fn()
+          .mockImplementation(({ include }) =>
+            Promise.resolve(
+              include
+                ? managerRow({ status: 'APPROVED', resolvedAt: requestedAt })
+                : { id: 1, status: 'PENDING' }
+            )
+          ),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+    };
+    prisma.$transaction.mockImplementation((callback) => callback(reviewTx));
+  });
+
+  //test 18: a missing request gives 404 and nothing is changed
+  it('gives 404 when the request does not exist', async () => {
+    reviewTx.refundRequest.findUnique.mockResolvedValue(null);
+    await expect(reviewReturnRequest(3, 1, 'APPROVED')).rejects.toMatchObject({
+      status: 404,
+      message: 'Return request not found',
+    });
+    expect(reviewTx.refundRequest.updateMany).not.toHaveBeenCalled();
+  });
+
+  //test 19: only a pending request is changed, and the manager and time are saved
+  it.each(['APPROVED', 'REJECTED'])(
+    'saves the %s decision on a pending request',
+    async (status) => {
+      await reviewReturnRequest(3, 1, status);
+      const call = reviewTx.refundRequest.updateMany.mock.calls[0][0];
+      expect(call.where).toEqual({ id: 1, status: 'PENDING' });
+      expect(call.data).toMatchObject({ status, resolvedById: 3 });
+      expect(call.data.resolvedAt).toBeInstanceOf(Date);
+    }
+  );
+
+  //test 20: the reviewed request comes back as the manager sees it
+  it('returns the reviewed request with the customer', async () => {
+    const result = await reviewReturnRequest(3, 1, 'APPROVED');
+    expect(result).toMatchObject({ id: 1, status: 'APPROVED', customer: { name: 'Ada Lovelace' } });
+  });
+
+  //test 21: a request that was already reviewed gives 409 with its current status
+  it('gives 409 when the request was already reviewed', async () => {
+    reviewTx.refundRequest.updateMany.mockResolvedValue({ count: 0 });
+    reviewTx.refundRequest.findUnique
+      .mockResolvedValueOnce({ id: 1 })
+      .mockResolvedValueOnce({ status: 'REJECTED' });
+    await expect(reviewReturnRequest(3, 1, 'APPROVED')).rejects.toMatchObject({
+      status: 409,
+      message: 'This return request was already reviewed, it is REJECTED',
+    });
   });
 });

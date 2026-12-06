@@ -1,5 +1,6 @@
 //these tests send real http requests to the return routes, but with a fake service
-//they check that only customers get in and that the order item, quantity and reason are checked
+//they check that only customers ask for returns, only sales managers review them,
+//and that ids, quantity, reason and status are checked
 
 const express = require('express');
 const request = require('supertest');
@@ -9,6 +10,8 @@ const jwt = require('jsonwebtoken');
 jest.mock('../src/modules/returns/returns.service', () => ({
   createReturnRequest: jest.fn(),
   listMyReturns: jest.fn(),
+  listReturnRequests: jest.fn(),
+  reviewReturnRequest: jest.fn(),
 }));
 const returnService = require('../src/modules/returns/returns.service');
 const returnRoutes = require('../src/modules/returns/returns.routes');
@@ -28,6 +31,7 @@ function tokenFor(role, id = 7) {
   return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 const customer = `Bearer ${tokenFor('CUSTOMER')}`;
+const salesManager = `Bearer ${tokenFor('SALES_MANAGER', 3)}`;
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -132,5 +136,93 @@ describe('GET /api/returns/mine', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual(mine);
     expect(returnService.listMyReturns).toHaveBeenCalledWith(7);
+  });
+});
+
+describe('GET /api/returns', () => {
+  //test 9: only sales managers see all return requests
+  it.each(['CUSTOMER', 'PRODUCT_MANAGER', 'SUPPORT_AGENT'])('rejects %s', async (role) => {
+    const res = await request(app)
+      .get('/api/returns')
+      .set('Authorization', `Bearer ${tokenFor(role)}`);
+    expect(res.status).toBe(403);
+    expect(returnService.listReturnRequests).not.toHaveBeenCalled();
+  });
+
+  //test 10: without a status the pending requests are listed
+  it('lists pending requests by default', async () => {
+    returnService.listReturnRequests.mockResolvedValue([{ id: 1, status: 'PENDING' }]);
+
+    const res = await request(app).get('/api/returns').set('Authorization', salesManager);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([{ id: 1, status: 'PENDING' }]);
+    expect(returnService.listReturnRequests).toHaveBeenCalledWith('PENDING');
+  });
+
+  //test 11: the status filter must be one of the request statuses
+  it('passes a valid status and rejects an unknown one', async () => {
+    returnService.listReturnRequests.mockResolvedValue([]);
+    await request(app).get('/api/returns?status=APPROVED').set('Authorization', salesManager);
+    expect(returnService.listReturnRequests).toHaveBeenCalledWith('APPROVED');
+
+    const res = await request(app)
+      .get('/api/returns?status=DONE')
+      .set('Authorization', salesManager);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('status must be one of: PENDING, APPROVED, REJECTED');
+  });
+});
+
+describe('PATCH /api/returns/:id', () => {
+  //test 12: customers and other staff cannot review requests
+  it.each(['CUSTOMER', 'PRODUCT_MANAGER', 'SUPPORT_AGENT'])('rejects %s', async (role) => {
+    const res = await request(app)
+      .patch('/api/returns/1')
+      .set('Authorization', `Bearer ${tokenFor(role)}`)
+      .send({ status: 'APPROVED' });
+    expect(res.status).toBe(403);
+    expect(returnService.reviewReturnRequest).not.toHaveBeenCalled();
+  });
+
+  //test 13: the id must be a number and the status only APPROVED or REJECTED
+  it.each([
+    ['/api/returns/abc', { status: 'APPROVED' }, 'id must be an integer'],
+    ['/api/returns/1', { status: 'PENDING' }, 'status must be one of: APPROVED, REJECTED'],
+    ['/api/returns/1', {}, 'status is required'],
+  ])('rejects %s with %j', async (url, body, message) => {
+    const res = await request(app).patch(url).set('Authorization', salesManager).send(body);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain(message);
+    expect(returnService.reviewReturnRequest).not.toHaveBeenCalled();
+  });
+
+  //test 14: a valid decision reaches the service with the manager's id
+  it('reviews the request as the logged in sales manager', async () => {
+    returnService.reviewReturnRequest.mockResolvedValue({ id: 1, status: 'APPROVED' });
+
+    const res = await request(app)
+      .patch('/api/returns/1')
+      .set('Authorization', salesManager)
+      .send({ status: 'APPROVED' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ id: 1, status: 'APPROVED' });
+    expect(returnService.reviewReturnRequest).toHaveBeenCalledWith(3, 1, 'APPROVED');
+  });
+
+  //test 15: an already reviewed request keeps its 409 from the service
+  it('passes on a 409 for an already reviewed request', async () => {
+    const err = new Error('This return request was already reviewed, it is REJECTED');
+    err.status = 409;
+    returnService.reviewReturnRequest.mockRejectedValue(err);
+
+    const res = await request(app)
+      .patch('/api/returns/1')
+      .set('Authorization', salesManager)
+      .send({ status: 'APPROVED' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe(err.message);
   });
 });

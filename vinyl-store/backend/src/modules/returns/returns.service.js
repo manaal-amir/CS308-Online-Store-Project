@@ -124,9 +124,85 @@ async function listMyReturns(userId) {
   return requests.map(formatReturn);
 }
 
+//sales managers also see who asked for the return and who reviewed it
+const managerInclude = {
+  ...requestInclude,
+  requester: { select: { id: true, name: true, lastname: true, email: true } },
+  resolvedBy: { select: { id: true, name: true, lastname: true } },
+};
+
+//a request as the sales manager sees it, with the customer and the reviewer
+function formatManagerReturn(request) {
+  return {
+    ...formatReturn(request),
+    customer: {
+      id: request.requester.id,
+      name: `${request.requester.name} ${request.requester.lastname}`,
+      email: request.requester.email,
+    },
+    resolvedBy: request.resolvedBy
+      ? {
+          id: request.resolvedBy.id,
+          name: `${request.resolvedBy.name} ${request.resolvedBy.lastname}`,
+        }
+      : null,
+  };
+}
+
+//return requests for the sales manager (requirement 16), pending ones by default
+//pending requests are oldest first so none waits forever, reviewed ones show the latest decisions first
+async function listReturnRequests(status = 'PENDING') {
+  const orderBy =
+    status === 'PENDING'
+      ? [{ requestedAt: 'asc' }, { id: 'asc' }]
+      : [{ resolvedAt: 'desc' }, { id: 'desc' }];
+  const requests = await prisma.refundRequest.findMany({
+    where: { status },
+    orderBy,
+    include: managerInclude,
+  });
+  return requests.map(formatManagerReturn);
+}
+
+//a sales manager approves or rejects a pending return request (requirement 16)
+//a request is reviewed only once, it never goes back to pending
+async function reviewReturnRequest(managerId, requestId, status) {
+  return prisma.$transaction(async (tx) => {
+    const request = await tx.refundRequest.findUnique({
+      where: { id: requestId },
+      select: { id: true },
+    });
+    if (!request) {
+      throw httpError(404, 'Return request not found');
+    }
+
+    //change the status only if the request is still pending, in one step
+    //so two managers deciding at the same moment cannot both change it
+    const changed = await tx.refundRequest.updateMany({
+      where: { id: requestId, status: 'PENDING' },
+      data: { status, resolvedAt: new Date(), resolvedById: managerId },
+    });
+    if (changed.count === 0) {
+      const current = await tx.refundRequest.findUnique({
+        where: { id: requestId },
+        select: { status: true },
+      });
+      throw httpError(409, `This return request was already reviewed, it is ${current.status}`);
+    }
+
+    const saved = await tx.refundRequest.findUnique({
+      where: { id: requestId },
+      include: managerInclude,
+    });
+    return formatManagerReturn(saved);
+  });
+}
+
 module.exports = {
   createReturnRequest,
   listMyReturns,
+  listReturnRequests,
+  reviewReturnRequest,
   refundAmountFor,
   returnDeadline,
 };

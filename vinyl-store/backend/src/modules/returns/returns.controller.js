@@ -29,4 +29,30 @@ async function listMine(req, res, next) {
   }
 }
 
-module.exports = { create, listMine };
+//GET /api/returns?status=PENDING
+async function list(req, res, next) {
+  try {
+    //status is already one of the allowed values, validate checked it, pending if it is missing
+    const requests = await returnService.listReturnRequests(req.query.status || 'PENDING');
+    res.status(200).json(requests);
+  } catch (err) {
+    next(err);
+  }
+}
+
+//PATCH /api/returns/:id
+async function review(req, res, next) {
+  try {
+    //req.params.id is already a number and status is APPROVED or REJECTED, validate checked them
+    const request = await returnService.reviewReturnRequest(
+      req.user.id,
+      req.params.id,
+      req.body.status
+    );
+    res.status(200).json(request);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { create, listMine, list, review };
