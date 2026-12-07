@@ -76,7 +76,6 @@ export function ProductDetails({ product }) {
     ["Category", category],
     ["Release year", product.releaseYear],
     ["Warranty", product.warrantyStatus],
-    ["Quantity in stock", Number.isFinite(stock) ? stock : null],
   ];
 
   function handleAddToCart() {
@@ -166,7 +165,7 @@ export function ProductDetails({ product }) {
         )}
 
         <p className={`product-stock${inStock ? "" : " is-out"}`} role="status">
-          {available === 0 && inStock ? "Stock limit reached" : stockLabel(product.quantity)}
+          {stockLabel(product.quantity)}
         </p>
 
         <div className="product-purchase-actions">
