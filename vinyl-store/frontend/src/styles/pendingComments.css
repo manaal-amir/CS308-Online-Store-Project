@@ -25,7 +25,7 @@
 .pending-comment-info p {
   margin: 5px 0;
   color: var(--vinyl-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .pending-comment-card blockquote {

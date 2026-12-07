@@ -16,7 +16,7 @@
   align-items: center;
   gap: 9px;
   color: var(--vinyl-muted);
-  font-size: 10px;
+  font-size: 12px;
   margin: 0 0 26px;
 }
 
@@ -35,7 +35,7 @@
 
 .account-sidebar {
   padding: 4px 0 0;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .account-avatar {
@@ -58,7 +58,7 @@
 
 .account-sidebar > p {
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .account-edit-link {
@@ -91,13 +91,13 @@
   padding: 0 8px;
   border-left: 2px solid transparent;
   color: var(--vinyl-muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .account-sidebar nav a span {
   width: 12px;
   color: var(--vinyl-burgundy);
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -122,7 +122,7 @@
 .sidebar-help p,
 .sidebar-help a {
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -143,7 +143,7 @@
 .account-eyebrow {
   display: block;
   color: var(--vinyl-burgundy);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: .12em;
 }
 
@@ -158,7 +158,7 @@
 .account-heading > p,
 .account-heading > div > p {
   color: var(--vinyl-muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .account-stat-grid {
@@ -184,7 +184,7 @@
 .account-stat-card small {
   display: block;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .account-stat-card strong {
@@ -229,7 +229,7 @@
 .account-panel-heading > a {
   flex: 0 0 auto;
   color: var(--vinyl-burgundy);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .order-date {
@@ -238,7 +238,7 @@
   gap: 10px;
   margin: 14px 0;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .order-status {
@@ -275,7 +275,7 @@
 .order-record span {
   display: block;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .order-record span {
@@ -292,7 +292,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 11px;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .account-details dl {
@@ -308,13 +308,13 @@
 
 .account-details dt {
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .account-details dd {
   margin: 0;
   color: var(--vinyl-ink);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .account-recommendations {
@@ -358,7 +358,7 @@
 .mini-record strong {
   display: block;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .mini-record strong {
@@ -377,7 +377,7 @@
   display: grid;
   gap: 5px;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .wishlist-sort select {
@@ -387,7 +387,7 @@
   border-radius: 6px;
   background: var(--vinyl-surface);
   color: var(--vinyl-ink);
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .wishlist-grid {
@@ -462,7 +462,7 @@
   border-radius: 50%;
   background: #b77c48;
   color: #211b13;
-  font: 500 clamp(6px, .7vw, 10px) "Cormorant Garamond", Georgia, serif;
+  font: 500 12px "Cormorant Garamond", Georgia, serif;
 }
 
 .record-art-title {
@@ -471,7 +471,7 @@
   bottom: 8%;
   max-width: 74%;
   color: #f2e7ca;
-  font: 500 clamp(8px, 1.2vw, 16px)/1.1 "Cormorant Garamond", Georgia, serif;
+  font: 500 clamp(12px, 1.2vw, 16px)/1.1 "Cormorant Garamond", Georgia, serif;
   text-shadow: 0 1px 5px #000b;
 }
 
@@ -522,7 +522,7 @@
 .wishlist-record-info p {
   overflow: hidden;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -538,7 +538,7 @@
 
 .wishlist-record-info strong {
   color: var(--vinyl-burgundy);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -551,7 +551,7 @@
   border: 0;
   background: var(--vinyl-burgundy);
   color: var(--vinyl-cream);
-  font-size: 10px;
+  font-size: 14px;
   text-align: center;
   cursor: pointer;
 }
@@ -568,7 +568,7 @@
 .wishlist-footnote {
   margin-top: 19px;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .empty-wishlist {
@@ -593,7 +593,7 @@
 .empty-wishlist p {
   margin-bottom: 9px;
   color: var(--vinyl-muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .settings-form {
@@ -616,7 +616,7 @@
   width: 35px;
   height: 35px;
   flex: 0 0 35px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .settings-section-heading h2 {
@@ -626,7 +626,7 @@
 .settings-section-heading p {
   margin-top: 3px;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .settings-fields {
@@ -640,7 +640,7 @@
   display: grid;
   gap: 5px;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .settings-fields input,
@@ -655,7 +655,7 @@
   outline: none;
   background: var(--vinyl-background);
   color: var(--vinyl-ink);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .settings-fields textarea {
@@ -695,7 +695,7 @@
 .preference-row strong,
 .security-row strong {
   color: var(--vinyl-ink);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -703,7 +703,12 @@
 .security-row p {
   margin-top: 2px;
   color: var(--vinyl-muted);
-  font-size: 8px;
+  font-size: 12px;
+}
+
+/* A description, not a label, so it uses the body size. */
+.security-row p {
+  font-size: 14px;
 }
 
 .preference-row input {
@@ -758,7 +763,7 @@
   border: 0;
   background: transparent;
   color: var(--vinyl-burgundy);
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -776,19 +781,19 @@
   padding: 0 14px;
   border: 1px solid var(--vinyl-border);
   color: var(--vinyl-ink);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .settings-actions > span {
   margin-left: auto;
   color: var(--vinyl-muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .account-notice {
   margin: 10px 0 0;
   color: var(--vinyl-burgundy);
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -847,7 +852,7 @@
 
 .auth-story p {
   color: var(--vinyl-cream);
-  font: 12px/1.45 "Cormorant Garamond", Georgia, serif;
+  font: 15px/1.45 "Cormorant Garamond", Georgia, serif;
 }
 
 .auth-form-panel {
@@ -862,7 +867,7 @@
 .auth-intro {
   margin: 6px 0 18px;
   color: var(--vinyl-muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .auth-form-panel form {
@@ -887,7 +892,7 @@
   align-items: center;
   margin: 2px 0 6px;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .auth-form-options a {
@@ -914,7 +919,7 @@
 .auth-switch {
   margin-top: 13px;
   color: var(--vinyl-muted);
-  font-size: 9px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -976,7 +981,7 @@
 
   .account-stat-card span,
   .account-stat-card small {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .wishlist-grid {
