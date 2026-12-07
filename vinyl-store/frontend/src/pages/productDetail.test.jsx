@@ -65,6 +65,22 @@ describe("ProductDetails", () => {
     expect(render(product)).toContain("8 in stock");
   });
 
+  test("shows the stock only once (SCRUM-196)", () => {
+    renderComponent(<ProductDetails product={product} />);
+
+    expect(screen.getAllByText(/in stock/i)).toHaveLength(1);
+    expect(screen.queryByText("Quantity in stock")).toBeNull();
+  });
+
+  test("keeps the stock count visible when the cart already holds all of it", () => {
+    addToGuestCart(7, 3, 3);
+    renderComponent(<ProductDetails product={{ ...product, quantity: 3 }} />);
+
+    expect(screen.getAllByText(/in stock/i)).toHaveLength(1);
+    expect(screen.getByText("Only 3 left in stock")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Stock Limit Reached" }).disabled).toBe(true);
+  });
+
   test("displays the average rating on the product detail page", () => {
     const ratedProduct = {
       ...product,
