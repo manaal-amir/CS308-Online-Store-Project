@@ -33,19 +33,46 @@ module.exports = function initChatSocket(io) {
       try {
         const conversation = await prisma.chatConversation.findUnique({
           where: { id: Number(conversationId) },
+          include: {
+            customer: {
+              select: { id: true, name: true, lastname: true, email: true, homeAddress: true },
+            },
+          },
         });
 
-        if (!conversation) {
-          return socket.emit('error', { message: 'Conversation not found' });
-        }
-
-        // If it's a guest, verify their guestToken matches
+        if (!conversation) return socket.emit('error', { message: 'Conversation not found' });
         if (socket.user.role === 'GUEST' && conversation.guestToken !== socket.handshake.auth.guestToken) {
           return socket.emit('error', { message: 'Unauthorized for this chat' });
         }
 
         socket.join(`chat_${conversationId}`);
-        console.log(`[Socket] ${socket.id} joined room chat_${conversationId}`);
+
+        // If an agent joins, send them the customer context (SCRUM-231)
+        if (socket.user.role === 'SUPPORT_AGENT' && conversation.customerId) {
+          const [cart, orders, wishlist] = await Promise.all([
+            prisma.cart.findUnique({
+              where: { userId: conversation.customerId },
+              include: { items: { include: { product: { select: { name: true } } } } },
+            }),
+            prisma.order.findMany({
+              where: { userId: conversation.customerId },
+              orderBy: { createdAt: 'desc' },
+              take: 5,
+              select: { id: true, status: true, totalPrice: true, createdAt: true },
+            }),
+            prisma.wishList.findUnique({
+              where: { userId: conversation.customerId },
+              include: { items: { include: { product: { select: { name: true } } } } },
+            }),
+          ]);
+
+          socket.emit('customer_context', {
+            customer: conversation.customer,
+            cart: cart ? cart.items.map((i) => ({ name: i.product.name, quantity: i.quantity })) : [],
+            orders,
+            wishlist: wishlist ? wishlist.items.map((i) => ({ name: i.product.name })) : [],
+          });
+        }
       } catch (error) {
         console.error(error);
       }
