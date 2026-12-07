@@ -2,7 +2,6 @@ const prisma = require('../../config/prisma');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 
 function httpError(status, message) {
   const err = new Error(message);
