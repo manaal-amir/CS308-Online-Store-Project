@@ -1,4 +1,5 @@
 
+import CoverImage from "../components/records/coverImage.jsx";
 import { useEffect, useState } from "react";
 import {
   loginUser,
@@ -1217,16 +1218,14 @@ function WishlistCard({ record, onRemove, removing = false }) {
     <article className="wishlist-card">
 
       <div className="wishlist-artwork">
-        {record.imageUrl ? (
-          <img
-            className="wishlist-cover-image"
-            src={record.imageUrl}
-            alt={`${record.title} cover`}
-            loading="lazy"
-          />
-        ) : (
-          <RecordArtwork record={record} />
-        )}
+        <CoverImage
+          className="wishlist-cover-image"
+          src={record.imageUrl}
+          alt={`${record.title} cover`}
+          loading="lazy"
+        >
+        <RecordArtwork record={record} />
+        </CoverImage>
 
 
         <button
@@ -1504,25 +1503,20 @@ function PreferenceToggle({
 }
 
 function MiniRecord({ record }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
   return (
     <article className="mini-record">
       <a
         href={`/product/${record.id}`}
         className="mini-record-art"
       >
-        {imageFailed ? (
+        <CoverImage
+          className="mini-record-cover"
+          src={record.imageUrl}
+          alt={`${record.title} cover`}
+          loading="lazy"
+        >
           <RecordArtwork record={record} />
-        ) : (
-          <img
-            className="mini-record-cover"
-            src={record.imageUrl}
-            alt={`${record.title} cover`}
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-          />
-        )}
+        </CoverImage>
       </a>
       <h3>{record.artist}</h3>
       <p>{record.title}</p>

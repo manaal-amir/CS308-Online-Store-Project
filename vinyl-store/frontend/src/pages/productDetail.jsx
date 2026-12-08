@@ -1,4 +1,5 @@
 // Product detail page (VS-08/09/10): shows every product field and the stock quantity.
+import CoverImage from "../components/records/coverImage.jsx";
 import { useEffect, useRef, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
@@ -113,17 +114,18 @@ export function ProductDetails({ product }) {
   return (
     <article className="product-detail">
       <div className="product-cover">
-        {product.imageUrl ? (
-          <img src={product.imageUrl} alt={`${product.name} album cover`} />
-        ) : (
-          <span className="catalog-cover-placeholder is-vinyl">
-            <span className="placeholder-record-disc" aria-hidden="true" />
-            <span className="placeholder-record-initial" aria-hidden="true">
-              {product.name.charAt(0)}
-            </span>
-            <span className="catalog-cover-title">{product.name}</span>
+        <CoverImage
+          src={product.imageUrl}
+          alt={`${product.name} album cover`}
+        >
+        <span className="catalog-cover-placeholder is-vinyl">
+          <span className="placeholder-record-disc" aria-hidden="true" />
+          <span className="placeholder-record-initial" aria-hidden="true">
+            {product.name.charAt(0)}
           </span>
-        )}
+          <span className="catalog-cover-title">{product.name}</span>
+        </span>
+        </CoverImage>
       </div>
 
       <div className="product-info">
