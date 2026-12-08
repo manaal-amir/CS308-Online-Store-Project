@@ -358,10 +358,10 @@ export default function Account() {
 
     if (!session?.token) {
       return (
-        <div className="account-page">
+        <div className="account-sign-in-prompt">
           <header className="account-heading">
             <h1>Please sign in</h1>
-            <p>Sign in to view your account.</p>
+            <p>Sign in to access your profile, wishlist, and orders.</p>
             <a
               className="account-primary-button"
               href={signInPath(path)}
@@ -637,18 +637,6 @@ function AuthPage({
                   />
                   Remember me
                 </label>
-
-                <a
-                  href="#forgot-password"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    onNotice(
-                      "Password recovery is not connected in this preview."
-                    );
-                  }}
-                >
-                  Forgot password?
-                </a>
               </div>
             )}
 
@@ -741,13 +729,6 @@ function AccountShell({
           </div>
           <h2>{accountLabel}</h2>
           {user?.email && <p>{user.email}</p>}
-
-          <a
-            className="account-edit-link"
-            href="/account-settings"
-          >
-            Edit Profile
-          </a>
 
           <nav aria-label="Account navigation">
             {sections.map((section) => (
@@ -984,9 +965,7 @@ function OverviewPage({
               </span>
               <h2>Account information</h2>
             </div>
-            <a href="/account-settings">
-              Edit →
-            </a>
+            <a href="/account-settings">Edit →</a>
           </div>
 
 

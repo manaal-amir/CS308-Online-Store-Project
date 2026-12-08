@@ -2,6 +2,33 @@
   color: var(--vinyl-ink);
   background: var(--vinyl-background);
   min-height: 100vh;
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+}
+
+.account-site > main:has(.account-sign-in-prompt) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+
+.account-sign-in-prompt {
+  width: min(100%, 420px);
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.account-sign-in-prompt .account-heading {
+  margin: 0;
+}
+
+.account-sign-in-prompt .account-heading > p {
+  margin: 12px 0 20px;
+}
+
+.account-sign-in-prompt .account-primary-button {
+  min-height: 44px;
+  padding-inline: 22px;
 }
 
 .account-page,
@@ -61,16 +88,6 @@
   font-size: 9px;
 }
 
-.account-edit-link {
-  display: inline-flex;
-  justify-content: center;
-  width: 100%;
-  margin: 15px 0 18px;
-  padding: 8px;
-  border: 1px solid var(--vinyl-border);
-}
-
-.account-edit-link:hover,
 .account-secondary-button:hover {
   border-color: var(--vinyl-accent);
   color: var(--vinyl-burgundy);
@@ -79,6 +96,7 @@
 .account-sidebar nav {
   display: grid;
   gap: 2px;
+  margin-top: 14px;
   padding-top: 5px;
   border-top: 1px solid var(--vinyl-border);
 }
@@ -883,15 +901,10 @@
 
 .auth-form-options {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   margin: 2px 0 6px;
   color: var(--vinyl-muted);
   font-size: 9px;
-}
-
-.auth-form-options a {
-  color: var(--vinyl-burgundy);
 }
 
 .auth-checkbox {
