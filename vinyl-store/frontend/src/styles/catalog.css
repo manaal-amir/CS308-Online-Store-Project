@@ -29,6 +29,17 @@
   font-size: 11px;
 }
 
+.clear-search {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ba8247;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .catalog-tools {
   display: flex;
   align-items: center;

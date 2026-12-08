@@ -193,3 +193,68 @@ describe("Shop genre filter", () => {
     ]);
   });
 });
+
+describe("Shop search with filters", () => {
+  function searchCatalogue() {
+    window.history.replaceState({}, "", "/shop?search=Discovery");
+    getProducts.mockResolvedValue([
+      product(1, "Discovery", "Electronic"),
+      { ...product(2, "Discovery Live", "Electronic"), quantity: 0 },
+      product(3, "Kind of Blue", "Jazz"),
+    ]);
+  }
+
+  test("selecting In stock keeps the search and filters its results", async () => {
+    searchCatalogue();
+    render(<Shop />);
+    await catalogueLoaded();
+    expect(isShown("Discovery Live")).toBe(true);
+    expect(isShown("Kind of Blue")).toBe(false);
+
+    fireEvent.click(screen.getByLabelText("In stock"));
+
+    await waitFor(() => expect(isShown("Discovery Live")).toBe(false));
+    expect(isShown("Discovery")).toBe(true);
+    expect(isShown("Kind of Blue")).toBe(false);
+    expect(window.location.search).toBe("?search=Discovery");
+  });
+
+  test("ticking a genre keeps the search", async () => {
+    searchCatalogue();
+    render(<Shop />);
+    await catalogueLoaded();
+
+    fireEvent.click(within(genreFilter()).getByLabelText("Electronic"));
+
+    await waitFor(() => expect(isShown("Discovery")).toBe(true));
+    expect(isShown("Kind of Blue")).toBe(false);
+    expect(window.location.search).toBe("?search=Discovery");
+  });
+
+  test("Clear Filters resets the filters but leaves the search alone", async () => {
+    searchCatalogue();
+    render(<Shop />);
+    await catalogueLoaded();
+    fireEvent.click(screen.getByLabelText("In stock"));
+    await waitFor(() => expect(isShown("Discovery Live")).toBe(false));
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
+
+    await waitFor(() => expect(isShown("Discovery Live")).toBe(true));
+    expect(isShown("Kind of Blue")).toBe(false);
+    expect(window.location.search).toBe("?search=Discovery");
+  });
+
+  test("only the Clear search button clears the search", async () => {
+    searchCatalogue();
+    render(<Shop />);
+    await catalogueLoaded();
+    fireEvent.click(screen.getByLabelText("In stock"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+
+    await waitFor(() => expect(isShown("Kind of Blue")).toBe(true));
+    expect(window.location.search).toBe("");
+    expect(isShown("Discovery Live")).toBe(false); // the stock filter is still on
+  });
+});
