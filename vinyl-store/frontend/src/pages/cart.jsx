@@ -1,4 +1,5 @@
 
+import CoverImage from "../components/records/coverImage.jsx";
 import { useEffect, useRef, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
@@ -9,6 +10,7 @@ import { formatPrice } from "../utils/productFormat.js";
 
 import "../styles/home.css";
 import "../styles/cart.css";
+import "../styles/catalog.css";
 
 function availableStock(item) {
     const stock = Number(item.quantity);
@@ -213,13 +215,15 @@ export default function Cart() {
                             {cartItems.map((item) => (
                                 <article key={item.id} className="cart-item">
                                     <div className="cart-artwork">
-                                        {item.imageUrl ? (
-                                            <img src={item.imageUrl} alt={item.name} />
-                                        ) : (
-                                            <span aria-hidden="true">
-                                                {item.name.charAt(0)}
-                                            </span>
-                                        )}
+                                        <CoverImage
+                                          src={item.imageUrl}
+                                          alt={item.name}
+                                        >
+                                            <span className="catalog-cover-placeholder is-vinyl" aria-hidden="true">
+                                                <span className="placeholder-record-disc" />
+                                                <span className="placeholder-record-initial">{item.name.charAt(0)}</span>
+                                          </span>
+                                        </CoverImage>
                                     </div>
 
                                     <div className="cart-item-info">

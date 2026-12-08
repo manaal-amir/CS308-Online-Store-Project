@@ -26,6 +26,7 @@
 }
 
 .cart-artwork {
+  position: relative;
   width: 110px;
   height: 130px;
   flex-shrink: 0;
@@ -40,12 +41,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.cart-artwork span {
-  color: var(--vinyl-burgundy);
-  font-size: 3rem;
-  font-family: Georgia, serif;
 }
 
 .cart-item-info {

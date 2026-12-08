@@ -1,4 +1,5 @@
 // Displays products from the live catalogue.
+import CoverImage from "./coverImage.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getProducts } from "../../services/api.js";
 import useCart from "../../hooks/useCart.js";
@@ -263,17 +264,19 @@ function CatalogCardContent({
     <article className="catalog-record">
       <div className="catalog-cover">
         <a href={`/product/${product.id}`} aria-label={`View ${product.name}`}>
-          {product.imageUrl ? (
-            <img src={product.imageUrl} alt={`${product.name} album cover`} loading="lazy" />
-          ) : (
-            <span className={`catalog-cover-placeholder${isVinyl ? " is-vinyl" : ""}`}>
-              <span className="placeholder-record-disc" aria-hidden="true" />
-              <span className="placeholder-record-initial" aria-hidden="true">
-                {product.name.charAt(0)}
-              </span>
-              <span className="catalog-cover-title">{product.name}</span>
+          <CoverImage
+            src={product.imageUrl}
+            alt={`${product.name} album cover`}
+            loading="lazy"
+          >
+          <span className={`catalog-cover-placeholder${isVinyl ? " is-vinyl" : ""}`}>
+            <span className="placeholder-record-disc" aria-hidden="true" />
+            <span className="placeholder-record-initial" aria-hidden="true">
+              {product.name.charAt(0)}
             </span>
-          )}
+            <span className="catalog-cover-title">{product.name}</span>
+          </span>
+          </CoverImage>
         </a>
         <button
           type="button"

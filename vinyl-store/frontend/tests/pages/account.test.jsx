@@ -624,4 +624,64 @@ describe("account settings profile data", () => {
     expect(screen.queryByLabelText("First name")).toBeNull();
     expect(screen.queryByLabelText("Email address")).toBeNull();
   });
+
+
+  test("SCRUM-211 shows coming soon instead of pretending settings were saved", async () => {
+    saveAuthSession(authenticated);
+
+    const profile = {
+      ...authenticated.user,
+      name: "Nora",
+      lastname: "Yilmaz",
+      homeAddress: "Test Street",
+    };
+
+    const fetchMock = vi.fn(async () => response(profile));
+    vi.stubGlobal("fetch", fetchMock);
+
+    window.history.pushState({}, "", "/account-settings");
+    render(<Account />);
+
+    const firstName = await screen.findByLabelText("First name");
+    expect(firstName.value).toBe("Nora");
+    expect(firstName.readOnly).toBe(true);
+
+    expect(screen.getByLabelText("Last name").readOnly).toBe(true);
+    expect(screen.getByLabelText("Email address").readOnly).toBe(true);
+    expect(screen.getByLabelText("Home address").readOnly).toBe(true);
+
+    const switches = screen.getAllByRole("switch");
+    expect(switches).toHaveLength(3);
+
+    switches.forEach((toggle) => {
+      expect(toggle.disabled).toBe(true);
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Save Changes (Coming soon)",
+      })
+    );
+
+    expect(
+      screen.getByText(
+        "Coming soon — account settings cannot be saved yet."
+      )
+    ).toBeTruthy();
+
+    expect(
+      screen.queryByText(
+        "Your changes have been saved in this preview."
+      )
+    ).toBeNull();
+
+    expect(
+      fetchMock.mock.calls.some(
+        ([, options]) =>
+          ["POST", "PUT", "PATCH", "DELETE"].includes(
+            options?.method
+          )
+      )
+    ).toBe(false);
+  });
 });
