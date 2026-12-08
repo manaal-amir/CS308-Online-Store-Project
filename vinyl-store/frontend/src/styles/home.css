@@ -42,19 +42,19 @@ button, input {
 .vinyl-nav {
   position: relative;
   z-index: 5;
-  height: 66px;
+  height: 84px;
   padding: 0 36px;
   display: flex;
   align-items: center;
-  gap: 42px;
+  gap: 28px;
   background: var(--vinyl-brown);
   border-bottom: 1px solid var(--vinyl-border);
   color: var(--vinyl-cream);
 }
 
 .vinyl-mark {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--vinyl-cream);
   display: grid;
@@ -63,8 +63,8 @@ button, input {
 }
 
 .vinyl-mark span {
-  width: 14px;
-  height: 14px;
+  width: 19px;
+  height: 19px;
   background: var(--vinyl-accent);
   border-radius: 50%;
   position: relative;
@@ -75,8 +75,8 @@ button, input {
   position: absolute;
   width: 4px;
   height: 4px;
-  top: 5px;
-  left: 5px;
+  inset: 0;
+  margin: auto;
   border-radius: 50%;
   background: var(--vinyl-brown);
 }
@@ -86,6 +86,7 @@ button, input {
   align-items: center;
   gap: 24px;
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .vinyl-nav nav a:hover,
@@ -96,13 +97,20 @@ button, input {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 6px;
   flex: 0 0 auto;
 }
 
+.nav-actions a {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+}
+
 .nav-actions svg {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: var(--vinyl-cream);
   stroke-width: 1.5;
@@ -111,7 +119,7 @@ button, input {
 .nav-search-form {
   position: relative;
   display: flex;
-  flex: 0 1 260px;
+  flex: 0 1 300px;
   min-width: 150px;
   margin-left: auto;
   border: 1px solid var(--vinyl-border);
@@ -137,7 +145,7 @@ button, input {
 .nav-search-form input {
   min-width: 0;
   flex: 1;
-  height: 34px;
+  height: 44px;
   padding: 0 8px 0 11px;
   border: 0;
   outline: 0;
@@ -154,7 +162,7 @@ button, input {
 
 .nav-search-form button {
   display: grid;
-  flex: 0 0 34px;
+  flex: 0 0 42px;
   place-items: center;
   border: 0;
   padding: 0;
@@ -179,8 +187,8 @@ button, input {
 }
 
 .nav-search-form button svg {
-  width: 15px;
-  height: 15px;
+  width: 19px;
+  height: 19px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -662,7 +670,7 @@ button, input {
 
 @media (max-width: 900px) {
   .vinyl-nav {
-    height: 66px;
+    height: 74px;
     padding: 0 24px;
     gap: 20px;
   }
@@ -679,7 +687,7 @@ button, input {
   .vinyl-nav nav {
     display: none;
     position: absolute;
-    top: 66px;
+    top: 100%;
     left: 0;
     right: 0;
     z-index: 10;
@@ -695,10 +703,6 @@ button, input {
   .nav-search-form {
     flex: 1 1 190px;
     max-width: 260px;
-  }
-
-  .nav-actions {
-    gap: 16px;
   }
 
   .vinyl-hero {
@@ -746,8 +750,8 @@ button, input {
 
 @media (max-width: 480px) {
   .vinyl-nav {
-    gap: 12px;
-    padding: 0 14px;
+    gap: 8px;
+    padding: 0 12px;
   }
 
   .nav-search-form {
@@ -760,8 +764,16 @@ button, input {
     font-size: 10px;
   }
 
+  .nav-search-form button {
+    flex-basis: 34px;
+  }
+
   .nav-actions {
-    gap: 12px;
+    gap: 4px;
+  }
+
+  .nav-actions a {
+    width: 34px;
   }
 
   .hero-content {
@@ -824,8 +836,8 @@ button, input {
 
 .cart-count-badge {
   position: absolute;
-  top: -7px;
-  right: -10px;
+  top: 0;
+  right: 0;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
