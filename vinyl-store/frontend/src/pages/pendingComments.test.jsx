@@ -108,9 +108,28 @@ describe("pending comments manager page", () => {
       name: button,
     });
 
+
     fireEvent.click(action);
 
+    if (status === "REJECTED") {
+      // Clicking Reject must not immediately call PATCH.
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      expect(
+        screen.getByText(
+          "Reject this comment? This action cannot be undone."
+        )
+      ).toBeTruthy();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Confirm rejection",
+        })
+      );
+    }
+
     await waitFor(() => {
+
       expect(
         screen.queryByText("Loving this album!")
       ).toBeNull();
@@ -157,4 +176,52 @@ describe("pending comments manager page", () => {
       screen.getByText("Loving this album!")
     ).toBeTruthy();
   });
+
+
+  test("canceling rejection keeps the comment pending", async () => {
+    signIn();
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      response([comment])
+    );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<PendingComments />);
+
+    const rejectButton = await screen.findByRole("button", {
+      name: "Reject",
+    });
+
+    fireEvent.click(rejectButton);
+
+    // Only the initial GET should have happened.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    expect(
+      screen.getByRole("button", {
+        name: "Confirm rejection",
+      })
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Cancel",
+      })
+    );
+
+    expect(
+      screen.queryByRole("button", {
+        name: "Confirm rejection",
+      })
+    ).toBeNull();
+
+    expect(
+      screen.getByText("Loving this album!")
+    ).toBeTruthy();
+
+    // No PATCH request was sent.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
 });

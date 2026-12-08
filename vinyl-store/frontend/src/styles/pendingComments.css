@@ -82,3 +82,42 @@
     padding: 16px;
   }
 }
+
+.comment-reject-confirmation {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--vinyl-border);
+  border-radius: 8px;
+  background: var(--vinyl-cream);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.comment-reject-confirmation p {
+  width: 100%;
+  margin: 0;
+  color: var(--vinyl-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.comment-reject-confirmation button {
+  padding: 10px 18px;
+  border: 1px solid var(--vinyl-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comment-reject-confirmation .comment-reject {
+  background: var(--vinyl-burgundy);
+  color: white;
+}
+
+.comment-reject-confirmation button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
