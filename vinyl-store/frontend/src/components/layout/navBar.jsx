@@ -65,7 +65,7 @@ export default function NavBar() {
         <a href="/shop?sort=newest">New arrivals</a>
         <a href="/genres">Genres</a>
         <a href="/#about" onClick={() => setOpen(false)}>About</a>
-        <a href="/#newsletter">Magazine</a>
+        <a href="/#newsletter">Newsletter</a>
       </nav>
 
       <form
