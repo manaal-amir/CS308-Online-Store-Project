@@ -261,14 +261,16 @@
   z-index: 1;
   top: 8px;
   right: 8px;
-  width: 25px;
-  height: 25px;
+  width: 28px;          
+  height: 28px;         
+  display: grid;        
+  place-items: center;  
   border: 0;
   border-radius: 50%;
   background: rgba(56, 42, 28, .88);
   color: var(--vinyl-cream);
-  font-size: 20px;
-  line-height: 1;
+  font-size: 16px;      
+  padding: 0;          
   cursor: pointer;
 }
 
