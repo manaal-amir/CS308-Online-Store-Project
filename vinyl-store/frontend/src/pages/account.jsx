@@ -30,7 +30,7 @@ import heroImage from "../assets/hero/hero.png";
 import "../styles/home.css";
 import "../styles/account.css";
 import { getUserProfile } from "../services/userProfileApi.js";
-import { getSafeReturnTo, signInPath } from "../utils/returnTo.js";
+import { getSafeReturnTo, returnToNotice, signInPath, withReturnTo } from "../utils/returnTo.js";
 
 // Matches the backend's register rule (bcrypt only uses the first 72 bytes).
 const MAX_PASSWORD_BYTES = 72;
@@ -77,6 +77,19 @@ function toAccountRecord(item) {
 }
 
 
+// The message shown when the sign-in or sign-up page opens: an expired session, or the reason the
+// visitor was sent here (for example "Please sign in to complete your purchase.").
+function initialAuthNotice(path) {
+  const search = window.location.search;
+  if (path === "/sign-in" && new URLSearchParams(search).get("expired") === "1") {
+    return "Your session has expired. Please sign in again.";
+  }
+  if (path === "/sign-in" || path === "/create-account") {
+    return returnToNotice(getSafeReturnTo(search), path === "/create-account" ? "create-account" : "sign-in");
+  }
+  return "";
+}
+
 export default function Account() {
   const [path, setPath] = useState(currentPath);
   const [session, setSession] = useState(getAuthSession);
@@ -85,11 +98,7 @@ export default function Account() {
   const [wishlistError, setWishlistError] = useState("");
   const [wishlistLoadAttempt, setWishlistLoadAttempt] = useState(0);
   const [removingWishlistId, setRemovingWishlistId] = useState(null);
-  const [notice, setNotice] = useState(() =>
-    path === "/sign-in" && new URLSearchParams(window.location.search).get("expired") === "1"
-      ? "Your session has expired. Please sign in again."
-      : ""
-  );
+  const [notice, setNotice] = useState(() => initialAuthNotice(path));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -233,7 +242,8 @@ export default function Account() {
         "Account created successfully! You can now sign in."
       );
       form.reset();
-      window.history.replaceState({}, "", "/sign-in");
+      // Keep the return address, so signing in next goes straight back to checkout.
+      window.history.replaceState({}, "", withReturnTo("/sign-in"));
       setPath("/sign-in");
     } catch (error) {
       setNotice(
@@ -669,8 +679,8 @@ function AuthPage({
             <a
               href={
                 isSignIn
-                  ? "/create-account"
-                  : "/sign-in"
+                  ? withReturnTo("/create-account")
+                  : withReturnTo("/sign-in")
               }
             >
               {isSignIn
