@@ -22,3 +22,24 @@ export function getSafeReturnTo(search = window.location.search) {
 export function signInPath(returnTo) {
   return `/sign-in?${new URLSearchParams({ returnTo })}`;
 }
+
+// Carries the return address from this page to another auth page (sign-in <-> create account),
+// so a customer who was sent here from checkout still lands back on checkout after signing up.
+// Without a safe returnTo it returns the path unchanged.
+export function withReturnTo(path, search = window.location.search) {
+  const returnTo = getSafeReturnTo(search);
+  return returnTo ? `${path}?${new URLSearchParams({ returnTo })}` : path;
+}
+
+// Why the visitor was sent to the sign-in or sign-up page, or "" when they came by themselves.
+// mode is "sign-in" or "create-account".
+export function returnToNotice(returnTo, mode = "sign-in") {
+  if (!returnTo) return "";
+  const creating = mode === "create-account";
+  if (returnTo === "/checkout") {
+    return creating
+      ? "Create an account to complete your purchase."
+      : "Please sign in to complete your purchase.";
+  }
+  return creating ? "Create an account to continue." : "Please sign in to continue.";
+}
