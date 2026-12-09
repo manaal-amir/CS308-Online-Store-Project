@@ -12,7 +12,9 @@ export function ratingSummaryText({ averageRating, ratingCount }) {
   return `Average ${averageRating} out of 5 from ${ratingCount} ${ratingCount === 1 ? "rating" : "ratings"}.`;
 }
 
-export default function RatingSection({ productId }) {
+// onRated(summary) tells the page the new { averageRating, ratingCount } as soon as a rating
+// is saved, so the average shown at the top of the page does not go stale.
+export default function RatingSection({ productId, onRated }) {
   const [session] = useState(getAuthSession);
   const isCustomer = session?.user?.role === "CUSTOMER";
   const [state, setState] = useState(isCustomer ? "loading" : session ? "hidden" : "guest");
@@ -47,8 +49,10 @@ export default function RatingSection({ productId }) {
     try {
       const result = await rateProduct(session.token, productId, value);
       setMine((current) => ({ ...current, rating: result.value }));
-      setSummary({ averageRating: result.averageRating, ratingCount: result.ratingCount });
+      const newSummary = { averageRating: result.averageRating, ratingCount: result.ratingCount };
+      setSummary(newSummary);
       setSaved(true);
+      onRated?.(newSummary);
     } catch (error) {
       setErrorMessage(error.message);
     } finally {

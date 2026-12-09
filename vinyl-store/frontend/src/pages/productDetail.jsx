@@ -236,6 +236,11 @@ export default function ProductDetail({ id }) {
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
+  // A saved rating changes the average, so the headline rating follows it without a reload.
+  function handleRated({ averageRating, ratingCount }) {
+    setProduct((current) => (current ? { ...current, averageRating, ratingCount } : current));
+  }
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -275,7 +280,7 @@ export default function ProductDetail({ id }) {
         {status === "ready" && (
           <>
             <ProductDetails product={product} />
-            <RatingSection productId={product.id} />
+            <RatingSection productId={product.id} onRated={handleRated} />
             <CommentForm productId={product.id} />
             <ApprovedComments productId={product.id} />
           </>
