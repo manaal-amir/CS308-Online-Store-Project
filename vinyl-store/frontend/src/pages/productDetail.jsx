@@ -231,7 +231,15 @@ export function ProductDetails({ product }) {
   );
 }
 
+// When the customer opened this record from one of their orders, the back link returns
+// to that order instead of the catalogue. Only a plain order number is accepted.
+export function getFromOrder(search = window.location.search) {
+  const value = new URLSearchParams(search).get("fromOrder") || "";
+  return /^\d+$/.test(value) ? value : null;
+}
+
 export default function ProductDetail({ id }) {
+  const [fromOrder] = useState(() => getFromOrder());
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
@@ -263,7 +271,11 @@ export default function ProductDetail({ id }) {
     <div className="vinyl-site catalog-site">
       <NavBar />
       <main className="product-page">
-        <a className="product-back" href="/shop">← Back to all records</a>
+        {fromOrder ? (
+          <a className="product-back" href={`/orders/${fromOrder}`}>← Back to order #{fromOrder}</a>
+        ) : (
+          <a className="product-back" href="/shop">← Back to all records</a>
+        )}
         {status === "loading" && (
           <p className="catalog-state" role="status">Loading record…</p>
         )}
