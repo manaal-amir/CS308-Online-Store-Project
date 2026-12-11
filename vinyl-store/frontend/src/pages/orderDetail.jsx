@@ -115,7 +115,7 @@ export function OrderDetails({
       <ul className="order-items">
         {order.items.map((item) => (
           <li key={`${item.productId}-${item.unitPrice}`} className="order-item">
-            <a href={`/product/${item.productId}`} className="order-item-name">
+            <a href={`/product/${item.productId}?fromOrder=${order.id}`} className="order-item-name">
               {item.name}
             </a>
             {item.artist && <span className="order-item-artist">{item.artist}</span>}

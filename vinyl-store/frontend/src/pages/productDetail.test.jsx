@@ -9,7 +9,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { ProductDetails } from "./productDetail.jsx";
+import { ProductDetails, getFromOrder } from "./productDetail.jsx";
 import { displayValue, formatPrice, stockLabel } from "../utils/productFormat.js";
 import {
   addToGuestCart,
@@ -438,4 +438,17 @@ describe("productFormat", () => {
   test("formatPrice uses Turkish lira", () => {
     expect(formatPrice(1650)).toContain("1.650");
   });
+});
+
+describe("getFromOrder (back link to the order the record was opened from)", () => {
+  test("returns the order number when it is a plain number", () => {
+    expect(getFromOrder("?fromOrder=12")).toBe("12");
+  });
+
+  test.each(["", "?fromOrder=", "?fromOrder=abc", "?fromOrder=12/../x", "?other=3"])(
+    "returns null for %s, so the page falls back to the catalogue link",
+    (search) => {
+      expect(getFromOrder(search)).toBeNull();
+    },
+  );
 });

@@ -67,7 +67,21 @@ export function StatusControl({ delivery, token, onChanged, onStale }) {
   );
 }
 
+// Groups the per-product rows by order (deliveryId), keeping the order they arrived in.
+export function groupByOrder(deliveries) {
+  const groups = new Map();
+  for (const row of deliveries) {
+    if (!groups.has(row.deliveryId)) groups.set(row.deliveryId, []);
+    groups.get(row.deliveryId).push(row);
+  }
+  return [...groups.values()];
+}
+
+// One table row per product, but the order-level cells (delivery ID, customer, address
+// and status) span all of an order's products, so each order has a single status control.
 export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
+  const orders = groupByOrder(deliveries);
+
   return (
     <div className="delivery-table-wrap">
       <table className="delivery-table">
@@ -84,25 +98,31 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
           </tr>
         </thead>
         <tbody>
-          {deliveries.map((row) => (
-            <tr key={`${row.deliveryId}-${row.productId}`}>
-              <td>#{row.deliveryId}</td>
-              <td>{row.customerId}</td>
-              <td>{row.productId}</td>
-              <td>{row.productName}</td>
-              <td>{row.quantity}</td>
-              <td>{formatPrice(row.totalPrice)}</td>
-              <td>{row.deliveryAddress}</td>
-              <td>
-                <StatusControl
-                  delivery={row}
-                  token={token}
-                  onChanged={onChanged}
-                  onStale={onStale}
-                />
-              </td>
-            </tr>
-          ))}
+          {orders.map((items) => {
+            const first = items[0];
+            const span = items.length;
+            return items.map((row, index) => (
+              <tr key={`${row.deliveryId}-${row.productId}-${index}`}>
+                {index === 0 && <td rowSpan={span}>#{first.deliveryId}</td>}
+                {index === 0 && <td rowSpan={span}>{first.customerId}</td>}
+                <td>{row.productId}</td>
+                <td>{row.productName}</td>
+                <td>{row.quantity}</td>
+                <td>{formatPrice(row.totalPrice)}</td>
+                {index === 0 && <td rowSpan={span}>{first.deliveryAddress}</td>}
+                {index === 0 && (
+                  <td rowSpan={span}>
+                    <StatusControl
+                      delivery={first}
+                      token={token}
+                      onChanged={onChanged}
+                      onStale={onStale}
+                    />
+                  </td>
+                )}
+              </tr>
+            ));
+          })}
         </tbody>
       </table>
     </div>
