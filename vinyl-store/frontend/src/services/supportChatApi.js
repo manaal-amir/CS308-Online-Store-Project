@@ -1,0 +1,47 @@
+import { io } from "socket.io-client";
+import { API_BASE_URL } from "./api.js";
+import { authenticatedFetch } from "./authenticatedFetch.js";
+
+const guestKey = "vinyl-support-chat-guest";
+const starting = new Map();
+
+function getGuestToken() {
+  let token = sessionStorage.getItem(guestKey);
+  if (!token) {
+    token = crypto.randomUUID();
+    sessionStorage.setItem(guestKey, token);
+  }
+  return token;
+}
+
+export async function startSupportChat(token) {
+  const auth = token ? { token } : { guestToken: getGuestToken() };
+  const key = token ? `customer:${token}` : `guest:${auth.guestToken}`;
+  if (!starting.has(key)) {
+    const request = authenticatedFetch(`${API_BASE_URL}/api/chat`, token, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: JSON.stringify(token ? {} : { guestToken: auth.guestToken }),
+    }).then(async (response) => {
+      if (!response.ok) throw new Error("Could not open support chat. Please try again.");
+      const conversation = await response.json();
+      if (token && (conversation.customerId == null || conversation.guestToken)) {
+        throw new Error("Support chat could not start for your account. Please try again later.");
+      }
+      if (!conversation.id || !Array.isArray(conversation.messages)
+        || (!token && conversation.guestToken !== auth.guestToken)) {
+        throw new Error("Support chat returned an invalid conversation.");
+      }
+      return { conversation, auth };
+    }).finally(() => starting.delete(key));
+    starting.set(key, request);
+  }
+  return starting.get(key);
+}
+
+export function createSupportChatSocket(auth) {
+  return io(API_BASE_URL || undefined, { auth, autoConnect: false });
+}
