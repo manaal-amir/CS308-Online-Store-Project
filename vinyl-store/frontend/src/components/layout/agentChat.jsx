@@ -37,7 +37,7 @@ export default function AgentChat({ token }) {
     try {
       const chat = await claimChat(token, id);
       removeWaiting(id);
-      setClaimed((items) => [...items, { id: chat.id, messages: chat.messages }]);
+      setClaimed((items) => [...items, { id: chat.id, customerId: chat.customerId, messages: chat.messages }]);
       setSelected(chat.id);
     } catch (failure) {
       if (failure.status === 409 || failure.status === 404) removeWaiting(id);
@@ -85,11 +85,7 @@ export default function AgentChat({ token }) {
       </section>
       {/* Keep live conversations mounted because the queue cannot reload claimed history. */}
       {claimed.map((chat) => (
-        <section key={chat.id} className="support-chat-panel agent-chat"
-          aria-label={`Conversation #${chat.id}`} hidden={selected !== chat.id}>
-          <h2>Chat #{chat.id}</h2>
-          <SupportChatMessages token={token} claimedChat={chat} />
-        </section>
+        <SupportChatMessages key={chat.id} token={token} claimedChat={chat} active={selected === chat.id} />
       ))}
     </div>
   );
