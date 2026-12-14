@@ -6,6 +6,7 @@ import "../styles/staffPanel.css";
 
 const overviewTab = { href: "/manager", label: "Overview" };
 const invoicesTab = { href: "/manager/invoices", label: "Invoices" };
+const returnsTab = { href: "/manager/returns", label: "Returns" };
 
 const staffRoles = {
   PRODUCT_MANAGER: { title: "Product management", tabs: [
@@ -15,7 +16,7 @@ const staffRoles = {
     invoicesTab,
     { href: "/manager/genres", label: "Genres" },
   ] },
-  SALES_MANAGER: { title: "Sales management", tabs: [overviewTab, invoicesTab] },
+  SALES_MANAGER: { title: "Sales management", tabs: [overviewTab, invoicesTab, returnsTab] },
   SUPPORT_AGENT: { title: "Customer support", tabs: [] },
 };
 
