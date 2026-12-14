@@ -1,26 +1,23 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { getAuthSession, subscribeToAuthSession } from "../../utils/authSession.js";
+import SupportChatMessages from "./supportChatMessages.jsx";
 import "../../styles/supportChatLauncher.css";
 
-function canOpenSupportChat() {
-  const session = getAuthSession();
-  return !session || session.user.role === "CUSTOMER";
-}
-
 export default function SupportChatLauncher() {
-  const [available, setAvailable] = useState(canOpenSupportChat);
+  const [session, setSession] = useState(getAuthSession);
 
   useEffect(() => {
-    const updateAvailability = () => setAvailable(canOpenSupportChat());
-    const unsubscribe = subscribeToAuthSession(updateAvailability);
-    updateAvailability();
+    const updateSession = () => setSession(getAuthSession());
+    const unsubscribe = subscribeToAuthSession(updateSession);
+    updateSession();
     return unsubscribe;
   }, []);
 
-  return available ? <SupportChatPanel /> : null;
+  if (session && session.user.role !== "CUSTOMER") return null;
+  return <SupportChatPanel key={session?.token ?? "guest"} token={session?.token} />;
 }
 
-function SupportChatPanel() {
+function SupportChatPanel({ token }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const headingId = useId();
@@ -67,7 +64,7 @@ function SupportChatPanel() {
             Close chat
           </button>
         </header>
-        <p>Chat messaging is not available yet.</p>
+        {open && <SupportChatMessages token={token} />}
       </section>
     </div>
   );
