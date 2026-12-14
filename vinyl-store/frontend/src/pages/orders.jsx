@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { getOrders } from "../services/ordersApi.js";
+import { ReturnBadge } from "../components/returns/returnRequestList.jsx";
+import useOrderReturns from "../hooks/useOrderReturns.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
 import { formatOrderDate, statusClass, statusLabel } from "../utils/orderStatus.js";
 import { formatPrice } from "../utils/productFormat.js";
@@ -17,7 +19,7 @@ export function StatusBadge({ status }) {
   );
 }
 
-export function OrderList({ orders }) {
+export function OrderList({ orders, returns = {} }) {
   return (
     <ul className="order-list">
       {orders.map((order) => (
@@ -28,6 +30,22 @@ export function OrderList({ orders }) {
             <StatusBadge status={order.status} />
             <span className="order-row-total">{formatPrice(order.total)}</span>
           </a>
+          {(returns[order.id]?.canReturn || returns[order.id]?.statuses) && (
+            <div className="order-row-returns">
+              {returns[order.id].statuses?.map((status) => (
+                <ReturnBadge key={status} status={status} prefix="Return" />
+              ))}
+              {returns[order.id].canReturn && (
+                <a
+                  className="order-return-link"
+                  href={`/orders/${order.id}#returns`}
+                  aria-label={`Return items from order ${order.id}`}
+                >
+                  Return items
+                </a>
+              )}
+            </div>
+          )}
         </li>
       ))}
     </ul>
@@ -39,6 +57,7 @@ export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState(session ? "loading" : "guest");
   const [errorMessage, setErrorMessage] = useState("");
+  const returns = useOrderReturns(session?.token, orders);
 
   useEffect(() => {
     if (!session) {
@@ -93,7 +112,7 @@ export default function Orders() {
             You haven’t placed any orders yet. <a href="/shop">Browse records</a>
           </p>
         )}
-        {status === "ready" && orders.length > 0 && <OrderList orders={orders} />}
+        {status === "ready" && orders.length > 0 && <OrderList orders={orders} returns={returns} />}
       </main>
       <Footer />
     </div>
