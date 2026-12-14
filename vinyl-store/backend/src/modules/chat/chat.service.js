@@ -88,6 +88,7 @@ async function closeConversation(conversationId, userId, role) {
 async function saveAttachment(conversationId, userId, role, attachment) {
   const conversation = await prisma.chatConversation.findUnique({ where: { id: conversationId } });
   if (!conversation) throw httpError(404, 'Conversation not found');
+  if (conversation.status === 'CLOSED') throw httpError(409, 'This chat is closed');
   if (role !== 'SUPPORT_AGENT' && conversation.customerId !== userId) {
     throw httpError(403, 'Forbidden');
   }
