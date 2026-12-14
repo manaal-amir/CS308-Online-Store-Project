@@ -1,9 +1,10 @@
 const jwt = require('jsonwebtoken');
 const prisma = require('../../config/prisma');
+const { isTokenRevoked } = require('../auth/tokenRevocation');
 
 module.exports = function initChatSocket(io) {
-  // 1. Authentication Handshake
-  io.use((socket, next) => {
+  // 1. Authentication handshake — same revocation check as the HTTP authenticate middleware
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth.token;
 
     if (!token) {
@@ -12,6 +13,10 @@ module.exports = function initChatSocket(io) {
     }
 
     try {
+      if (await isTokenRevoked(token)) {
+        socket.user = { id: null, role: 'GUEST' };
+        return next();
+      }
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       socket.user = { id: decoded.id, role: decoded.role };
       next();
@@ -28,7 +33,21 @@ module.exports = function initChatSocket(io) {
       socket.join('agents');
     }
 
-    // 2. Join a specific conversation room
+    // Ownership rule shared by join_chat and send_message
+    function canAccessConversation(conversation) {
+      if (!conversation) return false;
+      if (socket.user.role === 'SUPPORT_AGENT') return true;
+      if (socket.user.id && conversation.customerId === socket.user.id) return true;
+      if (
+        socket.user.role === 'GUEST' &&
+        socket.handshake.auth.guestToken &&
+        conversation.guestToken === socket.handshake.auth.guestToken
+      ) {
+        return true;
+      }
+      return false;
+    }
+
     socket.on('join_chat', async ({ conversationId }) => {
       try {
         const conversation = await prisma.chatConversation.findUnique({
@@ -41,13 +60,12 @@ module.exports = function initChatSocket(io) {
         });
 
         if (!conversation) return socket.emit('error', { message: 'Conversation not found' });
-        if (socket.user.role === 'GUEST' && conversation.guestToken !== socket.handshake.auth.guestToken) {
+        if (!canAccessConversation(conversation)) {
           return socket.emit('error', { message: 'Unauthorized for this chat' });
         }
 
         socket.join(`chat_${conversationId}`);
 
-        // If an agent joins, send them the customer context (SCRUM-231)
         if (socket.user.role === 'SUPPORT_AGENT' && conversation.customerId) {
           const [cart, orders, wishlist] = await Promise.all([
             prisma.cart.findUnique({
@@ -78,25 +96,38 @@ module.exports = function initChatSocket(io) {
       }
     });
 
-    // 3. Send a message
     socket.on('send_message', async ({ conversationId, content }) => {
       try {
         if (!content || content.trim() === '') return;
 
+        const conversation = await prisma.chatConversation.findUnique({
+          where: { id: Number(conversationId) },
+          select: { customerId: true, guestToken: true, status: true },
+        });
+        if (!conversation) return socket.emit('error', { message: 'Conversation not found' });
+        if (conversation.status === 'CLOSED') {
+          return socket.emit('error', { message: 'This chat is closed' });
+        }
+        if (!canAccessConversation(conversation)) {
+          return socket.emit('error', { message: 'Unauthorized for this chat' });
+        }
+
         const message = await prisma.chatMessage.create({
           data: {
             conversationId: Number(conversationId),
-            senderType: socket.user.role === 'GUEST' ? 'GUEST' : 
-                        socket.user.role === 'CUSTOMER' ? 'CUSTOMER' : 'AGENT',
+            senderType:
+              socket.user.role === 'GUEST'
+                ? 'GUEST'
+                : socket.user.role === 'CUSTOMER'
+                ? 'CUSTOMER'
+                : 'AGENT',
             senderId: socket.user.id,
             content: content.trim(),
           },
         });
 
-        // Emit to everyone in the chat room (customer + agent)
         io.to(`chat_${conversationId}`).emit('new_message', message);
 
-        // If the message is from a customer/guest, alert the agents' queue
         if (socket.user.role !== 'SUPPORT_AGENT') {
           io.to('agents').emit('chat_activity', { conversationId, message });
         }

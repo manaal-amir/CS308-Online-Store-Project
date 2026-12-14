@@ -9,29 +9,37 @@ function httpError(status, message) {
   return err;
 }
 
-// Start a conversation for a guest or logged-in customer
 async function startConversation(user, guestToken) {
   if (user && user.role !== 'CUSTOMER') {
     throw httpError(403, 'Only customers can start a support chat');
   }
 
-  // Check if the user/guest already has an open conversation
+  // Only search when there is a real identity (user or guestToken).
+  // Never search with guestToken: null, because logged-in customers also have null guestToken.
+  const identityFilter = user ? { customerId: user.id } : { guestToken: guestToken };
+  if (identityFilter.guestToken === null || identityFilter.guestToken === undefined) {
+    // Guest with no token: no existing chat can belong to them, so create a fresh one.
+    return prisma.chatConversation.create({
+      data: {
+        customerId: null,
+        guestToken: crypto.randomUUID(),
+        status: 'WAITING',
+      },
+      include: { messages: true },
+    });
+  }
+
   const existing = await prisma.chatConversation.findFirst({
     where: {
-      OR: [
-        user ? { customerId: user.id } : { guestToken: guestToken || null },
-      ],
+      ...identityFilter,
       status: { in: ['WAITING', 'ACTIVE'] },
     },
     include: { messages: true },
   });
 
-  if (existing) {
-    return existing;
-  }
+  if (existing) return existing;
 
   const newGuestToken = user ? null : (guestToken || crypto.randomUUID());
-
   return prisma.chatConversation.create({
     data: {
       customerId: user ? user.id : null,
@@ -42,7 +50,6 @@ async function startConversation(user, guestToken) {
   });
 }
 
-// Get the queue of waiting conversations (for agents)
 async function getQueue() {
   return prisma.chatConversation.findMany({
     where: { status: 'WAITING' },
@@ -54,36 +61,24 @@ async function getQueue() {
   });
 }
 
-// Claim a waiting conversation
 async function claimConversation(conversationId, agentId) {
-  // Atomic update to prevent two agents claiming at the same time
   const result = await prisma.chatConversation.updateMany({
     where: { id: conversationId, status: 'WAITING' },
     data: { status: 'ACTIVE', agentId },
   });
-
-  if (result.count === 0) {
-    throw httpError(409, 'Chat is already claimed or closed');
-  }
-
+  if (result.count === 0) throw httpError(409, 'Chat is already claimed or closed');
   return prisma.chatConversation.findUnique({
     where: { id: conversationId },
     include: { customer: true, agent: true, messages: true },
   });
 }
 
-// Close a conversation
 async function closeConversation(conversationId, userId, role) {
-  const conversation = await prisma.chatConversation.findUnique({
-    where: { id: conversationId },
-  });
-
+  const conversation = await prisma.chatConversation.findUnique({ where: { id: conversationId } });
   if (!conversation) throw httpError(404, 'Conversation not found');
-
   if (role !== 'SUPPORT_AGENT' && conversation.customerId !== userId) {
     throw httpError(403, 'Forbidden');
   }
-
   return prisma.chatConversation.update({
     where: { id: conversationId },
     data: { status: 'CLOSED', closedAt: new Date() },
@@ -93,7 +88,10 @@ async function closeConversation(conversationId, userId, role) {
 async function saveAttachment(conversationId, userId, role, attachment) {
   const conversation = await prisma.chatConversation.findUnique({ where: { id: conversationId } });
   if (!conversation) throw httpError(404, 'Conversation not found');
-  if (role !== 'SUPPORT_AGENT' && conversation.customerId !== userId) throw httpError(403, 'Forbidden');
+  if (role !== 'SUPPORT_AGENT' && conversation.customerId !== userId) {
+    throw httpError(403, 'Forbidden');
+  }
+  if (!attachment?.buffer) throw httpError(400, 'No file content');
 
   const uploadDir = path.join(__dirname, '../../../uploads', String(conversationId));
   if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });

@@ -15,7 +15,9 @@ const io = new Server(server, {
   },
 });
 
-// Initialize the chat socket logic
+// Expose io so the upload controller can emit chat messages
+app.set('io', io);
+
 initChatSocket(io);
 
 async function main() {
