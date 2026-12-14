@@ -32,11 +32,13 @@ jobs:
         working-directory: vinyl-store/backend
         env:
           DATABASE_URL: postgresql://vinyl:vinyl_dev@localhost:5432/vinyl_store?schema=public
+          DATA_ENCRYPTION_KEY: "8fb15f261c0da7b2de224005297cf25008cb5b33490369895011d6156331308f"
       - run: npm test
         working-directory: vinyl-store/backend
         env:
           DATABASE_URL: postgresql://vinyl:vinyl_dev@localhost:5432/vinyl_store?schema=public
           JWT_SECRET: test_secret
+          DATA_ENCRYPTION_KEY: "8fb15f261c0da7b2de224005297cf25008cb5b33490369895011d6156331308f"
 
   frontend-test:
     runs-on: ubuntu-latest
