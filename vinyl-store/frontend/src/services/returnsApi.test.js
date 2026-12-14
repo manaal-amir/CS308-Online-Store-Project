@@ -1,6 +1,12 @@
 // Tests for the return request service (SCRUM-241).
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { getMyReturns, getReturnOptions, requestReturn } from "./returnsApi.js";
+import {
+  getMyReturns,
+  getReturnOptions,
+  getReturnRequests,
+  requestReturn,
+  reviewReturnRequest,
+} from "./returnsApi.js";
 
 function respond(status, body) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -68,5 +74,38 @@ describe("returnsApi", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
 
     await expect(getMyReturns("t1")).rejects.toThrow("Could not reach the server");
+  });
+});
+
+describe("returnsApi for the sales manager (SCRUM-243)", () => {
+  test("getReturnRequests asks for one status with the token", async () => {
+    const fetchMock = respond(200, []);
+
+    await getReturnRequests("sm", "APPROVED");
+
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/returns?status=APPROVED");
+    expect(options.method).toBe("GET");
+    expect(options.headers.Authorization).toBe("Bearer sm");
+  });
+
+  test("reviewReturnRequest sends the decision with PATCH", async () => {
+    const fetchMock = respond(200, { id: 7, status: "REJECTED" });
+
+    await reviewReturnRequest("sm", 7, "REJECTED");
+
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/returns/7");
+    expect(options.method).toBe("PATCH");
+    expect(JSON.parse(options.body)).toEqual({ status: "REJECTED" });
+  });
+
+  test("a request somebody else already reviewed keeps its 409 status", async () => {
+    respond(409, { error: "This return request was already reviewed, it is APPROVED" });
+
+    await expect(reviewReturnRequest("sm", 7, "APPROVED")).rejects.toMatchObject({
+      status: 409,
+      message: "This return request was already reviewed, it is APPROVED",
+    });
   });
 });
