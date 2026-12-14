@@ -1,9 +1,11 @@
 // Manager invoices page: every invoice with its customer,
-// total and issue date, with an optional date range.
-import { useEffect, useState } from "react";
+// total and issue date, with an optional date range. Each one can be printed or saved as PDF.
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getInvoices } from "../services/invoicesApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
 import { formatPrice } from "../utils/productFormat.js";
+import { customerName, formatIssuedDate } from "../utils/invoiceFormat.js";
+import InvoicePrintView from "../components/invoices/invoicePrintView.jsx";
 import "../styles/managerInvoices.css";
 
 // Adds up the totals in whole kuruş so decimals never drift (0.1 + 0.2 problems).
@@ -15,22 +17,7 @@ export function sumInvoiceTotals(invoices) {
   return cents / 100;
 }
 
-export function customerName(customer) {
-  return [customer?.name, customer?.lastname].filter(Boolean).join(" ") || "—";
-}
-
-// The API filters by UTC days, so the issue date is shown in UTC too. Otherwise an invoice
-// issued late in the evening UTC would show the next day and look outside the chosen range.
-export function formatIssuedDate(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
+export { customerName, formatIssuedDate };
 
 // Returns an error message when the range makes no sense, otherwise "".
 export function validateRange(from, to) {
@@ -38,7 +25,7 @@ export function validateRange(from, to) {
   return "";
 }
 
-export function InvoiceTable({ invoices }) {
+export function InvoiceTable({ invoices, onOpen }) {
   return (
     <div className="invoice-table-wrap">
       <table className="invoice-table">
@@ -50,6 +37,7 @@ export function InvoiceTable({ invoices }) {
             <th scope="col">Email</th>
             <th scope="col">Issued (UTC)</th>
             <th scope="col" className="invoice-table-amount">Total</th>
+            {onOpen && <th scope="col">Invoice</th>}
           </tr>
         </thead>
         <tbody>
@@ -61,6 +49,18 @@ export function InvoiceTable({ invoices }) {
               <td>{invoice.customer?.email ?? "—"}</td>
               <td>{formatIssuedDate(invoice.issuedAt)}</td>
               <td className="invoice-table-amount">{formatPrice(invoice.totalAmount)}</td>
+              {onOpen && (
+                <td>
+                  <button
+                    type="button"
+                    className="invoice-open-button"
+                    aria-label={`View or print ${invoice.invoiceNumber}`}
+                    onClick={() => onOpen(invoice)}
+                  >
+                    View / print
+                  </button>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -79,6 +79,19 @@ export default function ManagerInvoices() {
   const [invoices, setInvoices] = useState([]);
   const [status, setStatus] = useState(isManager ? "loading" : session ? "forbidden" : "guest");
   const [errorMessage, setErrorMessage] = useState("");
+  const [openOrderId, setOpenOrderId] = useState(null);
+  const openButton = useRef(null);
+
+  // Stable, so the print view does not re-attach its Escape listener on every draw.
+  const closeInvoice = useCallback(() => {
+    setOpenOrderId(null);
+    openButton.current?.focus();
+  }, []);
+
+  function openInvoice(invoice) {
+    openButton.current = document.activeElement;
+    setOpenOrderId(invoice.orderId);
+  }
 
   useEffect(() => {
     if (!session) {
@@ -187,8 +200,11 @@ export default function ManagerInvoices() {
             {invoices.length} {invoices.length === 1 ? "invoice" : "invoices"} · total{" "}
             {formatPrice(sumInvoiceTotals(invoices))}
           </p>
-          <InvoiceTable invoices={invoices} />
+          <InvoiceTable invoices={invoices} onOpen={openInvoice} />
         </>
+      )}
+      {openOrderId !== null && (
+        <InvoicePrintView token={session.token} orderId={openOrderId} onClose={closeInvoice} />
       )}
     </section>
   );

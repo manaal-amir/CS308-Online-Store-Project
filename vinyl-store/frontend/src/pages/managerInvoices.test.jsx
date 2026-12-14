@@ -10,11 +10,11 @@ import ManagerInvoices, {
   validateRange,
 } from "./managerInvoices.jsx";
 import StaffPanel from "./staffPanel.jsx";
-import { getInvoices } from "../services/invoicesApi.js";
+import { getInvoice, getInvoices } from "../services/invoicesApi.js";
 import { getAuthSession, saveAuthSession } from "../utils/authSession.js";
 import { formatPrice } from "../utils/productFormat.js";
 
-vi.mock("../services/invoicesApi.js", () => ({ getInvoices: vi.fn() }));
+vi.mock("../services/invoicesApi.js", () => ({ getInvoice: vi.fn(), getInvoices: vi.fn() }));
 vi.mock("../components/layout/navBar.jsx", () => ({ default: () => <nav /> }));
 vi.mock("../components/layout/footer.jsx", () => ({ default: () => <footer /> }));
 
@@ -247,6 +247,41 @@ describe("date range", () => {
     );
     expect(screen.getByLabelText("From").value).toBe("");
     expect(screen.getByLabelText("To").value).toBe("");
+  });
+});
+
+describe("print or save an invoice (SCRUM-245)", () => {
+  async function openPage(session) {
+    saveAuthSession(session);
+    getInvoices.mockResolvedValue(invoices);
+    getInvoice.mockReturnValue(new Promise(() => {}));
+    render(<ManagerInvoices />);
+    await screen.findByText("INV-20261121-00002");
+  }
+
+  test.each([
+    ["sales manager", sales],
+    ["product manager", manager],
+  ])("a %s can open any invoice in the list", async (_role, session) => {
+    await openPage(session);
+
+    fireEvent.click(screen.getByRole("button", { name: "View or print INV-20261119-00001" }));
+
+    expect(screen.getByRole("dialog", { name: "Invoice" })).toBeTruthy();
+    // invoices are fetched by order number, not by the invoice's own id
+    expect(getInvoice).toHaveBeenCalledWith(session.token, 4, expect.anything());
+  });
+
+  test("closing it returns to the button that opened it", async () => {
+    await openPage(sales);
+    const button = screen.getByRole("button", { name: "View or print INV-20261121-00002" });
+    button.focus();
+    fireEvent.click(button);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(button);
   });
 });
 

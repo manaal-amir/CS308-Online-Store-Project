@@ -92,3 +92,13 @@
   text-align: right;
   font-weight: 600;
 }
+
+.invoice-open-button {
+  padding: 7px 14px;
+  border: 1px solid var(--vinyl-border);
+  background: transparent;
+  color: var(--vinyl-ink);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
