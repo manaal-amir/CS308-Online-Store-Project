@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import "@testing-library/jest-dom/vitest";
 import { io } from "socket.io-client";
 import SupportChatLauncher from "../../../src/components/layout/supportChatLauncher.jsx";
+import AgentChat from "../../../src/components/layout/agentChat.jsx";
 import { clearAuthSession, saveAuthSession } from "../../../src/utils/authSession.js";
 import SupportChatMessages from "../../../src/components/layout/supportChatMessages.jsx";
 
@@ -64,6 +65,50 @@ afterEach(() => {
   sessionStorage.clear();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
+});
+
+test("claiming another chat preserves history, drafts and live replies in the first chat", async () => {
+  const first = makeSocket();
+  const second = makeSocket();
+  io.mockReturnValueOnce(first).mockReturnValueOnce(second);
+  const history = message(1, "Need help", "GUEST");
+  const request = vi.fn()
+    .mockResolvedValueOnce(Response.json([{ id: 12 }, { id: 13 }]))
+    .mockResolvedValueOnce(Response.json({ id: 12, status: "ACTIVE", messages: [history] }))
+    .mockResolvedValueOnce(Response.json({ id: 13, status: "ACTIVE", messages: [] }));
+  vi.stubGlobal("fetch", request);
+  render(<AgentChat token="agent-token" />);
+  const claim = await screen.findByRole("button", { name: "Claim chat #12" });
+  fireEvent.click(claim);
+  expect(claim).toBeDisabled();
+  fireEvent.click(claim);
+  await waitFor(() => expect(first.connect).toHaveBeenCalled());
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("button", { name: "Claim chat #12" })).toBeNull();
+  first.dispatch("connect");
+  first.dispatch("new_message", history);
+  const chat = within(screen.getByRole("region", { name: "Conversation #12" }));
+  expect(chat.getAllByText("Need help")).toHaveLength(1);
+  fireEvent.change(chat.getByRole("textbox"), { target: { value: "Happy to help" } });
+  fireEvent.click(screen.getByRole("button", { name: "Claim chat #13" }));
+  await waitFor(() => expect(second.connect).toHaveBeenCalled());
+  second.dispatch("connect");
+  expect(screen.getByText("No waiting chats.")).toBeVisible();
+  expect(screen.getByRole("textbox")).toHaveValue("");
+  const reply = message(2, "Still here", "GUEST");
+  first.dispatch("new_message", reply);
+  first.dispatch("new_message", reply);
+  expect(screen.getByRole("log")).not.toHaveTextContent("Still here");
+  fireEvent.click(screen.getByRole("button", { name: "Chat #12" }));
+  expect(chat.getAllByText("Still here")).toHaveLength(1);
+  expect(chat.getByRole("textbox")).toHaveValue("Happy to help");
+  fireEvent.click(chat.getByRole("button", { name: "Send" }));
+  expect(first.emit).toHaveBeenCalledWith("send_message", { conversationId: 12, content: "Happy to help" });
+  const echo = message(3, "Happy to help", "AGENT");
+  first.dispatch("new_message", echo);
+  first.dispatch("new_message", echo);
+  expect(chat.getAllByText("Happy to help")).toHaveLength(1);
+  expect(chat.getByRole("textbox")).toHaveValue("");
 });
 
 test("loads guest history before enabling sending, and displays it in order without duplicates", async () => {

@@ -14,6 +14,14 @@ function getGuestToken() {
   return token;
 }
 
+export function getChatQueue(token) {
+  return chatRequest(token, "queue");
+}
+
+export function claimChat(token, id) {
+  return chatRequest(token, `${id}/claim`, { method: "PATCH" });
+}
+
 export async function startSupportChat(token) {
   const auth = token ? { token } : { guestToken: getGuestToken() };
   const key = token ? `customer:${token}` : `guest:${auth.guestToken}`;

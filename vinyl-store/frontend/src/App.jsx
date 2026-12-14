@@ -29,6 +29,7 @@ const managerPaths = new Set([
   "/manager/comments",
   "/manager/invoices",
   "/manager/genres",
+  "/manager/support",
 ]);
 
 function App() {
