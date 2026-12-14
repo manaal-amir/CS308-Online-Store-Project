@@ -67,6 +67,130 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+function customerData(id, name) {
+  return {
+    customer: { id, name, lastname: "Lee", email: `${name}@example.com`, homeAddress: "15 Main Street" },
+    cart: [], orders: [], wishlist: [],
+  };
+}
+
+function openQueue(customers) {
+  const chats = customers.map((customerId, index) => ({
+    id: 12 + index, customerId, guestToken: customerId === null ? guestToken : null,
+    status: "ACTIVE", agentId: 3, messages: [],
+  }));
+  const request = vi.fn().mockResolvedValueOnce(Response.json(
+    chats.map(({ id, customerId }) => ({ id, customerId, status: "WAITING", messages: [] })),
+  ));
+  const sockets = chats.map((chat) => {
+    const socket = makeSocket();
+    io.mockReturnValueOnce(socket);
+    request.mockResolvedValueOnce(Response.json(chat));
+    return socket;
+  });
+  vi.stubGlobal("fetch", request);
+  render(<AgentChat token="agent-token" />);
+  return async (id) => {
+    fireEvent.click(await screen.findByRole("button", { name: `Claim chat #${id}` }));
+    const socket = sockets[id - 12];
+    await waitFor(() => expect(socket.connect).toHaveBeenCalled());
+    socket.dispatch("connect");
+    expect(socket.emit).toHaveBeenCalledWith("join_chat", { conversationId: id });
+    return socket;
+  };
+}
+
+function details() {
+  return within(screen.getByRole("complementary", { name: "Customer details" }));
+}
+
+test("shows read-only account, cart, order delivery status and wishlist from the agent socket", async () => {
+  const claim = openQueue([7]);
+  const socket = await claim(12);
+  expect(details().getByRole("status")).toHaveTextContent("Loading customer details");
+  socket.dispatch("customer_context", {
+    ...customerData(7, "Sam"),
+    cart: [{ name: "Discovery", quantity: 2 }],
+    orders: [
+      { id: 84, status: "IN_TRANSIT", totalPrice: "125.50", createdAt: "2026-11-20T12:00:00Z" },
+      { id: 80, status: "DELIVERED", totalPrice: "95.00", createdAt: "2026-11-19T12:00:00Z" },
+    ],
+    wishlist: [{ name: "Random Access Memories" }],
+  });
+  for (const text of ["Sam Lee", "Sam@example.com", "15 Main Street", "Discovery × 2", "#84",
+    "In transit", "Delivered", "Random Access Memories"]) {
+    expect(details().getByText(text)).toBeVisible();
+  }
+  expect(details().getByText(/20 Nov 2026/)).toHaveTextContent("125,50");
+  expect(details().queryByRole("textbox")).toBeNull();
+  expect(details().queryByRole("button")).toBeNull();
+});
+
+test("switching chats isolates late events and refreshes the selected customer without losing messages", async () => {
+  const claim = openQueue([7, 8, null]);
+  const first = await claim(12);
+  first.dispatch("customer_context", customerData(7, "Sam"));
+  for (const text of ["Cart is empty.", "No orders yet.", "Wishlist is empty."]) {
+    expect(details().getByText(text)).toBeVisible();
+  }
+  first.dispatch("new_message", message(9, "Hello", "CUSTOMER"));
+  const second = await claim(13);
+  expect(screen.queryByText("Sam@example.com")).toBeNull();
+  first.dispatch("customer_context", customerData(7, "Late"));
+  expect(details().getByRole("status")).toBeVisible();
+  second.dispatch("customer_context", customerData(8, "Alex"));
+  expect(details().getByText("Alex Lee")).toBeVisible();
+  const guest = await claim(14);
+  guest.dispatch("customer_context", customerData(8, "Alex"));
+  expect(details().getByText("Guest")).toBeVisible();
+  expect(screen.queryByText("Alex Lee")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Chat #12" }));
+  expect(details().getByRole("status")).toBeVisible();
+  expect(screen.queryByText("Late Lee")).toBeNull();
+  expect(first.emit.mock.calls.filter(([event]) => event === "join_chat")).toHaveLength(2);
+  first.dispatch("customer_context", customerData(7, "Sam"));
+  expect(details().getByText("Sam Lee")).toBeVisible();
+  expect(screen.getByText("Hello")).toBeVisible();
+});
+
+test("rejects mismatched customer data and clears details on connection failure", async () => {
+  const claim = openQueue([7]);
+  const socket = await claim(12);
+  socket.dispatch("customer_context", customerData(8, "Alex"));
+  expect(screen.queryByText("Alex Lee")).toBeNull();
+  expect(details().getByRole("alert")).toBeVisible();
+  fireEvent.click(details().getByRole("button", { name: "Retry details" }));
+  socket.dispatch("customer_context", customerData(7, "Sam"));
+  expect(details().getByText("Sam Lee")).toBeVisible();
+  socket.dispatch("disconnect");
+  expect(details().getByRole("alert")).toBeVisible();
+  expect(screen.queryByText("Sam Lee")).toBeNull();
+  socket.dispatch("connect");
+  socket.dispatch("error", { message: "Unauthorized for this chat" });
+  expect(details().getByRole("alert")).toBeVisible();
+  expect(screen.queryByText("Sam Lee")).toBeNull();
+});
+
+test("a silent context lookup failure can be retried without disconnecting the chat", async () => {
+  const claim = openQueue([7]);
+  const socket = await claim(12);
+  vi.useFakeTimers();
+  try {
+    socket.dispatch("disconnect");
+    socket.dispatch("connect");
+    act(() => vi.advanceTimersByTime(10000));
+    expect(details().getByRole("alert")).toHaveTextContent("Could not load");
+    fireEvent.click(details().getByRole("button", { name: "Retry details" }));
+    expect(details().getByRole("status")).toBeVisible();
+    socket.dispatch("customer_context", customerData(7, "Sam"));
+    expect(details().getByText("Sam Lee")).toBeVisible();
+    expect(socket.disconnect).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Attach" })).toBeEnabled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test("claiming another chat preserves history, drafts and live replies in the first chat", async () => {
   const first = makeSocket();
   const second = makeSocket();

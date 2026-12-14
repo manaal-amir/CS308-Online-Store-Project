@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createSupportChatSocket, startSupportChat } from "../../services/supportChatApi.js";
 import { AttachButton, ChatAttachment } from "./chatAttachment.jsx";
+import CustomerContext from "./customerContext.jsx";
 
 function mergeMessages(current, incoming) {
   const messages = new Map(current.map((message) => [message.id, message]));
@@ -10,7 +11,8 @@ function mergeMessages(current, incoming) {
   return [...messages.values()].sort((a, b) => a.id - b.id);
 }
 
-export default function SupportChatMessages({ token, claimedChat }) {
+export default function SupportChatMessages({ token, claimedChat, active = true }) {
+  const [context, setContext] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
   const [messages, setMessages] = useState([]);
@@ -50,6 +52,7 @@ export default function SupportChatMessages({ token, claimedChat }) {
 
       const listeners = {
         connect() {
+          setContext(null);
           socket.emit("join_chat", { conversationId });
           setStatus("connected");
           const currentConnect = ++connectionCount;
@@ -72,6 +75,7 @@ export default function SupportChatMessages({ token, claimedChat }) {
           });
         },
         disconnect() {
+          setContext(null);
           setStatus("disconnected");
           if (pending.current) {
             clearPending();
@@ -83,6 +87,7 @@ export default function SupportChatMessages({ token, claimedChat }) {
           setStatus("disconnected");
         },
         error(failure) {
+          setContext((current) => current ?? { failed: true });
           clearPending();
           setSending(false);
           setError(failure?.message || "The chat server reported an error.");
@@ -99,6 +104,15 @@ export default function SupportChatMessages({ token, claimedChat }) {
         },
       };
 
+      // Each claimed conversation has its own socket. The event has no conversation ID.
+      if (claimedChat?.customerId != null) {
+        listeners.customer_context = (data) => {
+          if (!socket.connected) return;
+          const valid = data?.customer?.id === claimedChat.customerId
+            && Array.isArray(data.cart) && Array.isArray(data.orders) && Array.isArray(data.wishlist);
+          setContext(valid ? data : { failed: true });
+        };
+      }
       for (const [event, listener] of Object.entries(listeners)) socket.on(event, listener);
       cleanupSocket = () => {
         for (const [event, listener] of Object.entries(listeners)) socket.off(event, listener);
@@ -118,6 +132,17 @@ export default function SupportChatMessages({ token, claimedChat }) {
       cleanupSocket?.();
     };
   }, [token, senderType, attempt, claimedChat]);
+
+  function refreshContext() {
+    const current = connection.current;
+    if (!current?.socket.connected) return;
+    setContext(null);
+    current.socket.emit("join_chat", { conversationId: current.conversationId });
+  }
+
+  useLayoutEffect(() => {
+    if (active && claimedChat?.customerId != null) refreshContext();
+  }, [active, claimedChat]);
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -147,7 +172,7 @@ export default function SupportChatMessages({ token, claimedChat }) {
     disconnected: "Disconnected from support.",
   }[status];
 
-  return (
+  const conversation = (
     <>
       {statusText && <p role="status">{statusText}</p>}
       {error && <p role="alert">{error}</p>}
@@ -182,6 +207,21 @@ export default function SupportChatMessages({ token, claimedChat }) {
         disabled={status !== "connected"}
         onSent={(message) => setMessages((current) => mergeMessages(current, [message]))}
       />
+    </>
+  );
+
+  if (!claimedChat) return conversation;
+  return (
+    <>
+      <section className="support-chat-panel agent-chat" hidden={!active}
+        aria-label={`Conversation #${claimedChat.id}`}>
+        <h2>Chat #{claimedChat.id}</h2>
+        {conversation}
+      </section>
+      {active && (
+        <CustomerContext customerId={claimedChat.customerId} context={context}
+          status={status} onRetry={refreshContext} />
+      )}
     </>
   );
 }
