@@ -342,3 +342,144 @@
   color: var(--vinyl-burgundy);
   font-size: 14px;
 }
+
+/* Returns (SCRUM-241) */
+.order-row-returns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid var(--vinyl-border);
+}
+
+.order-return-link {
+  color: var(--vinyl-burgundy);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.return-status {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.return-status-pending {
+  color: #8a5a1f;
+}
+
+.return-status-approved {
+  color: #3f6b3a;
+}
+
+.return-status-rejected {
+  color: var(--vinyl-burgundy);
+}
+
+.returns-section {
+  margin-top: 36px;
+  font-size: 14px;
+}
+
+.returns-section h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+
+.returns-note {
+  color: var(--vinyl-muted);
+}
+
+.returns-notice {
+  color: #3f6b3a;
+  font-weight: 600;
+}
+
+.returns-error {
+  color: var(--vinyl-burgundy);
+}
+
+.return-list,
+.return-form-items {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--vinyl-border);
+}
+
+.return-list li,
+.return-form-items li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--vinyl-border);
+}
+
+.return-list-name,
+.return-form-items label {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+
+.return-list-date,
+.return-form-limit {
+  color: var(--vinyl-muted);
+}
+
+.return-form select,
+.return-form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--vinyl-border);
+  background: var(--vinyl-cream);
+  color: var(--vinyl-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.return-form textarea {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+
+.return-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.return-submit-button,
+.return-cancel-button {
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.return-submit-button {
+  border: 0;
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
+}
+
+.return-cancel-button {
+  border: 1px solid var(--vinyl-border);
+  background: transparent;
+  color: var(--vinyl-ink);
+}
+
+.return-submit-button:disabled,
+.return-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
