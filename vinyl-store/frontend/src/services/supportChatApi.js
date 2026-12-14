@@ -14,6 +14,14 @@ function getGuestToken() {
   return token;
 }
 
+export function getChatQueue(token) {
+  return chatRequest(token, "queue");
+}
+
+export function claimChat(token, id) {
+  return chatRequest(token, `${id}/claim`, { method: "PATCH" });
+}
+
 export async function startSupportChat(token) {
   const auth = token ? { token } : { guestToken: getGuestToken() };
   const key = token ? `customer:${token}` : `guest:${auth.guestToken}`;
@@ -44,4 +52,18 @@ export async function startSupportChat(token) {
 
 export function createSupportChatSocket(auth) {
   return io(API_BASE_URL || undefined, { auth, autoConnect: false });
+}
+
+async function chatRequest(token, path, options = {}) {
+  const response = await authenticatedFetch(`${API_BASE_URL}/api/chat/${path}`, token, {
+    ...options,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const error = new Error(data?.error || "Chat request failed. Please try again.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
 }
