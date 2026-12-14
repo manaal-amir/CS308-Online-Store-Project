@@ -2,7 +2,7 @@
 
 An online storefront for vinyl records and audio accessories, built as the CS 308 Software Engineering course project at Sabancı University.
 
-> **Status:** Sprint 4 complete; all core features, admin panels, live support chat, and demo fixes are finished. Ready for the Progress Demo.
+> **Status:** Sprint 4 in progress (ends Dec 17) — progress demo delivered. Remaining: sales manager features, chat frontend, returns frontend.
 
 ---
 
