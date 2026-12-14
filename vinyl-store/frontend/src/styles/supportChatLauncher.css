@@ -113,3 +113,31 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.support-chat-log p:empty {
+  display: none;
+}
+
+.chat-attach {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-attach small {
+  font-size: 12px;
+}
+
+.support-chat-log a {
+  display: block;
+  margin-top: 6px;
+  color: var(--vinyl-burgundy);
+}
+
+.support-chat-log img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: 4px;
+}

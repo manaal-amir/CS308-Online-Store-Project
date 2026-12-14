@@ -1,25 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { createSupportChatSocket, startSupportChat } from "../../services/supportChatApi.js";
+import { AttachButton, ChatAttachment } from "./chatAttachment.jsx";
 
 function mergeMessages(current, incoming) {
   const messages = new Map(current.map((message) => [message.id, message]));
   for (const message of incoming) {
-    if (message.id != null && message.content?.trim()) messages.set(message.id, message);
+    if (message.id != null && (message.content?.trim() || message.attachmentUrl)) messages.set(message.id, message);
   }
   return [...messages.values()].sort((a, b) => a.id - b.id);
 }
 
-export default function SupportChatMessages({ token }) {
+export default function SupportChatMessages({ token, claimedChat }) {
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
   const [messages, setMessages] = useState([]);
+  const [chatId, setChatId] = useState(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const connection = useRef(null);
   const pending = useRef(null);
   const log = useRef(null);
-  const senderType = token ? "CUSTOMER" : "GUEST";
+  const senderType = claimedChat ? "AGENT" : token ? "CUSTOMER" : "GUEST";
 
   function clearPending() {
     clearTimeout(pending.current?.timer);
@@ -32,14 +34,18 @@ export default function SupportChatMessages({ token }) {
     setStatus("loading");
     setError("");
 
-    startSupportChat(token).then(({ conversation, auth }) => {
+    const start = claimedChat
+      ? Promise.resolve({ conversation: claimedChat, auth: { token } })
+      : startSupportChat(token);
+    start.then(({ conversation, auth }) => {
       if (disposed) return;
       const conversationId = conversation.id;
+      setChatId(conversationId);
       const socket = createSupportChatSocket(auth);
       const seen = new Set(conversation.messages.map(({ id }) => id));
       let connectionCount = 0;
       connection.current = { socket, conversationId };
-      setMessages(mergeMessages([], conversation.messages));
+      setMessages((current) => mergeMessages(claimedChat ? current : [], conversation.messages));
       setStatus("connecting");
 
       const listeners = {
@@ -47,7 +53,7 @@ export default function SupportChatMessages({ token }) {
           socket.emit("join_chat", { conversationId });
           setStatus("connected");
           const currentConnect = ++connectionCount;
-          if (currentConnect === 1) return;
+          if (currentConnect === 1 || claimedChat) return;
 
           startSupportChat(token).then(({ conversation: refreshed }) => {
             if (disposed || !socket.connected || currentConnect !== connectionCount) return;
@@ -85,7 +91,7 @@ export default function SupportChatMessages({ token }) {
           if (message.conversationId !== conversationId || message.id == null || seen.has(message.id)) return;
           seen.add(message.id);
           setMessages((current) => mergeMessages(current, [message]));
-          if (pending.current?.content === message.content && message.senderType === senderType) {
+          if (pending.current && pending.current.content === message.content && message.senderType === senderType) {
             clearPending();
             setSending(false);
             setDraft("");
@@ -111,7 +117,7 @@ export default function SupportChatMessages({ token }) {
       connection.current = null;
       cleanupSocket?.();
     };
-  }, [token, senderType, attempt]);
+  }, [token, senderType, attempt, claimedChat]);
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -153,8 +159,9 @@ export default function SupportChatMessages({ token }) {
           <ol>
             {messages.map((message) => (
               <li key={message.id}>
-                <strong>{message.senderType === senderType ? "You" : "Support"}</strong>
+                <strong>{message.senderType === senderType ? "You" : claimedChat ? "Customer" : "Support"}</strong>
                 <p>{message.content}</p>
+                <ChatAttachment message={message} />
               </li>
             ))}
           </ol>
@@ -169,6 +176,12 @@ export default function SupportChatMessages({ token }) {
           {sending ? "Sending…" : "Send"}
         </button>
       </form>
+      <AttachButton
+        token={token}
+        conversationId={chatId}
+        disabled={status !== "connected"}
+        onSent={(message) => setMessages((current) => mergeMessages(current, [message]))}
+      />
     </>
   );
 }
