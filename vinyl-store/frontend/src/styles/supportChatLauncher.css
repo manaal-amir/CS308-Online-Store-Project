@@ -1,0 +1,63 @@
+.support-chat {
+  position: fixed;
+  inset-inline-start: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 15;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.support-chat-launcher {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--vinyl-burgundy);
+  border-radius: 8px;
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.support-chat-panel {
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - 86px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--vinyl-border);
+  border-radius: 8px;
+  background: var(--vinyl-cream);
+  color: var(--vinyl-ink);
+  box-shadow: 0 8px 24px rgb(56 42 28 / 20%);
+}
+
+.support-chat-panel header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.support-chat-panel h2 {
+  margin: 0;
+  font: 600 24px/1.1 "Cormorant Garamond", Georgia, serif;
+}
+
+.support-chat-panel button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--vinyl-burgundy);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vinyl-burgundy);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.support-chat-panel p {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
