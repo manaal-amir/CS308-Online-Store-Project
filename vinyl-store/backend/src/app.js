@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./modules/auth/auth.routes');
 const cartRoutes = require('./modules/cart/cart.routes');
 const productRoutes = require('./modules/products/product.routes');
+const discountRoutes = require('./modules/discounts/discount.routes');
 const errorHandler = require('./middlewares/errorHandler');
 const notFound = require('./middlewares/notFound');
 const invoiceRoutes = require('./modules/invoices/invoice.routes');
@@ -41,6 +42,8 @@ app.use('/api/products/:id', productReviewRoutes);
 app.use('/api/comments', commentRoutes);
 //cart routes, only for logged in customers
 app.use('/api/cart', cartRoutes);
+//discounts on records, only for sales managers
+app.use('/api/discounts', discountRoutes);
 //order routes: checkout, cancel, history and status updates
 app.use('/api/orders', orderRoutes);
 //delivery list, only for product managers
