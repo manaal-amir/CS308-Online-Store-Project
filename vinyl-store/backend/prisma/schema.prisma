@@ -228,7 +228,7 @@ model Order {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  cardLast4  String  @db.VarChar(4)   
+  cardLast4  String // encrypted, see src/config/fieldEncryption.js
   paymentRef String?
 
   userId Int

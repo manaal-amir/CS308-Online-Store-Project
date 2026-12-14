@@ -1,5 +1,5 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+//the shared client, so seeded card and address fields are encrypted too
+const prisma = require("../src/config/prisma");
 const bcrypt = require("bcrypt");
 const productImages = require("./data/product-images.json");
 
