@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { io } from "socket.io-client";
 import SupportChatLauncher from "../../../src/components/layout/supportChatLauncher.jsx";
 import { clearAuthSession, saveAuthSession } from "../../../src/utils/authSession.js";
+import SupportChatMessages from "../../../src/components/layout/supportChatMessages.jsx";
 
 vi.mock("socket.io-client", () => ({ io: vi.fn() }));
 
@@ -202,10 +203,154 @@ test("uses the customer token for both history and real-time messaging", async (
 
 test("shows an error instead of opening a guest conversation for a signed-in customer", async () => {
   saveAuthSession({ token: "customer-token", user: { id: 7, role: "CUSTOMER" } });
-  vi.stubGlobal("fetch", vi.fn(async () => conversation()));
+  const request = vi.fn(async () => Response.json({
+    id: conversationId, customerId: null, guestToken: crypto.randomUUID(), status: "WAITING", messages: [],
+  }, { status: 201 }));
+  vi.stubGlobal("fetch", request);
   openChat();
 
   expect(await screen.findByRole("alert")).toHaveTextContent("could not start for your account");
+  expect(request).toHaveBeenCalledWith("/api/chat", expect.objectContaining({
+    headers: expect.objectContaining({ Authorization: "Bearer customer-token" }),
+    body: "{}",
+  }));
+  expect(screen.getByRole("button", { name: "Attach" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   expect(io).not.toHaveBeenCalled();
+});
+
+function attachment(id, type, filename, sender) {
+  return { ...message(id, null, sender), attachmentType: type, attachmentUrl: `/uploads/12/${filename}` };
+}
+
+function openPicker() {
+  const picker = screen.getByLabelText("Choose attachment");
+  const clicked = vi.fn();
+  picker.addEventListener("click", clicked, { once: true });
+  const button = screen.getByRole("button", { name: "Attach" });
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  expect(clicked).toHaveBeenCalledTimes(1);
+  return picker;
+}
+
+test("guest can open Attach before and after an agent replies, without sending a file as an account", async () => {
+  sessionStorage.clear();
+  const socket = makeSocket();
+  io.mockReturnValue(socket);
+  const request = vi.fn(async (_, options) => Response.json({
+    id: conversationId, customerId: null, ...JSON.parse(options.body), status: "WAITING", messages: [],
+  }, { status: 201 }));
+  vi.stubGlobal("fetch", request);
+  openChat();
+  await waitFor(() => expect(socket.connect).toHaveBeenCalled());
+  expect(screen.getByRole("button", { name: "Attach" })).toBeDisabled();
+  socket.dispatch("connect");
+  openPicker();
+  socket.dispatch("new_message", message(1, "How can I help?"));
+  expect(screen.getByText("How can I help?")).toBeVisible();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "My order" } });
+  choose(new File(["%PDF-"], "order.pdf", { type: "application/pdf" }));
+  expect(screen.getByRole("alert")).toHaveTextContent(/guest/i);
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(socket.emit).toHaveBeenCalledWith("send_message", { conversationId, content: "My order" });
+  socket.dispatch("new_message", message(2, "My order", "GUEST"));
+  expect(screen.getByRole("textbox")).toHaveValue("");
+  socket.dispatch("disconnect");
+  expect(screen.getByRole("button", { name: "Attach" })).toBeDisabled();
+});
+
+async function openConnectedChat(role, history = []) {
+  const socket = makeSocket();
+  io.mockReturnValue(socket);
+  const request = vi.fn();
+  vi.stubGlobal("fetch", request);
+  if (role === "AGENT") {
+    const claimedChat = {
+      id: conversationId, status: "ACTIVE", agentId: 3, customerId: null, guestToken, messages: history,
+    };
+    render(<SupportChatMessages token="token" claimedChat={claimedChat} />);
+  } else {
+    saveAuthSession({ token: "token", user: { id: 7, role } });
+    // Expected customer API contract. The current server response is tested separately above.
+    request.mockResolvedValueOnce(conversation(history, 7));
+    openChat();
+  }
+  await waitFor(() => expect(socket.connect).toHaveBeenCalled());
+  expect(screen.getByText("Attach")).toBeDisabled();
+  socket.dispatch("connect");
+  expect(socket.emit).toHaveBeenCalledWith("join_chat", { conversationId });
+  request.mockClear();
+  return { socket, request };
+}
+
+function choose(file) {
+  fireEvent.change(openPicker(), { target: { files: [file] } });
+}
+
+test.each(["CUSTOMER", "AGENT"])("%s receives history and live files and uploads once", async (role) => {
+  const other = role === "AGENT" ? "GUEST" : "AGENT";
+  const { socket, request } = await openConnectedChat(role, [attachment(1, "image/png", "cover.png", other)]);
+  expect(screen.getByRole("img")).toHaveAttribute("src", "/uploads/12/cover.png");
+  const draft = screen.getByRole("textbox");
+  fireEvent.change(draft, { target: { value: "Please check this" } });
+  const sent = attachment(2, "application/pdf", "receipt.pdf", role);
+  let confirm;
+  request.mockImplementationOnce(() => new Promise((resolve) => { confirm = resolve; }));
+  const file = new File(["%PDF-"], "receipt.pdf", { type: "application/pdf" });
+  choose(file);
+  expect(screen.getByText("Uploading…")).toBeDisabled();
+  fireEvent.click(screen.getByText("Uploading…"));
+  expect(request).toHaveBeenCalledTimes(1);
+  const [url, options] = request.mock.calls[0];
+  expect(url).toBe("/api/chat/12/attachments");
+  expect(options.method).toBe("POST");
+  expect(options.headers).toEqual({ Authorization: "Bearer token" });
+  expect(options.body.get("file").name).toBe("receipt.pdf");
+  if (role === "AGENT") socket.dispatch("new_message", sent);
+  confirm(Response.json({ message: sent }, { status: 201 }));
+  await screen.findByText("Attach");
+  expect(screen.getByText("Download PDF")).toHaveAttribute("download");
+  socket.dispatch("new_message", sent);
+  expect(screen.getByText("Download PDF")).toHaveAttribute("href", sent.attachmentUrl);
+  expect(draft).toHaveValue("Please check this");
+  const video = attachment(3, "video/mp4", "clip.mp4", other);
+  socket.dispatch("new_message", video);
+  socket.dispatch("new_message", video);
+  expect(screen.getByText("Download video")).toHaveAttribute("download");
+  expect(screen.getByText("Download video")).toHaveAttribute("href", video.attachmentUrl);
+  fireEvent.click(screen.getByText("Send"));
+  expect(socket.emit).toHaveBeenCalledWith("send_message", { conversationId, content: "Please check this" });
+  socket.dispatch("new_message", message(4, "Please check this", role));
+  expect(draft).toHaveValue("");
+});
+
+test.each([
+  ["text/plain", 1, "Choose a JPG"],
+  ["image/jpeg", 0, "empty"],
+  ["image/webp", 5 * 1024 ** 2 + 1, "5 MB"],
+  ["application/pdf", 10 * 1024 ** 2 + 1, "10 MB"],
+  ["video/webm", 25 * 1024 ** 2 + 1, "25 MB"],
+])("blocks invalid %s before upload", async (type, size, error) => {
+  const { request } = await openConnectedChat("CUSTOMER");
+  choose({ type, size });
+  expect(screen.getByRole("alert")).toHaveTextContent(error);
+  expect(request).not.toHaveBeenCalled();
+});
+
+test("reports server and network failures and allows retrying the same file", async () => {
+  const { request } = await openConnectedChat("AGENT");
+  request.mockResolvedValueOnce(Response.json({ error: "Invalid file contents" }, { status: 400 }))
+    .mockRejectedValueOnce(new TypeError("Network error"))
+    .mockResolvedValueOnce(Response.json({ message: attachment(1, "image/gif", "a.gif", "AGENT") }));
+  const file = new File(["GIF89a"], "a.gif", { type: "image/gif" });
+  choose(file);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Invalid file contents");
+  choose(file);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Upload interrupted");
+  expect(screen.queryByRole("img")).toBeNull();
+  choose(file);
+  expect(await screen.findByRole("img")).toHaveAttribute("src", "/uploads/12/a.gif");
+  expect(screen.queryByRole("alert")).toBeNull();
 });

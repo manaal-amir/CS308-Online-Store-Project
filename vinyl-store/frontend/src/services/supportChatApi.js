@@ -42,6 +42,30 @@ export async function startSupportChat(token) {
   return starting.get(key);
 }
 
+export async function uploadChatAttachment(token, id, file, signal) {
+  const body = new FormData();
+  body.append("file", file);
+  const { message } = await chatRequest(token, `${id}/attachments`, { method: "POST", body, signal });
+  if (message?.id == null || message.conversationId !== id || !message.attachmentUrl) {
+    throw new Error("Upload could not be confirmed. Check the conversation before retrying.");
+  }
+  return message;
+}
+
 export function createSupportChatSocket(auth) {
   return io(API_BASE_URL || undefined, { auth, autoConnect: false });
+}
+
+async function chatRequest(token, path, options = {}) {
+  const response = await authenticatedFetch(`${API_BASE_URL}/api/chat/${path}`, token, {
+    ...options,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const error = new Error(data?.error || "Chat request failed. Please try again.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
 }
