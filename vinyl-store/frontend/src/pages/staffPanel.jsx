@@ -9,7 +9,6 @@ const invoicesTab = { href: "/manager/invoices", label: "Invoices" };
 
 const staffRoles = {
   PRODUCT_MANAGER: { title: "Product management", tabs: [
-    overviewTab,
     { href: "/manager/deliveries", label: "Deliveries" },
     { href: "/manager/catalogue", label: "Catalogue" },
     { href: "/manager/comments", label: "Comments" },
@@ -17,8 +16,12 @@ const staffRoles = {
     { href: "/manager/genres", label: "Genres" },
   ] },
   SALES_MANAGER: { title: "Sales management", tabs: [overviewTab, invoicesTab] },
-  SUPPORT_AGENT: { title: "Customer support", tabs: [overviewTab] },
+  SUPPORT_AGENT: { title: "Customer support", tabs: [] },
 };
+
+export function getStaffLandingPath(role) {
+  return Object.hasOwn(staffRoles, role) ? staffRoles[role].tabs[0]?.href : undefined;
+}
 
 export default function StaffPanel({ path, children }) {
   const session = getAuthSession();
@@ -43,23 +46,24 @@ export default function StaffPanel({ path, children }) {
           <>
             <header className="staff-panel-header">
               {path === "/manager" ? <h1>{panel.title}</h1> : <p>{panel.title}</p>}
-              <nav aria-label="Staff menu" className="staff-panel-tabs">
-                {panel.tabs.map(({ href, label }) => (
-                  <a key={href} href={href} aria-current={path === href ? "page" : undefined}>
-                    {label}
-                  </a>
-                ))}
-              </nav>
+              {panel.tabs.length > 0 && (
+                <nav aria-label="Staff menu" className="staff-panel-tabs">
+                  {panel.tabs.map(({ href, label }) => (
+                    <a key={href} href={href} aria-current={path === href ? "page" : undefined}>
+                      {label}
+                    </a>
+                  ))}
+                </nav>
+              )}
             </header>
             {currentTab === overviewTab && (
-              <p className="orders-state">
-                {panel.tabs.length > 1
-                  ? "Choose a tab to manage the store."
-                  : "No additional panels are available for your role yet."}
-              </p>
+              <p className="orders-state">Choose a tab to manage the store.</p>
+            )}
+            {path === "/manager" && panel.tabs.length === 0 && (
+              <p className="orders-state">Support tools are not available yet.</p>
             )}
             {currentTab && children}
-            {!currentTab && (
+            {!currentTab && path !== "/manager" && (
               <p className="orders-state" role="alert">This page is unavailable for your account.</p>
             )}
           </>

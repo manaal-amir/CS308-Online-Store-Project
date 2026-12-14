@@ -24,13 +24,15 @@ export default function AverageRating({ averageRating, ratingCount }) {
     return null;
   }
 
+  const countLabel = `${count} ${count === 1 ? "rating" : "ratings"}`;
+
   return (
     <p
       className="average-rating"
-      aria-label={`Average rating ${average.toFixed(1)} out of 5, from ${count} ratings`}
+      aria-label={`Average rating ${average.toFixed(1)} out of 5, from ${countLabel}`}
     >
       <span aria-hidden="true">★</span>
-      {" "}{average.toFixed(1)} / 5 ({count} ratings)
+      {" "}{average.toFixed(1)} / 5 ({countLabel})
     </p>
   );
 }

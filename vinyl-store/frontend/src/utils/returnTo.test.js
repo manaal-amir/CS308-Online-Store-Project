@@ -1,6 +1,6 @@
 // Tests for the return-after-sign-in helper.
 import { describe, expect, test } from "vitest";
-import { getSafeReturnTo, isSafeReturnTo, signInPath } from "./returnTo.js";
+import { getSafeReturnTo, isSafeReturnTo, returnToNotice, signInPath, withReturnTo } from "./returnTo.js";
 
 describe("isSafeReturnTo", () => {
   test.each([
@@ -77,5 +77,45 @@ describe("signInPath", () => {
     const [, search] = signInPath("/product/42").split("?");
 
     expect(getSafeReturnTo(`?${search}`)).toBe("/product/42");
+  });
+});
+
+describe("withReturnTo", () => {
+  test("adds the return address when the current page has a safe one", () => {
+    expect(withReturnTo("/create-account", "?returnTo=%2Fcheckout")).toBe("/create-account?returnTo=%2Fcheckout");
+    expect(withReturnTo("/sign-in", "?returnTo=%2Fproduct%2F7")).toBe("/sign-in?returnTo=%2Fproduct%2F7");
+  });
+
+  test("leaves the path alone when there is no return address", () => {
+    expect(withReturnTo("/create-account", "")).toBe("/create-account");
+    expect(withReturnTo("/create-account", "?expired=1")).toBe("/create-account");
+  });
+
+  test("never passes on an unsafe address", () => {
+    expect(withReturnTo("/sign-in", "?returnTo=https%3A%2F%2Fevil.example")).toBe("/sign-in");
+    expect(withReturnTo("/sign-in", "?returnTo=%2F%2Fevil.example")).toBe("/sign-in");
+  });
+
+  test("drops other parameters such as expired", () => {
+    expect(withReturnTo("/create-account", "?expired=1&returnTo=%2Fcheckout")).toBe(
+      "/create-account?returnTo=%2Fcheckout",
+    );
+  });
+});
+
+describe("returnToNotice", () => {
+  test("explains the purchase for checkout", () => {
+    expect(returnToNotice("/checkout")).toBe("Please sign in to complete your purchase.");
+    expect(returnToNotice("/checkout", "create-account")).toBe("Create an account to complete your purchase.");
+  });
+
+  test("uses a general message for other pages", () => {
+    expect(returnToNotice("/product/7")).toBe("Please sign in to continue.");
+    expect(returnToNotice("/orders", "create-account")).toBe("Create an account to continue.");
+  });
+
+  test("gives no message without a return address", () => {
+    expect(returnToNotice(null)).toBe("");
+    expect(returnToNotice("")).toBe("");
   });
 });

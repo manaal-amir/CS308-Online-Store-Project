@@ -14,6 +14,15 @@ describe("AverageRating", () => {
     expect(screen.getByText(/12 ratings/)).toBeTruthy();
   });
 
+  test("says 1 rating, not 1 ratings, on screen and for screen readers", () => {
+    const { container } = render(<AverageRating averageRating={5} ratingCount={1} />);
+    const line = container.querySelector(".average-rating");
+
+    expect(line.textContent).toContain("(1 rating)");
+    expect(line.textContent).not.toContain("ratings");
+    expect(line.getAttribute("aria-label")).toBe("Average rating 5.0 out of 5, from 1 rating");
+  });
+
   test("shows no ratings when count is zero", () => {
     render(
       <AverageRating averageRating={0} ratingCount={0} />

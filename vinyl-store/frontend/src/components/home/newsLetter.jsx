@@ -8,21 +8,9 @@ export default function NewsLetter() {
       aria-labelledby="newsletter-heading"
     >
       <div className="section-inner">
-        <span className="eyebrow">
-          STAY IN THE GROOVE
-        </span>
-
+        <span className="newsletter-status">COMING SOON</span>
         <h2 id="newsletter-heading">Good music. Straight to your inbox.</h2>
-
-        <p>
-          New drops, hidden gems, and stories worth sharing. Our magazine
-          newsletter is on its way.
-        </p>
-
-        <p className="newsletter-coming-soon">
-          <span className="coming-soon-badge">COMING SOON</span>
-          <span>Sign-ups will open here once the newsletter launches.</span>
-        </p>
+        <p>Our newsletter will cover new releases, hidden gems, and stories about vinyl.</p>
       </div>
     </section>
   );

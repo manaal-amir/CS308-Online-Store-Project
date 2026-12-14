@@ -70,12 +70,23 @@ describe("DeliveryTable", () => {
     ];
     render(<DeliveryTable deliveries={rows} token="t" onChanged={() => {}} />);
 
-    const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent);
-    const column = headers.indexOf("Product ID");
-    expect(column).toBeGreaterThan(-1);
+    expect(screen.getByRole("columnheader", { name: "Product ID" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "37" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "52" })).toBeTruthy();
+    expect(screen.getAllByRole("row").slice(1)).toHaveLength(2);
+  });
 
-    const bodyRows = screen.getAllByRole("row").slice(1);
-    expect(bodyRows.map((tr) => tr.cells[column].textContent)).toEqual(["37", "52"]);
+  test("shows one status control per order, not per product", () => {
+    const rows = [
+      row({ deliveryId: 4, productId: 37, productName: "Kind of Blue" }),
+      row({ deliveryId: 4, productId: 52, productName: "Blue Train" }),
+      row({ deliveryId: 5, productId: 9, productName: "Satch Plays Fats" }),
+    ];
+    render(<DeliveryTable deliveries={rows} token="t" onChanged={() => {}} />);
+
+    expect(screen.getAllByLabelText("Update status of order 4")).toHaveLength(1);
+    expect(screen.getAllByLabelText("Update status of order 5")).toHaveLength(1);
+    expect(screen.getAllByText("#4")).toHaveLength(1);
   });
 });
 
@@ -199,11 +210,11 @@ describe("Deliveries page", () => {
     render(<Deliveries />);
     await screen.findByText("Kind of Blue");
 
-    fireEvent.change(screen.getAllByLabelText("Update status of order 4")[0], {
+    fireEvent.change(screen.getByLabelText("Update status of order 4"), {
       target: { value: "IN_TRANSIT" },
     });
 
-    await waitFor(() => expect(screen.getAllByText("In transit")).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByText("In transit")).toHaveLength(1));
     expect(screen.getByText("Blue Train")).toBeTruthy();
   });
 });

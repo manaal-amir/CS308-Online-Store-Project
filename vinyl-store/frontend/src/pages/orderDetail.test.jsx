@@ -47,7 +47,7 @@ describe("OrderDetails", () => {
 
     expect(screen.getByRole("heading", { name: "Order #7" })).toBeTruthy();
     expect(screen.getByText("Placed on 20 Nov 2026")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Kind of Blue" }).getAttribute("href")).toBe("/product/1");
+    expect(screen.getByRole("link", { name: "Kind of Blue" }).getAttribute("href")).toBe("/product/1?fromOrder=7");
     expect(screen.getByText("Miles Davis")).toBeTruthy();
     expect(screen.getByText(`2 × ${formatPrice(625)}`)).toBeTruthy();
     expect(screen.getByText(formatPrice(2700))).toBeTruthy();

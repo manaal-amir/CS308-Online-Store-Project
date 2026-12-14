@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { monitorAuthSession } from "./utils/authSession.js";
+import { getAuthSession, monitorAuthSession } from "./utils/authSession.js";
 import Cart from "./pages/cart.jsx";
 import Home from "./pages/home.jsx";
 import About from "./pages/about.jsx";
@@ -11,7 +11,7 @@ import ProductDetail from "./pages/productDetail.jsx";
 import Orders from "./pages/orders.jsx";
 import OrderDetail from "./pages/orderDetail.jsx";
 import Deliveries from "./pages/deliveries.jsx";
-import StaffPanel from "./pages/staffPanel.jsx";
+import StaffPanel, { getStaffLandingPath } from "./pages/staffPanel.jsx";
 import ManageCatalogue from "./pages/manageCatalogue.jsx";
 import ManagerInvoices from "./pages/managerInvoices.jsx";
 import Checkout from "./pages/checkout.jsx";
@@ -66,13 +66,16 @@ function App() {
   }
 
   if (managerPaths.has(path)) {
+    const toolPath = path === "/manager"
+      ? getStaffLandingPath(getAuthSession()?.user?.role) ?? path
+      : path;
     return (
-      <StaffPanel path={path}>
-        {path === "/manager/deliveries" && <Deliveries embedded />}
-        {path === "/manager/catalogue" && <ManageCatalogue />}
-        {path === "/manager/comments" && <PendingComments />}
-        {path === "/manager/invoices" && <ManagerInvoices />}
-        {path === "/manager/genres" && <ManageGenres />}
+      <StaffPanel path={toolPath}>
+        {toolPath === "/manager/deliveries" && <Deliveries embedded />}
+        {toolPath === "/manager/catalogue" && <ManageCatalogue />}
+        {toolPath === "/manager/comments" && <PendingComments />}
+        {toolPath === "/manager/invoices" && <ManagerInvoices />}
+        {toolPath === "/manager/genres" && <ManageGenres />}
       </StaffPanel>
     );
   }

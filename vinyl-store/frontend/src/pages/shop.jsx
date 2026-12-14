@@ -43,7 +43,6 @@ export default function Shop() {
   }
 
   function toggleGenre(genre) {
-    clearSearch();
     setSelectedGenres((current) =>
       current.includes(genre)
         ? current.filter((item) => item !== genre)
@@ -56,7 +55,6 @@ export default function Shop() {
   }
 
   function clearFilters() {
-    clearSearch();
     setSelectedGenres([]);
     setSelectedCategories([]);
     setStockStatus("all");
@@ -64,7 +62,6 @@ export default function Shop() {
   }
 
   function toggleCategory(category) {
-    clearSearch();
     setSelectedCategories((current) =>
       current.includes(category)
         ? current.filter((item) => item !== category)
@@ -81,7 +78,10 @@ export default function Shop() {
             <h1>{searchQuery ? "Search Results" : isNewArrivals ? "New Arrivals" : "All Records"}</h1>
             {searchQuery && (
               <p className="catalog-search-summary">
-                Results for “{searchQuery}”
+                Results for “{searchQuery}”{" "}
+                <button type="button" className="clear-search" onClick={clearSearch}>
+                  Clear search
+                </button>
               </p>
             )}
           </div>
@@ -150,10 +150,7 @@ export default function Shop() {
                     type="radio"
                     name="stock-status"
                     checked={stockStatus === "all"}
-                    onChange={() => {
-                      clearSearch();
-                      setStockStatus("all");
-                    }}
+                    onChange={() => setStockStatus("all")}
                   />
                   All products
                 </label>
@@ -162,10 +159,7 @@ export default function Shop() {
                     type="radio"
                     name="stock-status"
                     checked={stockStatus === "in-stock"}
-                    onChange={() => {
-                      clearSearch();
-                      setStockStatus("in-stock");
-                    }}
+                    onChange={() => setStockStatus("in-stock")}
                   />
                   In stock
                 </label>
@@ -174,10 +168,7 @@ export default function Shop() {
                     type="radio"
                     name="stock-status"
                     checked={stockStatus === "out-of-stock"}
-                    onChange={() => {
-                      clearSearch();
-                      setStockStatus("out-of-stock");
-                    }}
+                    onChange={() => setStockStatus("out-of-stock")}
                   />
                   Out of stock
                 </label>
@@ -199,7 +190,6 @@ export default function Shop() {
                   value={maxPrice}
                   disabled={priceCeiling === 0}
                   onChange={(event) => {
-                    clearSearch();
                     const price = Number(event.target.value);
                     setSelectedMaxPrice(price === priceCeiling ? null : price);
                   }}

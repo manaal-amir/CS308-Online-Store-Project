@@ -1,8 +1,8 @@
-# Vinyl & Records — Online Store
+# Vinyl & Records: Online Store
 
 An online storefront for vinyl records and audio accessories, built as the CS 308 Software Engineering course project at Sabancı University.
 
-> **Status:** Sprint 3 in progress — core features, admin panels, and integration finished. Close to ready for Progress Demo.
+> **Status:** Sprint 4 complete; all core features, admin panels, live support chat, and demo fixes are finished. Ready for the Progress Demo.
 
 ---
 
@@ -24,6 +24,7 @@ The store domain is **vinyl records and accessories**: genres as categories, lim
 - **Orders**: Order history with status tracking (Processing, In Transit, Delivered).
 - **Reviews**: Rate (1–5 stars, instant) and comment (requires manager approval) on delivered records.
 - **Account**: Profile overview (`GET /api/users/me`), wishlist management, account settings.
+- **Live Chat**: Real-time support chat with attachments and agent communication.
 
 ### Staff / Admin
 
@@ -39,14 +40,16 @@ The store domain is **vinyl records and accessories**: genres as categories, lim
 
 #### Support Agent
 
-- Live chat skeleton ready for final sprint.
+- **Live Chat Queue**: Claim conversations from waiting customers.
+- **Customer Context**: View customer profile, cart, orders, and wishlist while chatting.
+- **Real-time Messaging**: Send text and attachments (images, PDFs, videos) to customers.
 
 ---
 
 ## Tech Stack
 
 | Layer | Choice |
-|---------|----------|
+| ------- | ------- |
 | Backend | Node.js + Express |
 | Database | PostgreSQL |
 | ORM | Prisma |
@@ -58,6 +61,8 @@ The store domain is **vinyl records and accessories**: genres as categories, lim
 | Auth | JWT + bcrypt |
 | Email | Nodemailer (SMTP) |
 | PDF | PDFKit |
+| Real-time | Socket.io |
+| File Uploads | Multer |
 
 ---
 
@@ -74,7 +79,7 @@ vinyl-store/
 │   │   ├── config/         # Prisma client singleton
 │   │   ├── middlewares/    # Auth, validation, error handling
 │   │   ├── modules/        # auth, products, cart, orders, invoices,
-│   │   │                   # reviews, users, wishlist, deliveries
+│   │   │                   # reviews, users, wishlist, deliveries, chat
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── tests/              # Jest unit & integration tests
@@ -82,10 +87,10 @@ vinyl-store/
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/     # UI components (records, reviews, layout)
+│   │   ├── components/     # UI components (records, reviews, chat, layout)
 │   │   ├── pages/          # Catalog, Profile, Cart, Checkout, Admin
 │   │   ├── services/       # API clients (authenticatedFetch)
-│   │   ├── hooks/          # useCart, useWishlist, useCartToast
+│   │   ├── hooks/          # useCart, useWishlist, useChat
 │   │   └── utils/          # Auth session, guest cart, formatting
 │   └── package.json
 ├── docker-compose.yml
@@ -98,40 +103,39 @@ vinyl-store/
 
 ## For Team Members — Local Setup
 
-1. **Clone**
+### 1. Clone
 
-   ```bash
-   git clone <repo-url>
-   cd vinyl-store
-   ```
+```bash
+git clone <repo-url>
+cd vinyl-store
+```
 
-2. **Database**
+### 2. Database
 
-   ```bash
-   docker compose up -d
-   ```
+```bash
+docker compose up -d
+```
 
-3. **Backend**
+### 3. Backend
 
-   ```bash
-   cd backend
-   npm install
-   cp .env.example .env
-   npx prisma@5 migrate dev
-   npx prisma@5 db seed
-   npm run dev
-   ```
+```bash
+cd backend
+npm install
+cp .env.example .env
+npx prisma@5 migrate dev
+npx prisma@5 db seed
+npm run dev
+```
 
-4. **Frontend**
+### 4. Frontend
 
-   ```bash
-   cd ../frontend
-   npm install
-   npm run dev
-   ```
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
 
-Backend runs at: `http://localhost:3000`
-
+Backend runs at: `http://localhost:3000`  
 Frontend runs at: `http://localhost:5173`
 
 > **Important:** Always run Prisma with `@5` — `npx prisma@5 migrate dev`, `npx prisma@5 db seed`. Bare `npx prisma` downloads the Prisma 8 RC and breaks these commands.
@@ -156,7 +160,7 @@ MAIL_FROM=your_username@ethereal.email
 ## Roles & Test Accounts
 
 | Role | Email | Password |
-|------|--------|----------|
+| ------ | ------- | ---------- |
 | Customer | `customer@vinylstore.test` | `Test1234!` |
 | Sales Manager | `sales@vinylstore.test` | `Test1234!` |
 | Product Manager | `product@vinylstore.test` | `Test1234!` |
@@ -167,7 +171,7 @@ MAIL_FROM=your_username@ethereal.email
 ## Team
 
 | Name | Role |
-|--------|--------|
+| -------- | -------- |
 | **Syeda Manaal Amir** | Scrum Master, Backend Developer |
 | **Sedra Alyousef** | Product Owner, Backend Developer |
 | **Ayesha Musharaf** | Backend Developer |
@@ -196,7 +200,7 @@ MAIL_FROM=your_username@ethereal.email
 
 You are free to use AI, but paste the **Project Structure** to the AI first, plus:
 
-- Stack: Node.js + Express + Prisma + PostgreSQL, JWT + bcrypt.
+- Stack: Node.js + Express + Prisma + PostgreSQL, JWT + bcrypt, Socket.io, Multer.
 - Use Prisma Client only (no raw SQL).
 - Follow controller/service/routes separation.
 - Read `prisma/schema.prisma` before writing database-related code.
@@ -207,4 +211,4 @@ Don't accept AI-suggested folder changes unless discussed with the team first; t
 
 ## License
 
-Course project — not for distribution.
+Course project; not for distribution.

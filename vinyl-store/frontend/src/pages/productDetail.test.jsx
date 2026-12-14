@@ -9,7 +9,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { ProductDetails } from "./productDetail.jsx";
+import { ProductDetails, getFromOrder } from "./productDetail.jsx";
 import { displayValue, formatPrice, stockLabel } from "../utils/productFormat.js";
 import {
   addToGuestCart,
@@ -63,6 +63,22 @@ describe("ProductDetails", () => {
 
   test("shows the stock quantity", () => {
     expect(render(product)).toContain("8 in stock");
+  });
+
+  test("shows the stock only once (SCRUM-196)", () => {
+    renderComponent(<ProductDetails product={product} />);
+
+    expect(screen.getAllByText(/in stock/i)).toHaveLength(1);
+    expect(screen.queryByText("Quantity in stock")).toBeNull();
+  });
+
+  test("keeps the stock count visible when the cart already holds all of it", () => {
+    addToGuestCart(7, 3, 3);
+    renderComponent(<ProductDetails product={{ ...product, quantity: 3 }} />);
+
+    expect(screen.getAllByText(/in stock/i)).toHaveLength(1);
+    expect(screen.getByText("Only 3 left in stock")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Stock Limit Reached" }).disabled).toBe(true);
   });
 
   test("displays the average rating on the product detail page", () => {
@@ -422,4 +438,17 @@ describe("productFormat", () => {
   test("formatPrice uses Turkish lira", () => {
     expect(formatPrice(1650)).toContain("1.650");
   });
+});
+
+describe("getFromOrder (back link to the order the record was opened from)", () => {
+  test("returns the order number when it is a plain number", () => {
+    expect(getFromOrder("?fromOrder=12")).toBe("12");
+  });
+
+  test.each(["", "?fromOrder=", "?fromOrder=abc", "?fromOrder=12/../x", "?other=3"])(
+    "returns null for %s, so the page falls back to the catalogue link",
+    (search) => {
+      expect(getFromOrder(search)).toBeNull();
+    },
+  );
 });

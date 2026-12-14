@@ -1,4 +1,5 @@
 // Product detail page (VS-08/09/10): shows every product field and the stock quantity.
+import CoverImage from "../components/records/coverImage.jsx";
 import { useEffect, useRef, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
@@ -76,7 +77,6 @@ export function ProductDetails({ product }) {
     ["Category", category],
     ["Release year", product.releaseYear],
     ["Warranty", product.warrantyStatus],
-    ["Quantity in stock", Number.isFinite(stock) ? stock : null],
   ];
 
   function handleAddToCart() {
@@ -114,17 +114,18 @@ export function ProductDetails({ product }) {
   return (
     <article className="product-detail">
       <div className="product-cover">
-        {product.imageUrl ? (
-          <img src={product.imageUrl} alt={`${product.name} album cover`} />
-        ) : (
-          <span className="catalog-cover-placeholder is-vinyl">
-            <span className="placeholder-record-disc" aria-hidden="true" />
-            <span className="placeholder-record-initial" aria-hidden="true">
-              {product.name.charAt(0)}
-            </span>
-            <span className="catalog-cover-title">{product.name}</span>
+        <CoverImage
+          src={product.imageUrl}
+          alt={`${product.name} album cover`}
+        >
+        <span className="catalog-cover-placeholder is-vinyl">
+          <span className="placeholder-record-disc" aria-hidden="true" />
+          <span className="placeholder-record-initial" aria-hidden="true">
+            {product.name.charAt(0)}
           </span>
-        )}
+          <span className="catalog-cover-title">{product.name}</span>
+        </span>
+        </CoverImage>
       </div>
 
       <div className="product-info">
@@ -166,7 +167,7 @@ export function ProductDetails({ product }) {
         )}
 
         <p className={`product-stock${inStock ? "" : " is-out"}`} role="status">
-          {available === 0 && inStock ? "Stock limit reached" : stockLabel(product.quantity)}
+          {stockLabel(product.quantity)}
         </p>
 
         <div className="product-purchase-actions">
@@ -230,10 +231,23 @@ export function ProductDetails({ product }) {
   );
 }
 
+// When the customer opened this record from one of their orders, the back link returns
+// to that order instead of the catalogue. Only a plain order number is accepted.
+export function getFromOrder(search = window.location.search) {
+  const value = new URLSearchParams(search).get("fromOrder") || "";
+  return /^\d+$/.test(value) ? value : null;
+}
+
 export default function ProductDetail({ id }) {
+  const [fromOrder] = useState(() => getFromOrder());
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
+
+  // A saved rating changes the average, so the headline rating follows it without a reload.
+  function handleRated({ averageRating, ratingCount }) {
+    setProduct((current) => (current ? { ...current, averageRating, ratingCount } : current));
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -257,7 +271,11 @@ export default function ProductDetail({ id }) {
     <div className="vinyl-site catalog-site">
       <NavBar />
       <main className="product-page">
-        <a className="product-back" href="/shop">← Back to all records</a>
+        {fromOrder ? (
+          <a className="product-back" href={`/orders/${fromOrder}`}>← Back to order #{fromOrder}</a>
+        ) : (
+          <a className="product-back" href="/shop">← Back to all records</a>
+        )}
         {status === "loading" && (
           <p className="catalog-state" role="status">Loading record…</p>
         )}
@@ -274,7 +292,7 @@ export default function ProductDetail({ id }) {
         {status === "ready" && (
           <>
             <ProductDetails product={product} />
-            <RatingSection productId={product.id} />
+            <RatingSection productId={product.id} onRated={handleRated} />
             <CommentForm productId={product.id} />
             <ApprovedComments productId={product.id} />
           </>

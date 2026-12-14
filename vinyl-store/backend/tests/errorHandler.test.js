@@ -155,4 +155,30 @@ describe('errorHandler', () => {
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ error: 'Invalid JSON body' });
   });
+
+  //test 15: a file over multer's size limit gives a clear 400, not a hidden server error
+  it('gives a clear 400 when an upload is too big', () => {
+    //multer errors have the name MulterError and a code, made here without loading multer
+    const err = Object.assign(new Error('File too large'), {
+      name: 'MulterError',
+      code: 'LIMIT_FILE_SIZE',
+    });
+    const res = mockRes();
+    errorHandler(err, {}, res, jest.fn());
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: 'Files can be at most 25 MB' });
+  });
+
+  //test 16: sending more than one file, or in the wrong field, also gives a clear 400
+  it.each([
+    ['LIMIT_FILE_COUNT', 'Attach one file per message'],
+    ['LIMIT_UNEXPECTED_FILE', 'Attach one file per message, in the "file" field'],
+    ['LIMIT_PART_COUNT', 'The upload could not be read'],
+  ])('turns multer %s into a 400', (code, message) => {
+    const err = Object.assign(new Error('multer'), { name: 'MulterError', code });
+    const res = mockRes();
+    errorHandler(err, {}, res, jest.fn());
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: message });
+  });
 });

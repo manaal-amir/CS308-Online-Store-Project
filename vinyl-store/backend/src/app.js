@@ -15,6 +15,7 @@ const wishlistRoutes = require('./modules/wishlist/wishlist.routes');
 const genreRoutes = require('./modules/genres/genre.routes');
 const chatRoutes = require('./modules/chat/chat.routes');
 const path = require('path');
+const returnRoutes = require('./modules/returns/returns.routes');
 
 const app = express();
 
@@ -54,6 +55,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 //add and remove genres, only for product managers
 app.use('/api/genres', genreRoutes);
+//returns and refunds of delivered records
+app.use('/api/returns', returnRoutes);
 
 app.use('/api/chat', chatRoutes);
 

@@ -1,4 +1,5 @@
 
+import CoverImage from "../components/records/coverImage.jsx";
 import { useEffect, useState } from "react";
 import {
   loginUser,
@@ -29,7 +30,7 @@ import heroImage from "../assets/hero/hero.png";
 import "../styles/home.css";
 import "../styles/account.css";
 import { getUserProfile } from "../services/userProfileApi.js";
-import { getSafeReturnTo, signInPath } from "../utils/returnTo.js";
+import { getSafeReturnTo, returnToNotice, signInPath, withReturnTo } from "../utils/returnTo.js";
 
 // Matches the backend's register rule (bcrypt only uses the first 72 bytes).
 const MAX_PASSWORD_BYTES = 72;
@@ -76,6 +77,19 @@ function toAccountRecord(item) {
 }
 
 
+// The message shown when the sign-in or sign-up page opens: an expired session, or the reason the
+// visitor was sent here (for example "Please sign in to complete your purchase.").
+function initialAuthNotice(path) {
+  const search = window.location.search;
+  if (path === "/sign-in" && new URLSearchParams(search).get("expired") === "1") {
+    return "Your session has expired. Please sign in again.";
+  }
+  if (path === "/sign-in" || path === "/create-account") {
+    return returnToNotice(getSafeReturnTo(search), path === "/create-account" ? "create-account" : "sign-in");
+  }
+  return "";
+}
+
 export default function Account() {
   const [path, setPath] = useState(currentPath);
   const [session, setSession] = useState(getAuthSession);
@@ -84,11 +98,7 @@ export default function Account() {
   const [wishlistError, setWishlistError] = useState("");
   const [wishlistLoadAttempt, setWishlistLoadAttempt] = useState(0);
   const [removingWishlistId, setRemovingWishlistId] = useState(null);
-  const [notice, setNotice] = useState(() =>
-    path === "/sign-in" && new URLSearchParams(window.location.search).get("expired") === "1"
-      ? "Your session has expired. Please sign in again."
-      : ""
-  );
+  const [notice, setNotice] = useState(() => initialAuthNotice(path));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -232,7 +242,8 @@ export default function Account() {
         "Account created successfully! You can now sign in."
       );
       form.reset();
-      window.history.replaceState({}, "", "/sign-in");
+      // Keep the return address, so signing in next goes straight back to checkout.
+      window.history.replaceState({}, "", withReturnTo("/sign-in"));
       setPath("/sign-in");
     } catch (error) {
       setNotice(
@@ -357,10 +368,10 @@ export default function Account() {
 
     if (!session?.token) {
       return (
-        <div className="account-page">
+        <div className="account-sign-in-prompt">
           <header className="account-heading">
             <h1>Please sign in</h1>
-            <p>Sign in to view your account.</p>
+            <p>Sign in to access your profile, wishlist, and orders.</p>
             <a
               className="account-primary-button"
               href={signInPath(path)}
@@ -636,18 +647,6 @@ function AuthPage({
                   />
                   Remember me
                 </label>
-
-                <a
-                  href="#forgot-password"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    onNotice(
-                      "Password recovery is not connected in this preview."
-                    );
-                  }}
-                >
-                  Forgot password?
-                </a>
               </div>
             )}
 
@@ -680,8 +679,8 @@ function AuthPage({
             <a
               href={
                 isSignIn
-                  ? "/create-account"
-                  : "/sign-in"
+                  ? withReturnTo("/create-account")
+                  : withReturnTo("/sign-in")
               }
             >
               {isSignIn
@@ -740,13 +739,6 @@ function AccountShell({
           </div>
           <h2>{accountLabel}</h2>
           {user?.email && <p>{user.email}</p>}
-
-          <a
-            className="account-edit-link"
-            href="/account-settings"
-          >
-            Edit Profile
-          </a>
 
           <nav aria-label="Account navigation">
             {sections.map((section) => (
@@ -983,9 +975,7 @@ function OverviewPage({
               </span>
               <h2>Account information</h2>
             </div>
-            <a href="/account-settings">
-              Edit →
-            </a>
+            <a href="/account-settings">View settings →</a>
           </div>
 
 
@@ -1217,16 +1207,14 @@ function WishlistCard({ record, onRemove, removing = false }) {
     <article className="wishlist-card">
 
       <div className="wishlist-artwork">
-        {record.imageUrl ? (
-          <img
-            className="wishlist-cover-image"
-            src={record.imageUrl}
-            alt={`${record.title} cover`}
-            loading="lazy"
-          />
-        ) : (
+        <CoverImage
+          className="wishlist-cover-image"
+          src={record.imageUrl}
+          alt={`${record.title} cover`}
+          loading="lazy"
+        >
           <RecordArtwork record={record} />
-        )}
+        </CoverImage>
 
 
         <button
@@ -1279,12 +1267,14 @@ function SettingsForm({ user, notice, setNotice }) {
     recommendations: false,
   });
 
+
   function saveSettings(event) {
     event.preventDefault();
     setNotice(
-      "Your changes have been saved in this preview."
+      "Coming soon — account settings cannot be saved yet."
     );
   }
+
 
   function togglePreference(key) {
     setPreferences((current) => ({
@@ -1302,8 +1292,8 @@ function SettingsForm({ user, notice, setNotice }) {
         </span>
         <h1>Account Settings</h1>
         <p>
-          Manage your personal information
-          and preferences.
+          View your account information. Editing and
+          preferences are coming soon.
         </p>
       </header>
 
@@ -1331,6 +1321,7 @@ function SettingsForm({ user, notice, setNotice }) {
               <input
                 name="firstName"
                 defaultValue={user?.name ?? ""}
+                readOnly
               />
             </label>
 
@@ -1339,6 +1330,7 @@ function SettingsForm({ user, notice, setNotice }) {
               <input
                 name="lastName"
                 defaultValue={user?.lastname ?? ""}
+                readOnly
               />
             </label>
 
@@ -1348,6 +1340,7 @@ function SettingsForm({ user, notice, setNotice }) {
                 name="email"
                 type="email"
                 defaultValue={user?.email ?? ""}
+                readOnly
               />
             </label>
 
@@ -1356,15 +1349,18 @@ function SettingsForm({ user, notice, setNotice }) {
               <input
                 name="homeAddress"
                 defaultValue={user?.homeAddress ?? ""}
+                readOnly
               />
             </label>
 
             <label className="settings-bio">
               A little about you
               <textarea
+                disabled
                 name="bio"
                 defaultValue=""
                 rows="3"
+                placeholder="Coming soon"
               />
             </label>
           </div>
@@ -1376,6 +1372,10 @@ function SettingsForm({ user, notice, setNotice }) {
               STAY IN THE GROOVE
             </span>
             <h2>Your preferences</h2>
+            <p>
+              Coming soon — notification preferences
+              cannot be changed yet.
+            </p>
           </div>
 
           <PreferenceToggle
@@ -1417,11 +1417,9 @@ function SettingsForm({ user, notice, setNotice }) {
           <div className="security-row">
             <div>
               <strong>Password</strong>
-              <p>Last updated a while ago</p>
+              <p>Password management is coming soon.</p>
             </div>
-            <a href="/sign-in">
-              Change password →
-            </a>
+            <span>Coming soon</span>
           </div>
 
           <div className="security-row">
@@ -1435,15 +1433,8 @@ function SettingsForm({ user, notice, setNotice }) {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setNotice(
-                  "Two-step verification is not connected in this preview."
-                )
-              }
-            >
-              Set up →
+            <button type="button" disabled>
+              Coming soon
             </button>
           </div>
         </section>
@@ -1462,7 +1453,7 @@ function SettingsForm({ user, notice, setNotice }) {
             className="account-primary-button"
             type="submit"
           >
-            Save Changes
+            Save Changes (Coming soon)
           </button>
 
           <a
@@ -1473,7 +1464,7 @@ function SettingsForm({ user, notice, setNotice }) {
           </a>
 
           <span>
-            Changes save to this preview only.
+            Coming soon — settings changes are not saved.
           </span>
         </div>
       </form>
@@ -1498,31 +1489,27 @@ function PreferenceToggle({
         role="switch"
         checked={checked}
         onChange={onChange}
+        disabled
       />
     </label>
   );
 }
 
 function MiniRecord({ record }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
   return (
     <article className="mini-record">
       <a
         href={`/product/${record.id}`}
         className="mini-record-art"
       >
-        {imageFailed ? (
+        <CoverImage
+          className="mini-record-cover"
+          src={record.imageUrl}
+          alt={`${record.title} cover`}
+          loading="lazy"
+        >
           <RecordArtwork record={record} />
-        ) : (
-          <img
-            className="mini-record-cover"
-            src={record.imageUrl}
-            alt={`${record.title} cover`}
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-          />
-        )}
+        </CoverImage>
       </a>
       <h3>{record.artist}</h3>
       <p>{record.title}</p>

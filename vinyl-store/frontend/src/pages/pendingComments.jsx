@@ -16,6 +16,7 @@ export default function PendingComments() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [savingId, setSavingId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -115,6 +116,7 @@ export default function PendingComments() {
 
               <blockquote>{comment.content}</blockquote>
 
+
               <div className="pending-comment-actions">
                 <button
                   type="button"
@@ -129,11 +131,43 @@ export default function PendingComments() {
                   type="button"
                   className="comment-reject"
                   disabled={savingId !== null}
-                  onClick={() => handleReview(comment.id, "REJECTED")}
+                  onClick={() => setRejectingId(comment.id)}
                 >
                   Reject
                 </button>
               </div>
+
+              {rejectingId === comment.id && (
+                <div
+                  className="comment-reject-confirmation"
+                  role="group"
+                  aria-label="Confirm comment rejection"
+                >
+                  <p>
+                    Reject this comment? This action cannot be undone.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setRejectingId(null)}
+                    disabled={savingId !== null}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    className="comment-reject"
+                    disabled={savingId !== null}
+                    onClick={() => {
+                      setRejectingId(null);
+                      handleReview(comment.id, "REJECTED");
+                    }}
+                  >
+                    Confirm rejection
+                  </button>
+                </div>
+              )}
             </article>
           ))}
         </div>

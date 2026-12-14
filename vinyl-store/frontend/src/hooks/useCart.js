@@ -143,6 +143,7 @@ export default function useCart() {
     });
 
     const unsubscribeAuth = subscribeToAuthSession((event) => {
+      setSession(getAuthSession());
       if (!event || event.detail.expired) load();
     });
     window.addEventListener(CART_CHANGED_EVENT, load);
@@ -252,6 +253,7 @@ export default function useCart() {
     loading,
     error,
     isAuthenticated: isValidSession(session),
+    canUseCart: !cartUnavailable(session),
     add,
     update,
     remove,

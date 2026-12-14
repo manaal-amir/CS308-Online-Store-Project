@@ -21,7 +21,7 @@ test("product managers can open deliveries directly and see the active menu item
   openManagerPage("/manager/deliveries", "PRODUCT_MANAGER");
 
   const menu = within(screen.getByRole("navigation", { name: /staff menu/i }));
-  expect(menu.getByRole("link", { name: /overview/i })).toHaveAttribute("href", "/manager");
+  expect(menu.queryByRole("link", { name: /overview/i })).toBeNull();
   expect(menu.getByRole("link", { name: /deliveries/i })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("heading", { name: /delivery list/i })).toBeVisible();
   await screen.findByText(/no deliveries match/i);
@@ -44,11 +44,28 @@ test("product managers can open Catalogue directly and load record options", asy
     expect.objectContaining({ headers: { Authorization: "Bearer staff-token" } }));
 });
 
-test.each(["SALES_MANAGER", "SUPPORT_AGENT"])("%s sees their overview without product tools", (role) => {
-  openManagerPage("/manager", role);
+test("product managers open Deliveries at /manager", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([])));
+  openManagerPage("/manager", "PRODUCT_MANAGER");
   const menu = within(screen.getByRole("navigation", { name: /staff menu/i }));
-  expect(menu.getByRole("link", { name: /overview/i })).toHaveAttribute("aria-current", "page");
-  expect(menu.queryByRole("link", { name: /catalogue|deliveries|comment/i })).toBeNull();
+  expect(menu.queryByRole("link", { name: /overview/i })).toBeNull();
+  expect(menu.getByRole("link", { name: "Deliveries" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("heading", { name: "Delivery list" })).toBeVisible();
+  await screen.findByText(/no deliveries match/i);
+});
+
+test("sales managers keep their Overview and Invoices tabs", () => {
+  openManagerPage("/manager", "SALES_MANAGER");
+  const menu = within(screen.getByRole("navigation", { name: /staff menu/i }));
+  expect(menu.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+  expect(menu.getByRole("link", { name: "Invoices" })).toHaveAttribute("href", "/manager/invoices");
+});
+
+test("support agents see an availability message without an empty menu", () => {
+  openManagerPage("/manager", "SUPPORT_AGENT");
+  expect(screen.getByRole("heading", { name: "Customer support" })).toBeVisible();
+  expect(screen.queryByRole("navigation", { name: /staff menu/i })).toBeNull();
+  expect(screen.getByText("Support tools are not available yet.")).toBeVisible();
 });
 
 describe.each([

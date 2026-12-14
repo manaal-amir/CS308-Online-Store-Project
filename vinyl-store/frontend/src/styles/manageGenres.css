@@ -13,7 +13,7 @@
 
 .genre-form label {
   color: var(--vinyl-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .genre-form input,
@@ -46,7 +46,7 @@
 .genre-remove-button,
 .genre-keep-button {
   padding: 9px 18px;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 

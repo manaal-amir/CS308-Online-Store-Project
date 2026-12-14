@@ -181,3 +181,51 @@ describe("RatingSection", () => {
     await waitFor(() => expect(screen.getByRole("radio", { name: "3 stars" }).disabled).toBe(true));
   });
 });
+
+describe("RatingSection reports the new average to the page", () => {
+  async function openAndRate(star, mine, props) {
+    saveAuthSession(customer);
+    getMyReview.mockResolvedValue({ canReview: true, hasPendingComment: false, ...mine });
+    render(<RatingSection productId={7} {...props} />);
+    fireEvent.click(await screen.findByRole("radio", { name: `${star} stars` }));
+  }
+
+  test("tells the page the new average and count after a first rating", async () => {
+    const onRated = vi.fn();
+    rateProduct.mockResolvedValue({ productId: 7, value: 4, averageRating: 4, ratingCount: 1 });
+
+    await openAndRate(4, { rating: null }, { onRated });
+
+    await waitFor(() => expect(onRated).toHaveBeenCalledWith({ averageRating: 4, ratingCount: 1 }));
+    expect(onRated).toHaveBeenCalledTimes(1);
+  });
+
+  test("tells the page again when the customer changes their rating", async () => {
+    const onRated = vi.fn();
+    rateProduct.mockResolvedValue({ productId: 7, value: 2, averageRating: 3.5, ratingCount: 2 });
+
+    await openAndRate(2, { rating: 5 }, { onRated });
+
+    await waitFor(() => expect(onRated).toHaveBeenCalledWith({ averageRating: 3.5, ratingCount: 2 }));
+  });
+
+  test("does not tell the page anything when the rating is refused", async () => {
+    const onRated = vi.fn();
+    rateProduct.mockRejectedValue(
+      Object.assign(new Error("You can only rate records that have been delivered to you"), { status: 403 }),
+    );
+
+    await openAndRate(3, { rating: null }, { onRated });
+
+    expect((await screen.findByRole("alert")).textContent).toContain("delivered to you");
+    expect(onRated).not.toHaveBeenCalled();
+  });
+
+  test("still works when the page does not listen (no onRated)", async () => {
+    rateProduct.mockResolvedValue({ productId: 7, value: 5, averageRating: 5, ratingCount: 1 });
+
+    await openAndRate(5, { rating: null }, {});
+
+    expect(await screen.findByText(/Thanks, your rating is saved/)).toBeTruthy();
+  });
+});

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import useCart from "../../hooks/useCart.js";
 
 export default function NavBar() {
-  const { items: cartItems } = useCart();
+  const { items: cartItems, canUseCart } = useCart();
 
   const cartCount = cartItems.reduce(
     (total, item) => total + Number(item.quantity || 0),
@@ -65,7 +65,7 @@ export default function NavBar() {
         <a href="/shop?sort=newest">New arrivals</a>
         <a href="/genres">Genres</a>
         <a href="/#about" onClick={() => setOpen(false)}>About</a>
-        <a href="/#newsletter">Magazine</a>
+        <a href="/#newsletter">Newsletter</a>
       </nav>
 
       <form
@@ -118,23 +118,25 @@ export default function NavBar() {
           </svg>
         </a>
 
-        <a
-          href="/cart"
-          className="nav-cart-link"
-          aria-label={`Shopping cart, ${cartCount} items`}
-        >
-          <svg viewBox="0 0 24 24">
-            <path d="M3 4h2l2.2 11h11.5l2-8H6" />
-            <circle cx="9" cy="20" r="1" />
-            <circle cx="18" cy="20" r="1" />
-          </svg>
+        {canUseCart && (
+          <a
+            href="/cart"
+            className="nav-cart-link"
+            aria-label={`Shopping cart, ${cartCount} items`}
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 4h2l2.2 11h11.5l2-8H6" />
+              <circle cx="9" cy="20" r="1" />
+              <circle cx="18" cy="20" r="1" />
+            </svg>
 
-          {cartCount > 0 && (
-            <span className="cart-count-badge" aria-hidden="true">
-              {cartCount > 99 ? "99+" : cartCount}
-            </span>
-          )}
-        </a>
+            {cartCount > 0 && (
+              <span className="cart-count-badge" aria-hidden="true">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </a>
+        )}
       </div>
     </header>
   );
