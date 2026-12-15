@@ -1,12 +1,15 @@
+import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
-import { getAuthSession } from "../utils/authSession.js";
+import AgentChat from "../components/layout/agentChat.jsx";
+import { getAuthSession, subscribeToAuthSession } from "../utils/authSession.js";
 import "../styles/orders.css";
 import "../styles/staffPanel.css";
 
 const overviewTab = { href: "/manager", label: "Overview" };
 const invoicesTab = { href: "/manager/invoices", label: "Invoices" };
 const returnsTab = { href: "/manager/returns", label: "Returns" };
+const supportTab = { href: "/manager/support", label: "Support chats" };
 
 const staffRoles = {
   PRODUCT_MANAGER: { title: "Product management", tabs: [
@@ -17,7 +20,7 @@ const staffRoles = {
     { href: "/manager/genres", label: "Genres" },
   ] },
   SALES_MANAGER: { title: "Sales management", tabs: [overviewTab, invoicesTab, returnsTab] },
-  SUPPORT_AGENT: { title: "Customer support", tabs: [] },
+  SUPPORT_AGENT: { title: "Customer support", tabs: [supportTab] },
 };
 
 export function getStaffLandingPath(role) {
@@ -25,7 +28,8 @@ export function getStaffLandingPath(role) {
 }
 
 export default function StaffPanel({ path, children }) {
-  const session = getAuthSession();
+  const [session, setSession] = useState(getAuthSession);
+  useEffect(() => subscribeToAuthSession(() => setSession(getAuthSession())), []);
   const panel = Object.hasOwn(staffRoles, session?.user?.role)
     ? staffRoles[session.user.role]
     : null;
@@ -50,7 +54,8 @@ export default function StaffPanel({ path, children }) {
               {panel.tabs.length > 0 && (
                 <nav aria-label="Staff menu" className="staff-panel-tabs">
                   {panel.tabs.map(({ href, label }) => (
-                    <a key={href} href={href} aria-current={path === href ? "page" : undefined}>
+                    <a key={href} href={href} aria-current={path === href ? "page" : undefined}
+                      onClick={currentTab === supportTab ? (event) => event.preventDefault() : undefined}>
                       {label}
                     </a>
                   ))}
@@ -60,8 +65,8 @@ export default function StaffPanel({ path, children }) {
             {currentTab === overviewTab && (
               <p className="orders-state">Choose a tab to manage the store.</p>
             )}
-            {path === "/manager" && panel.tabs.length === 0 && (
-              <p className="orders-state">Support tools are not available yet.</p>
+            {currentTab === supportTab && (
+              <AgentChat key={session.token} token={session.token} agentId={session.user.id} />
             )}
             {currentTab && children}
             {!currentTab && path !== "/manager" && (

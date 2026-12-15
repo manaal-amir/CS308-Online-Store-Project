@@ -21,6 +21,7 @@ import ManageGenres from "./pages/manageGenres.jsx";
 import ManagerReturns from "./pages/managerReturns.jsx";
 import NavBar from "./components/layout/navBar.jsx";
 import Footer from "./components/layout/footer.jsx";
+import SupportChatLauncher from "./components/layout/supportChatLauncher.jsx";
 
 const managerPaths = new Set([
   "/manager",
@@ -30,6 +31,7 @@ const managerPaths = new Set([
   "/manager/invoices",
   "/manager/returns",
   "/manager/genres",
+  "/manager/support",
 ]);
 
 function App() {
@@ -44,6 +46,15 @@ function App() {
   // "/manager/catalogue/" and "/manager/catalogue" are the same page, so drop a
   // trailing slash before matching routes (the root "/" stays as it is).
   const path = currentPath();
+  return (
+    <>
+      {renderPage(path)}
+      {!/^\/manager(?:\/|$)/.test(path) && <SupportChatLauncher />}
+    </>
+  );
+}
+
+function renderPage(path) {
   const genre = new URLSearchParams(window.location.search).get("genre");
 
   if (path === "/about" || path === "/about/") {

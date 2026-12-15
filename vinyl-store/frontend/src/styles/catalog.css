@@ -49,17 +49,31 @@
 }
 
 .catalog-tools select {
-  min-height: 36px;
+  min-width: 120px;
+  min-height: 40px;
+  font-family: inherit;
   border: 1px solid var(--vinyl-border);
-  border-radius: 6px;
+  border-radius: var(--vinyl-control-radius);
   padding: 0 11px;
   background: var(--vinyl-surface);
   color: var(--vinyl-ink);
   font-size: 14px;
 }
 
-.catalog-tools select {
-  min-width: 120px;
+.catalog-tools select,
+.clear-filters,
+.filter-heading {
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease;
+}
+
+.catalog-tools select:hover,
+.clear-filters:hover {
+  border-color: var(--vinyl-muted);
+}
+
+.filter-heading:hover {
+  color: var(--vinyl-burgundy);
 }
 
 .catalog-layout {
@@ -71,6 +85,7 @@
 
 .catalog-sidebar {
   padding: 14px;
+  border-radius: var(--vinyl-control-radius);
   border: 1px solid var(--vinyl-border);
   background: var(--vinyl-surface);
 }
@@ -91,8 +106,8 @@
   background: transparent;
   color: var(--vinyl-ink);
   font-size: 14px;
+  font-weight: 600;
   text-align: left;
-  cursor: pointer;
 }
 
 .filter-heading span {
@@ -121,8 +136,9 @@
 }
 
 .genre-filter-list input {
-  width: 11px;
-  height: 11px;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
   margin: 0;
   accent-color: var(--vinyl-burgundy);
 }
@@ -138,6 +154,8 @@
 }
 
 .clear-filters {
+  width: 100%;
+  border-radius: var(--vinyl-control-radius);
   border: 1px solid var(--vinyl-border);
   background: transparent;
   color: var(--vinyl-ink);
@@ -146,7 +164,6 @@
   cursor: pointer;
 }
 
-.clear-filters:hover,
 .filter-toggle:hover {
   border-color: var(--vinyl-accent);
 }
@@ -193,6 +210,26 @@
 
 .catalog-record:hover .catalog-cover img {
   transform: scale(1.04);
+}
+
+.shop-page .catalog-cover {
+  border-radius: 5px;
+  box-shadow: var(--vinyl-cover-shadow);
+}
+
+.shop-page .catalog-record:hover .catalog-cover img {
+  transform: scale(1.02);
+}
+
+.shop-page .save-record {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  transition: box-shadow .18s ease;
+}
+
+.shop-page .save-record:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--vinyl-cream);
 }
 
 .catalog-cover-missing {
@@ -348,6 +385,59 @@
   padding: 8px 12px;
   font-size: 14px;
   text-align: center;
+}
+
+/* Keep catalog metadata and actions aligned across long and short titles. */
+.shop-page .catalog-record-info {
+  margin: 12px 0 10px;
+}
+
+.shop-page .catalog-record-category {
+  margin-top: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .07em;
+}
+
+.shop-page .catalog-record-info h2 {
+  margin: 3px 0 2px;
+  font: 600 19px/1.2 var(--heading);
+}
+
+.shop-page .catalog-record-info .average-rating {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  margin: 5px 0 6px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.shop-page .average-rating span {
+  margin: 0;
+  line-height: 1;
+}
+
+.shop-page .catalog-record-price {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-page .catalog-add-button {
+  min-height: 44px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-page :is(.catalog-cover img, .catalog-add-button, .save-record, .filter-heading, .clear-filters, select) {
+    transition: none;
+  }
+
+  .shop-page .catalog-record:hover .catalog-cover img,
+  .shop-page .catalog-add-button:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .catalog-state {

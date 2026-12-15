@@ -1,7 +1,8 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+//the shared client, so seeded card and address fields are encrypted too
+const prisma = require("../src/config/prisma");
 const bcrypt = require("bcrypt");
 const productImages = require("./data/product-images.json");
+const { seedDemoData } = require("./seed-demo");
 
 async function main() {
   console.log("Seeding database...");
@@ -1037,6 +1038,10 @@ async function main() {
   } else {
     console.log("Skipped delivered order seed — customer or L.A. Woman not found");
   }
+
+  // ----- Demo data: discount, sales history, pending return, support chat -----
+  await seedDemoData(prisma);
+
   console.log("Done!");
 }
 

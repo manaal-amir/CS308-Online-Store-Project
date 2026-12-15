@@ -36,6 +36,16 @@ async function updateStock(req, res, next) {
   }
 }
 
+//PATCH /api/products/:id/price
+async function updatePrice(req, res, next) {
+  try {
+    const product = await productService.updatePrice(req.params.id, req.body.price);
+    res.status(200).json(product);
+  } catch (err) {
+    next(err);
+  }
+}
+
 //GET /api/products/options
 async function getProductOptions(req, res, next) {
   try {
@@ -70,6 +80,7 @@ module.exports = {
   getProducts,
   getProductById,
   updateStock,
+  updatePrice,
   getProductOptions,
   createProduct,
   removeProduct,

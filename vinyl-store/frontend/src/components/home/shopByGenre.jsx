@@ -1,65 +1,40 @@
-import rockImage from "../../assets/genres/rock.png";
-import jazzImage from "../../assets/genres/jazz.png";
-import classicalImage from "../../assets/genres/classical.png";
-import hiphopImage from "../../assets/genres/hiphop.png";
+import { useState } from "react";
+import CoverImage from "../records/coverImage.jsx";
 
-const genres = [
-  {
-    title: "ROCK",
-    description: "Loud & timeless",
-    image: "rock",
-    artwork: rockImage,
-    filter: "Rock",
-  },
-  {
-    title: "JAZZ",
-    description: "For the late nights",
-    image: "jazz",
-    artwork: jazzImage,
-    filter: "Jazz",
-  },
-  {
-    title: "CLASSICAL",
-    description: "Timeless performances",
-    image: "classical",
-    artwork: classicalImage,
-    filter: "Classical",
-  },
-  {
-    title: "HIP-HOP",
-    description: "Beats that move you",
-    image: "hip-hop",
-    artwork: hiphopImage,
-    filter: "Hip-Hop/Rap",
-  },
-];
+const visibleCount = 4;
 
-export default function ShopByGenre() {
+export default function ShopByGenre({ genres, status }) {
+  const [start, setStart] = useState(0);
+  const visible = genres.slice(start, start + visibleCount);
+
+  if (status === "error") return null;
+
   return (
     <section className="genres-section" id="genres">
       <div className="section-inner">
-        <span className="eyebrow">
-          FOLLOW YOUR EARS
-        </span>
-
+        <div className="genre-heading">
+          <span className="eyebrow">FOLLOW YOUR EARS</span>
+          {genres.length > visibleCount && (
+            <div className="genre-arrows">
+              {start > 0 && (
+                <button type="button" aria-label="Previous genres" onClick={() => setStart(start - 1)}>&larr;</button>
+              )}
+              {start + visibleCount < genres.length && (
+                <button type="button" aria-label="Next genres" onClick={() => setStart(start + 1)}>&rarr;</button>
+              )}
+            </div>
+          )}
+        </div>
         <h2>Find Your Sound</h2>
-
-        <div className="genre-grid">
-          {genres.map((genre) => (
-            <a
-              key={genre.title}
-              className={`genre-tile genre-${genre.image}`}
-              href={`/shop?genre=${encodeURIComponent(genre.filter)}`}
-            >
-              <img
-                className="genre-image"
-                src={genre.artwork}
-                alt=""
-                loading="lazy"
-              />
+        {status === "loading" && <p role="status">Loading genres&hellip;</p>}
+        {status === "ready" && !genres.length && <p>No genres available yet.</p>}
+        <div className="genre-grid" aria-live="polite">
+          {visible.map(({ name, image, description }) => (
+            <a key={name} className="genre-tile" href={`/shop?genre=${encodeURIComponent(name)}`}>
+              <CoverImage className="genre-image" src={image} alt="" loading="lazy" />
               <div className="genre-label">
-                <h3>{genre.title}</h3>
-                <p>{genre.description}</p>
+                <h3>{name}</h3>
+                <p>{description}</p>
               </div>
             </a>
           ))}

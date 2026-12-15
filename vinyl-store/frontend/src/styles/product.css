@@ -25,6 +25,8 @@
 }
 
 .product-cover {
+  border-radius: 5px;
+  box-shadow: var(--vinyl-cover-shadow);
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
@@ -79,6 +81,7 @@
 }
 
 .product-price {
+  font-variant-numeric: tabular-nums;
   margin-top: 22px;
   margin-bottom: 12px;
   color: var(--vinyl-ink);
@@ -110,8 +113,8 @@
 }
 
 .product-quantity-control button {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--vinyl-border);
   border-radius: 7px;
   background: transparent;
@@ -127,7 +130,7 @@
 .product-add-button {
   display: inline-flex;
   min-width: 220px;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 8px;
