@@ -16,6 +16,7 @@ const genreRoutes = require('./modules/genres/genre.routes');
 const chatRoutes = require('./modules/chat/chat.routes');
 const path = require('path');
 const returnRoutes = require('./modules/returns/returns.routes');
+const reportRoutes = require('./modules/reports/report.routes');
 
 const app = express();
 
@@ -59,6 +60,8 @@ app.use('/api/genres', genreRoutes);
 app.use('/api/returns', returnRoutes);
 
 app.use('/api/chat', chatRoutes);
+//revenue and profit reports, only for sales managers
+app.use('/api/reports', reportRoutes);
 
 
 //any request that didn't match a route above becomes a 404
