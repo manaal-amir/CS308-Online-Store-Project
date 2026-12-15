@@ -3,6 +3,10 @@ import "@testing-library/jest-dom/vitest";
 import App from "../../src/App.jsx";
 import { saveAuthSession } from "../../src/utils/authSession.js";
 
+vi.mock("socket.io-client", () => ({
+  io: () => ({ on() {}, off() {}, connect() {}, disconnect() {} }),
+}));
+
 function openManagerPage(path, role) {
   window.history.replaceState(null, "", path);
   if (role) saveAuthSession({ token: "staff-token", user: { id: 1, role } });
@@ -73,6 +77,9 @@ test.each(["/manager", "/manager/support", "/manager/support/"])("agents reach t
   expect(request).toHaveBeenCalledWith("/api/chat/queue", expect.objectContaining({
     headers: { Authorization: "Bearer staff-token" },
   }));
+  expect(request).toHaveBeenCalledWith("/api/chat/active", expect.objectContaining({
+    headers: { Authorization: "Bearer staff-token" },
+  }));
 });
 
 test.each([null, "CUSTOMER", "SALES_MANAGER", "PRODUCT_MANAGER", "UNKNOWN"])(
@@ -91,10 +98,12 @@ test.each([null, "CUSTOMER", "SALES_MANAGER", "PRODUCT_MANAGER", "UNKNOWN"])(
 test("agents can retry the queue and recover from a competing claim", async () => {
   const request = vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json([]))
     .mockResolvedValueOnce(Response.json([
-      { id: 8, customer: { name: "Sam", lastname: "Lee" }, messages: [{ content: "Order help" }] },
-      { id: 9, customer: null, messages: [{ attachmentUrl: "/uploads/9/file.pdf" }] },
+      { id: 8, customer: { name: "Sam", lastname: "Lee" }, messages: [{ senderType: "CUSTOMER", content: "Order help" }] },
+      { id: 9, customer: null, messages: [{ senderType: "GUEST", attachmentUrl: "/uploads/9/file.pdf" }] },
     ]))
+    .mockResolvedValueOnce(Response.json([]))
     .mockResolvedValueOnce(Response.json({ error: "Chat is already claimed or closed" }, { status: 409 }))
     .mockRejectedValueOnce(new TypeError("Network error"));
   vi.stubGlobal("fetch", request);

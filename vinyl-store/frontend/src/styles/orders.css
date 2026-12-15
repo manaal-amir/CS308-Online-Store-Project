@@ -483,3 +483,10 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.order-status,
+.return-status {
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
