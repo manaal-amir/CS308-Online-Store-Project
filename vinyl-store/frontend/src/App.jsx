@@ -18,6 +18,7 @@ import Checkout from "./pages/checkout.jsx";
 import Invoice from "./pages/invoice.jsx";
 import PendingComments from "./pages/pendingComments.jsx";
 import ManageGenres from "./pages/manageGenres.jsx";
+import ManagerReturns from "./pages/managerReturns.jsx";
 import NavBar from "./components/layout/navBar.jsx";
 import Footer from "./components/layout/footer.jsx";
 import SupportChatLauncher from "./components/layout/supportChatLauncher.jsx";
@@ -28,6 +29,7 @@ const managerPaths = new Set([
   "/manager/catalogue",
   "/manager/comments",
   "/manager/invoices",
+  "/manager/returns",
   "/manager/genres",
   "/manager/support",
 ]);
@@ -86,6 +88,7 @@ function renderPage(path) {
         {toolPath === "/manager/catalogue" && <ManageCatalogue />}
         {toolPath === "/manager/comments" && <PendingComments />}
         {toolPath === "/manager/invoices" && <ManagerInvoices />}
+        {toolPath === "/manager/returns" && <ManagerReturns />}
         {toolPath === "/manager/genres" && <ManageGenres />}
       </StaffPanel>
     );

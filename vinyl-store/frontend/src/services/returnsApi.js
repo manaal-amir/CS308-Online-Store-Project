@@ -1,4 +1,5 @@
-// Return requests (SCRUM-241): what can still be returned, asking for a return, and its status.
+// Return requests: what a customer can still return, asking for a return and its status
+// (SCRUM-241), and the sales manager reviewing the requests (SCRUM-243).
 import { authenticatedFetch } from "./authenticatedFetch.js";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
@@ -52,4 +53,14 @@ export function requestReturn(token, { orderItemId, quantity, reason }) {
     method: "POST",
     body: { orderItemId, quantity, ...(reason ? { reason } : {}) },
   });
+}
+
+// GET /api/returns?status=: the sales manager's queue (PENDING, APPROVED or REJECTED).
+export function getReturnRequests(token, status, signal) {
+  return requestReturns(`?status=${encodeURIComponent(status)}`, token, { signal });
+}
+
+// PATCH /api/returns/:id: the sales manager's decision, "APPROVED" or "REJECTED".
+export function reviewReturnRequest(token, id, status) {
+  return requestReturns(`/${encodeURIComponent(id)}`, token, { method: "PATCH", body: { status } });
 }
