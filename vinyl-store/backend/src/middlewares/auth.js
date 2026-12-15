@@ -1,40 +1,31 @@
-const jwt = require('jsonwebtoken');
-const { isTokenRevoked } = require('../modules/auth/tokenRevocation');
+const express = require('express');
+const router = express.Router();
+const multer = require('multer');
+const { authenticate, authorize } = require('../../middlewares/auth');
+const { validateChatAttachment, CHAT_UPLOAD_LIMITS } = require('../../middlewares/chatAttachment');
+const chatController = require('./chat.controller');
 
-async function authenticate(req, res, next) {
+const upload = multer({ storage: multer.memoryStorage(), limits: CHAT_UPLOAD_LIMITS });
+
+const optionalAuth = (req, res, next) => {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'No token provided' });
-  }
-  const token = header.split(' ')[1];
-  let user;
-  try {
-    user = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ error: 'Invalid token' });
-  }
-  if (!Number.isFinite(user?.exp)) {
-    return res.status(401).json({ error: 'Invalid token' });
-  }
-  try {
-    if (await isTokenRevoked(token)) {
-      return res.status(401).json({ error: 'Invalid token' });
-    }
-    req.user = user;
-    req.authToken = token;
-    next();
-  } catch (err) {
-    next(err);
-  }
-}
+  if (!header) return next();
+  return authenticate(req, res, next);
+};
 
-function authorize(...roles) {
-  return (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
-    next();
-  };
-}
+router.post('/', optionalAuth, chatController.start);
+router.get('/queue', authenticate, authorize('SUPPORT_AGENT'), chatController.queue);
+router.get('/active', authenticate, authorize('SUPPORT_AGENT'), chatController.active);
+router.patch('/:id/claim', authenticate, authorize('SUPPORT_AGENT'), chatController.claim);
+router.patch('/:id/close', authenticate, chatController.close);
 
-module.exports = { authenticate, authorize };
+// Upload: optionalAuth so guests can upload too (with guestToken in body or x-guest-token header)
+router.post(
+  '/:conversationId/attachments',
+  optionalAuth,
+  upload.single('file'),
+  validateChatAttachment,
+  chatController.uploadAttachment
+);
+
+module.exports = router;

@@ -20,6 +20,15 @@ async function queue(req, res, next) {
   }
 }
 
+async function active(req, res, next) {
+  try {
+    const conversations = await chatService.getActiveByAgent(req.user.id);
+    res.status(200).json(conversations);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function claim(req, res, next) {
   try {
     const conversation = await chatService.claimConversation(
@@ -52,19 +61,35 @@ async function uploadAttachment(req, res, next) {
     }
 
     const conversationId = Number(req.params.conversationId);
+    const guestToken = req.body.guestToken || req.headers['x-guest-token'];
+
+    // For guests, verify the guestToken matches the conversation
+    if (!req.user) {
+      const conversation = await prisma.chatConversation.findUnique({
+        where: { id: conversationId },
+        select: { guestToken: true },
+      });
+      if (!conversation || conversation.guestToken !== guestToken) {
+        return res.status(403).json({ error: 'Forbidden' });
+      }
+    }
+
     const url = await chatService.saveAttachment(
       conversationId,
-      req.user.id,
-      req.user.role,
+      req.user?.id ?? null,
+      req.user?.role || 'GUEST',
       { ...req.attachment, buffer: req.file.buffer }
     );
 
-    // Save the message so the other side actually receives the file
     const message = await prisma.chatMessage.create({
       data: {
         conversationId,
-        senderType: req.user.role === 'CUSTOMER' ? 'CUSTOMER' : 'AGENT',
-        senderId: req.user.id,
+        senderType: req.user
+          ? req.user.role === 'CUSTOMER'
+            ? 'CUSTOMER'
+            : 'AGENT'
+          : 'GUEST',
+        senderId: req.user?.id ?? null,
         attachmentUrl: url,
         attachmentType: req.attachment.mimeType,
       },
@@ -73,7 +98,7 @@ async function uploadAttachment(req, res, next) {
     const io = req.app.get('io');
     if (io) {
       io.to(`chat_${conversationId}`).emit('new_message', message);
-      if (req.user.role !== 'SUPPORT_AGENT') {
+      if (req.user?.role !== 'SUPPORT_AGENT') {
         io.to('agents').emit('chat_activity', { conversationId, message });
       }
     }
@@ -84,4 +109,4 @@ async function uploadAttachment(req, res, next) {
   }
 }
 
-module.exports = { start, queue, claim, close, uploadAttachment };
+module.exports = { start, queue, active, claim, close, uploadAttachment };
