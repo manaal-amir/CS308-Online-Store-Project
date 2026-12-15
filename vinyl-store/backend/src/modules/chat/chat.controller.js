@@ -48,6 +48,17 @@ async function close(req, res, next) {
       req.user.id,
       req.user.role
     );
+
+    // Notify everyone in the chat room that it has ended
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`chat_${conversation.id}`).emit('chat_closed', {
+        conversationId: conversation.id,
+        closedAt: conversation.closedAt,
+        closedBy: req.user.role === 'SUPPORT_AGENT' ? 'AGENT' : 'CUSTOMER',
+      });
+    }
+
     res.status(200).json(conversation);
   } catch (err) {
     next(err);
