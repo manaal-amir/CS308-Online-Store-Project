@@ -14,11 +14,9 @@ async function startConversation(user, guestToken) {
     throw httpError(403, 'Only customers can start a support chat');
   }
 
-  // Only search when there is a real identity (user or guestToken).
+  // Guest with no token: always create a fresh conversation.
   // Never search with guestToken: null, because logged-in customers also have null guestToken.
-  const identityFilter = user ? { customerId: user.id } : { guestToken: guestToken };
-  if (identityFilter.guestToken === null || identityFilter.guestToken === undefined) {
-    // Guest with no token: no existing chat can belong to them, so create a fresh one.
+  if (!user && !guestToken) {
     return prisma.chatConversation.create({
       data: {
         customerId: null,
@@ -28,6 +26,8 @@ async function startConversation(user, guestToken) {
       include: { messages: true },
     });
   }
+
+  const identityFilter = user ? { customerId: user.id } : { guestToken };
 
   const existing = await prisma.chatConversation.findFirst({
     where: {
@@ -39,11 +39,10 @@ async function startConversation(user, guestToken) {
 
   if (existing) return existing;
 
-  const newGuestToken = user ? null : (guestToken || crypto.randomUUID());
   return prisma.chatConversation.create({
     data: {
       customerId: user ? user.id : null,
-      guestToken: newGuestToken,
+      guestToken: user ? null : guestToken,
       status: 'WAITING',
     },
     include: { messages: true },
@@ -89,7 +88,12 @@ async function saveAttachment(conversationId, userId, role, attachment) {
   const conversation = await prisma.chatConversation.findUnique({ where: { id: conversationId } });
   if (!conversation) throw httpError(404, 'Conversation not found');
   if (conversation.status === 'CLOSED') throw httpError(409, 'This chat is closed');
-  if (role !== 'SUPPORT_AGENT' && conversation.customerId !== userId) {
+
+  const isOwner = userId != null && conversation.customerId === userId;
+  const isAgent = role === 'SUPPORT_AGENT';
+  const isGuest = role === 'GUEST' && conversation.guestToken != null;
+
+  if (!isOwner && !isAgent && !isGuest) {
     throw httpError(403, 'Forbidden');
   }
   if (!attachment?.buffer) throw httpError(400, 'No file content');
@@ -105,10 +109,22 @@ async function saveAttachment(conversationId, userId, role, attachment) {
   return url;
 }
 
+async function getActiveByAgent(agentId) {
+  return prisma.chatConversation.findMany({
+    where: { agentId, status: 'ACTIVE' },
+    orderBy: { createdAt: 'asc' },
+    include: {
+      customer: { select: { id: true, name: true, lastname: true, email: true } },
+      messages: { orderBy: { createdAt: 'asc' }, take: 50 },
+    },
+  });
+}
+
 module.exports = {
   startConversation,
   getQueue,
   claimConversation,
   closeConversation,
   saveAttachment,
+  getActiveByAgent,
 };
