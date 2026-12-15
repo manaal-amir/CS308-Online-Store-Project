@@ -117,6 +117,7 @@ button, input {
 }
 
 .nav-search-form {
+  border-radius: var(--vinyl-control-radius);
   position: relative;
   display: flex;
   flex: 0 1 300px;
@@ -132,9 +133,9 @@ button, input {
   min-width: 0;
 }
 
-.nav-search-field:focus-within {
-  outline: 1px solid var(--vinyl-burgundy);
-  outline-offset: -1px;
+.nav-search-form:focus-within {
+  outline: 2px solid var(--vinyl-cream);
+  outline-offset: 2px;
 }
 
 .nav-search-field input:focus-visible {
@@ -330,6 +331,7 @@ button, input {
 }
 
 .record-cover {
+  box-shadow: var(--vinyl-cover-shadow);
   position: relative;
   width: 100%;
   aspect-ratio: 300 / 285;
@@ -406,6 +408,34 @@ button, input {
   padding: 34px 0 46px;
 }
 
+.genre-heading,
+.genre-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.genre-heading {
+  justify-content: space-between;
+}
+
+.genre-arrows button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--vinyl-burgundy);
+  border-radius: 50%;
+  color: var(--vinyl-burgundy);
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.genre-arrows button:hover {
+  color: var(--vinyl-cream);
+  background: var(--vinyl-burgundy);
+}
+
 .genre-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -414,6 +444,7 @@ button, input {
 }
 
 .genre-tile {
+  border-radius: 5px;
   aspect-ratio: 1;
   position: relative;
   display: flex;
@@ -461,14 +492,24 @@ button, input {
 
 .genre-label h3 {
   color: #f3e8cc;
-  font-size: clamp(20px, 2.8vw, 36px);
+  font-size: clamp(18px, 2.35vw, 34px);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   line-height: 1;
   margin: 0;
-  white-space: nowrap;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
   text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
 }
 
 .genre-label p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.4;
   color: #f3e8cc;
   font-size: 12px;
   margin: 4px 0 0;
@@ -815,7 +856,7 @@ button, input {
   }
 
   .genre-label h3 {
-    font-size: 27px;
+    font-size: clamp(17px, 5.2vw, 24px);
   }
 
   .vinyl-footer {
@@ -853,3 +894,23 @@ button, input {
   pointer-events: none;
 }
 
+.vinyl-nav nav a,
+.vinyl-footer a,
+.genre-arrows button {
+  transition: color .18s ease, background-color .18s ease;
+}
+
+.record-card h3 {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.record-card p {
+  line-height: 1.45;
+}
+
+@media (min-width: 481px) and (max-width: 760px) {
+  .genre-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

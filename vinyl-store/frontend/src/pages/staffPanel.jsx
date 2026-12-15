@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import AgentChat from "../components/layout/agentChat.jsx";
-import { getAuthSession } from "../utils/authSession.js";
+import { getAuthSession, subscribeToAuthSession } from "../utils/authSession.js";
 import "../styles/orders.css";
 import "../styles/staffPanel.css";
 
@@ -26,7 +27,8 @@ export function getStaffLandingPath(role) {
 }
 
 export default function StaffPanel({ path, children }) {
-  const session = getAuthSession();
+  const [session, setSession] = useState(getAuthSession);
+  useEffect(() => subscribeToAuthSession(() => setSession(getAuthSession())), []);
   const panel = Object.hasOwn(staffRoles, session?.user?.role)
     ? staffRoles[session.user.role]
     : null;
@@ -63,7 +65,7 @@ export default function StaffPanel({ path, children }) {
               <p className="orders-state">Choose a tab to manage the store.</p>
             )}
             {currentTab === supportTab && (
-              <AgentChat key={session.token} token={session.token} />
+              <AgentChat key={session.token} token={session.token} agentId={session.user.id} />
             )}
             {currentTab && children}
             {!currentTab && path !== "/manager" && (

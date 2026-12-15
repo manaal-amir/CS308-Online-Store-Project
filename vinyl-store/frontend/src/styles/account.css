@@ -564,7 +564,7 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 15px;
   border: 0;
   background: var(--vinyl-burgundy);
@@ -666,8 +666,8 @@
 .auth-form-panel input:not([type="checkbox"]) {
   width: 100%;
   min-width: 0;
-  min-height: 32px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 9px 12px;
   border: 1px solid var(--vinyl-border);
   border-radius: 6px;
   outline: none;
@@ -684,6 +684,7 @@
 .settings-fields input:focus,
 .settings-fields textarea:focus,
 .auth-form-panel input:focus {
+  box-shadow: 0 0 0 2px var(--accent-bg);
   border-color: var(--vinyl-burgundy);
 }
 
@@ -898,7 +899,7 @@
 }
 
 .auth-form-panel input:not([type="checkbox"]) {
-  min-height: 35px;
+  min-height: 42px;
   background: var(--vinyl-background);
   border: 1px solid var(--vinyl-border);
   color: var(--vinyl-ink);

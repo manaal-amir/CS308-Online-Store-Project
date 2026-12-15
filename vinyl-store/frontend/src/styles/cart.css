@@ -79,6 +79,7 @@
 }
 
 .cart-summary {
+  border-radius: var(--vinyl-control-radius);
   padding: 28px;
   border: 1px solid var(--vinyl-border);
   background: var(--vinyl-surface);
@@ -134,7 +135,7 @@
   margin-top: 24px;
   padding: 15px 18px;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--vinyl-control-radius);
   background: #850c29;
   color: #fff;
   font: inherit;

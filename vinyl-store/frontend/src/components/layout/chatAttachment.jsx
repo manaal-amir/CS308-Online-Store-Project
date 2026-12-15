@@ -7,7 +7,7 @@ const limits = {
   "application/pdf": 10, "video/mp4": 25, "video/webm": 25,
 };
 
-export function AttachButton({ token, conversationId, disabled, onSent }) {
+export function AttachButton({ auth, conversationId, disabled, onSent, onClosed }) {
   const picker = useRef(null);
   const request = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -23,17 +23,20 @@ export function AttachButton({ token, conversationId, disabled, onSent }) {
     if (!file.size) return setError("The file is empty.");
     const limit = limits[file.type];
     if (file.size > limit * 1024 * 1024) return setError(`This file must be ${limit} MB or smaller.`);
-    if (!token) return setError("Guest chats cannot send files. Your file was not uploaded.");
 
     setError("");
     setBusy(true);
     const controller = new AbortController();
     request.current = controller;
     try {
-      const message = await uploadChatAttachment(token, conversationId, file, controller.signal);
+      const message = await uploadChatAttachment(auth, conversationId, file, controller.signal);
       if (!controller.signal.aborted) onSent(message);
     } catch (failure) {
       if (!controller.signal.aborted) {
+        if (failure.status === 409 && failure.message === "This chat is closed") {
+          onClosed();
+          return;
+        }
         setError(failure instanceof TypeError
           ? "Upload interrupted. Check the conversation before retrying."
           : failure.message);
@@ -52,7 +55,7 @@ export function AttachButton({ token, conversationId, disabled, onSent }) {
         <button type="button" disabled={disabled || busy} onClick={() => picker.current.click()}>
           {busy ? "Uploading…" : "Attach"}
         </button>
-        <small>{token ? "Images up to 5 MB · PDF 10 MB · Video 25 MB" : "Sending files requires a signed-in account."}</small>
+        <small>Images up to 5 MB · PDF 10 MB · Video 25 MB</small>
       </div>
       {error && <p role="alert">{error}</p>}
     </>

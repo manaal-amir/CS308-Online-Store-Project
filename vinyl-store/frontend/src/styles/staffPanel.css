@@ -45,3 +45,20 @@
   outline: 2px solid var(--vinyl-burgundy);
   outline-offset: 2px;
 }
+
+.invoice-filter :is(input, button),
+.invoice-open-button,
+.delivery-status-select,
+.delivery-filters button {
+  min-height: 40px;
+  border-radius: var(--vinyl-control-radius);
+}
+
+:is(.invoice-table, .delivery-table) tbody tr:hover,
+:is(.invoice-table, .delivery-table) tbody tr:focus-within {
+  background: var(--accent-bg);
+}
+
+:is(.invoice-table, .delivery-table) th {
+  white-space: nowrap;
+}
