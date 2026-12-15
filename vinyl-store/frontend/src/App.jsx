@@ -21,6 +21,7 @@ import ManageGenres from "./pages/manageGenres.jsx";
 import NavBar from "./components/layout/navBar.jsx";
 import Footer from "./components/layout/footer.jsx";
 import SupportChatLauncher from "./components/layout/supportChatLauncher.jsx";
+import ManagerPrices from "./pages/managerPrices.jsx";
 
 const managerPaths = new Set([
   "/manager",
@@ -29,6 +30,7 @@ const managerPaths = new Set([
   "/manager/comments",
   "/manager/invoices",
   "/manager/genres",
+  "/manager/prices",
 ]);
 
 function App() {
@@ -86,6 +88,7 @@ function renderPage(path) {
         {toolPath === "/manager/comments" && <PendingComments />}
         {toolPath === "/manager/invoices" && <ManagerInvoices />}
         {toolPath === "/manager/genres" && <ManageGenres />}
+        {toolPath === "/manager/prices" && <ManagerPrices />}
       </StaffPanel>
     );
   }
