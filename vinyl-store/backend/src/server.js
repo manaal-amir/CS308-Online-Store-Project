@@ -4,6 +4,7 @@ const { Server } = require('socket.io');
 const app = require('./app');
 const prisma = require('./config/prisma');
 const initChatSocket = require('./modules/chat/chat.socket');
+const { getKey } = require('./config/encryption');
 
 const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
@@ -21,6 +22,8 @@ app.set('io', io);
 initChatSocket(io);
 
 async function main() {
+  //stop at startup, not at the first checkout, if the encryption key is missing
+  getKey();
   await prisma.$connect();
   server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
