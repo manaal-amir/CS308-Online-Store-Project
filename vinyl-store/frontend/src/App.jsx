@@ -22,6 +22,7 @@ import ManagerReturns from "./pages/managerReturns.jsx";
 import NavBar from "./components/layout/navBar.jsx";
 import Footer from "./components/layout/footer.jsx";
 import SupportChatLauncher from "./components/layout/supportChatLauncher.jsx";
+import ManagerRevenue from "./pages/managerRevenue.jsx";
 
 const managerPaths = new Set([
   "/manager",
@@ -32,6 +33,7 @@ const managerPaths = new Set([
   "/manager/returns",
   "/manager/genres",
   "/manager/support",
+  "/manager/revenue",
 ]);
 
 function App() {
@@ -90,6 +92,7 @@ function renderPage(path) {
         {toolPath === "/manager/invoices" && <ManagerInvoices />}
         {toolPath === "/manager/returns" && <ManagerReturns />}
         {toolPath === "/manager/genres" && <ManageGenres />}
+        {toolPath === "/manager/revenue" && <ManagerRevenue />}
       </StaffPanel>
     );
   }
