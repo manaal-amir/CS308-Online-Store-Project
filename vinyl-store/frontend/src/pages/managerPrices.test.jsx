@@ -1,16 +1,25 @@
 
 import React from "react";
-import { beforeEach, afterEach, describe, expect, test, vi } from "vitest";
+import {
+  beforeEach,
+  afterEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest";
 import {
   cleanup,
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 
 import ManagerPrices from "./managerPrices.jsx";
 import { getProducts } from "../services/api.js";
 import { getAuthSession } from "../utils/authSession.js";
+import { updateManagerProductPrice } from "../services/managerPricesApi.js";
 
 vi.mock("../services/api.js", () => ({
   getProducts: vi.fn(),
@@ -18,6 +27,10 @@ vi.mock("../services/api.js", () => ({
 
 vi.mock("../utils/authSession.js", () => ({
   getAuthSession: vi.fn(),
+}));
+
+vi.mock("../services/managerPricesApi.js", () => ({
+  updateManagerProductPrice: vi.fn(),
 }));
 
 const products = [
@@ -53,10 +66,10 @@ afterEach(() => {
 });
 
 describe("SCRUM-234 Sales Manager Prices page", () => {
-  test("only sales managers can access the page", () => {
+  test("blocks non-sales-manager users", () => {
     getAuthSession.mockReturnValue({
-      token: "customer-token",
-      user: { id: 2, role: "CUSTOMER" },
+      token: "product-manager-token",
+      user: { id: 2, role: "PRODUCT_MANAGER" },
     });
 
     render(<ManagerPrices />);
@@ -68,16 +81,15 @@ describe("SCRUM-234 Sales Manager Prices page", () => {
     expect(getProducts).not.toHaveBeenCalled();
   });
 
-  test("loads real product data from the catalogue API", async () => {
+  test("loads products from the catalogue API", async () => {
     render(<ManagerPrices />);
 
     expect(await screen.findByText("Jazz Nights")).toBeTruthy();
     expect(screen.getByText("Rock Classics")).toBeTruthy();
-
     expect(getProducts).toHaveBeenCalledTimes(1);
   });
 
-  test("filters products using the search field", async () => {
+  test("searches products by artist", async () => {
     render(<ManagerPrices />);
 
     await screen.findByText("Jazz Nights");
@@ -93,7 +105,7 @@ describe("SCRUM-234 Sales Manager Prices page", () => {
     expect(screen.queryByText("Jazz Nights")).toBeNull();
   });
 
-  test("allows editing a draft but does not fake saving", async () => {
+  test("rejects invalid prices before sending an API request", async () => {
     render(<ManagerPrices />);
 
     await screen.findByText("Jazz Nights");
@@ -104,40 +116,148 @@ describe("SCRUM-234 Sales Manager Prices page", () => {
       })
     );
 
-    const input = screen.getByRole("textbox", {
-      name: "New price for Jazz Nights",
-    });
-
-    fireEvent.change(input, {
-      target: { value: "1500.50" },
-    });
-
-    expect(input.value).toBe("1500.50");
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "New price for Jazz Nights",
+      }),
+      { target: { value: "-5" } }
+    );
 
     expect(
       screen.getByRole("button", {
-        name: "Save price (backend pending)",
+        name: "Save price",
       }).disabled
     ).toBe(true);
 
-    fireEvent.change(input, {
-      target: { value: "-5" },
+    expect(updateManagerProductPrice).not.toHaveBeenCalled();
+  });
+
+  test("saves a valid price using the authenticated API", async () => {
+    updateManagerProductPrice.mockResolvedValue({
+      id: 1,
+      price: 1500.5,
+      discountRemoved: false,
     });
 
-    expect(
-      screen.getByRole("alert").textContent
-    ).toContain("Enter a price");
+    render(<ManagerPrices />);
+    await screen.findByText("Jazz Nights");
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Cancel",
+        name: "Edit price for Jazz Nights",
+      })
+    );
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "New price for Jazz Nights",
+      }),
+      { target: { value: "1500.50" } }
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Save price",
+      })
+    );
+
+    await waitFor(() => {
+      expect(updateManagerProductPrice).toHaveBeenCalledWith(
+        "test-token",
+        1,
+        1500.5
+      );
+    });
+
+    expect(
+      await screen.findByText("Price updated successfully.")
+    ).toBeTruthy();
+
+    expect(screen.getByText(/1\.500,50/)).toBeTruthy();
+  });
+
+  test("shows an error and keeps the editor open if saving fails", async () => {
+    updateManagerProductPrice.mockRejectedValue(
+      new Error("Price change rejected")
+    );
+
+    render(<ManagerPrices />);
+    await screen.findByText("Jazz Nights");
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Edit price for Jazz Nights",
+      })
+    );
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "New price for Jazz Nights",
+      }),
+      { target: { value: "1550" } }
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Save price",
       })
     );
 
     expect(
-      screen.queryByRole("button", {
-        name: "Save price (backend pending)",
+      await screen.findByText("Price change rejected")
+    ).toBeTruthy();
+
+    expect(
+      screen.getByRole("textbox", {
+        name: "New price for Jazz Nights",
+      }).value
+    ).toBe("1550");
+  });
+
+  test("explains when changing a price removes a discount", async () => {
+    getProducts.mockResolvedValue([
+      {
+        ...products[0],
+        originalPrice: 2000,
+      },
+    ]);
+
+    updateManagerProductPrice.mockResolvedValue({
+      id: 1,
+      price: 1600,
+      discountRemoved: true,
+    });
+
+    render(<ManagerPrices />);
+    await screen.findByText("Jazz Nights");
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Edit price for Jazz Nights",
       })
-    ).toBeNull();
+    );
+
+    expect(
+      screen.getByText(/Setting a new price removes the existing discount/)
+    ).toBeTruthy();
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "New price for Jazz Nights",
+      }),
+      { target: { value: "1600" } }
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Save price",
+      })
+    );
+
+    expect(
+      await screen.findByText(
+        /The existing discount was removed/
+      )
+    ).toBeTruthy();
   });
 });

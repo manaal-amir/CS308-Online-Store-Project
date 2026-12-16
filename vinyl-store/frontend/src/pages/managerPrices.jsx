@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { getProducts } from "../services/api.js";
+import { updateManagerProductPrice } from "../services/managerPricesApi.js";
 import { getAuthSession } from "../utils/authSession.js";
 import "../styles/managerPrices.css";
 
@@ -18,8 +19,12 @@ export default function ManagerPrices() {
   const [loading, setLoading] = useState(isSalesManager);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+
   const [editingId, setEditingId] = useState(null);
   const [draftPrice, setDraftPrice] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
 
   useEffect(() => {
     if (!isSalesManager) return;
@@ -46,6 +51,71 @@ export default function ManagerPrices() {
     return () => controller.abort();
   }, [isSalesManager]);
 
+  const validPrice =
+    /^\d+(\.\d{1,2})?$/.test(draftPrice) &&
+    Number(draftPrice) >= 0.01 &&
+    Number(draftPrice) <= 99999999.99;
+
+  function startEditing(product) {
+    if (saving) return;
+
+    setEditingId(product.id);
+    setDraftPrice(String(product.price));
+    setSaveError("");
+    setSaveMessage("");
+  }
+
+  function cancelEditing() {
+    if (saving) return;
+
+    setEditingId(null);
+    setDraftPrice("");
+    setSaveError("");
+  }
+
+  async function savePrice(product) {
+    if (!validPrice || saving || editingId !== product.id) {
+      return;
+    }
+
+    setSaving(true);
+    setSaveError("");
+    setSaveMessage("");
+
+    try {
+      const result = await updateManagerProductPrice(
+        session.token,
+        product.id,
+        Number(draftPrice)
+      );
+
+      setProducts((currentProducts) =>
+        currentProducts.map((item) =>
+          item.id === product.id
+            ? {
+                ...item,
+                price: Number(result.price),
+                originalPrice: null,
+              }
+            : item
+        )
+      );
+
+      setEditingId(null);
+      setDraftPrice("");
+
+      setSaveMessage(
+        result.discountRemoved
+          ? "Price updated successfully. The existing discount was removed."
+          : "Price updated successfully."
+      );
+    } catch (err) {
+      setSaveError(err.message || "Could not save the new price.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (!isSalesManager) {
     return (
       <p role="alert">
@@ -56,26 +126,19 @@ export default function ManagerPrices() {
 
   const filteredProducts = products.filter((product) => {
     const term = search.toLowerCase().trim();
+
     const artist =
       typeof product.artist === "object"
         ? product.artist?.name
         : product.artist;
 
-    return [product.name, product.model, artist]
-      .some((value) =>
-        String(value ?? "").toLowerCase().includes(term)
-      );
+    return [product.name, product.model, artist].some(
+      (value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(term)
+    );
   });
-
-  const validPrice =
-    /^\d+(\.\d{1,2})?$/.test(draftPrice) &&
-    Number(draftPrice) >= 0.01 &&
-    Number(draftPrice) <= 99999999.99;
-
-  function startEditing(product) {
-    setEditingId(product.id);
-    setDraftPrice(String(product.price));
-  }
 
   return (
     <section className="manager-prices">
@@ -83,15 +146,22 @@ export default function ManagerPrices() {
         <div>
           <h1>Product Prices</h1>
           <p>
-            View product prices and prepare price adjustments.
+            View and update record prices.
           </p>
         </div>
       </header>
 
-      <p className="manager-prices-info" role="status">
-        Price updates are awaiting the Sales Manager backend.
-        Draft changes are not saved.
-      </p>
+      {saveMessage && (
+        <p role="status" className="manager-prices-info">
+          {saveMessage}
+        </p>
+      )}
+
+      {saveError && (
+        <p role="alert" className="manager-prices-info">
+          {saveError}
+        </p>
+      )}
 
       <label className="manager-prices-search">
         Search products
@@ -106,7 +176,9 @@ export default function ManagerPrices() {
       {loading && <p>Loading products...</p>}
 
       {error && (
-        <p role="alert">Could not load products: {error}</p>
+        <p role="alert">
+          Could not load products: {error}
+        </p>
       )}
 
       {!loading && !error && (
@@ -140,11 +212,19 @@ export default function ManagerPrices() {
                             type="text"
                             inputMode="decimal"
                             value={draftPrice}
+                            disabled={saving}
                             onChange={(event) =>
                               setDraftPrice(event.target.value)
                             }
                           />
                         </label>
+
+                        {product.originalPrice != null && (
+                          <small>
+                            Setting a new price removes the
+                            existing discount.
+                          </small>
+                        )}
 
                         {!validPrice && (
                           <small role="alert">
@@ -154,13 +234,18 @@ export default function ManagerPrices() {
                           </small>
                         )}
 
-                        <button type="button" disabled>
-                          Save price (backend pending)
+                        <button
+                          type="button"
+                          disabled={!validPrice || saving}
+                          onClick={() => savePrice(product)}
+                        >
+                          {saving ? "Saving..." : "Save price"}
                         </button>
 
                         <button
                           type="button"
-                          onClick={() => setEditingId(null)}
+                          disabled={saving}
+                          onClick={cancelEditing}
                         >
                           Cancel
                         </button>
@@ -168,6 +253,7 @@ export default function ManagerPrices() {
                     ) : (
                       <button
                         type="button"
+                        disabled={saving}
                         onClick={() => startEditing(product)}
                         aria-label={`Edit price for ${product.name}`}
                       >
