@@ -22,6 +22,7 @@ import ManagerReturns from "./pages/managerReturns.jsx";
 import NavBar from "./components/layout/navBar.jsx";
 import Footer from "./components/layout/footer.jsx";
 import SupportChatLauncher from "./components/layout/supportChatLauncher.jsx";
+import ManagerDashboard from "./pages/managerDashboard.jsx";
 
 const managerPaths = new Set([
   "/manager",
@@ -84,6 +85,9 @@ function renderPage(path) {
       : path;
     return (
       <StaffPanel path={toolPath}>
+        {toolPath === "/manager" && (
+          <ManagerDashboard availablePaths={[...managerPaths]} />
+        )}
         {toolPath === "/manager/deliveries" && <Deliveries embedded />}
         {toolPath === "/manager/catalogue" && <ManageCatalogue />}
         {toolPath === "/manager/comments" && <PendingComments />}

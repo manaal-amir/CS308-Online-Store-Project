@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Children, useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import AgentChat from "../components/layout/agentChat.jsx";
@@ -12,13 +12,15 @@ const returnsTab = { href: "/manager/returns", label: "Returns" };
 const supportTab = { href: "/manager/support", label: "Support chats" };
 
 const staffRoles = {
-  PRODUCT_MANAGER: { title: "Product management", tabs: [
-    { href: "/manager/deliveries", label: "Deliveries" },
-    { href: "/manager/catalogue", label: "Catalogue" },
-    { href: "/manager/comments", label: "Comments" },
-    invoicesTab,
-    { href: "/manager/genres", label: "Genres" },
-  ] },
+  PRODUCT_MANAGER: {
+    title: "Product management", tabs: [
+      { href: "/manager/deliveries", label: "Deliveries" },
+      { href: "/manager/catalogue", label: "Catalogue" },
+      { href: "/manager/comments", label: "Comments" },
+      invoicesTab,
+      { href: "/manager/genres", label: "Genres" },
+    ]
+  },
   SALES_MANAGER: { title: "Sales management", tabs: [overviewTab, invoicesTab, returnsTab] },
   SUPPORT_AGENT: { title: "Customer support", tabs: [supportTab] },
 };
@@ -62,9 +64,12 @@ export default function StaffPanel({ path, children }) {
                 </nav>
               )}
             </header>
-            {currentTab === overviewTab && (
-              <p className="orders-state">Choose a tab to manage the store.</p>
-            )}
+            {currentTab === overviewTab &&
+              Children.toArray(children).length === 0 && (
+                <p className="orders-state">
+                  Choose a tab to manage the store.
+                </p>
+              )}
             {currentTab === supportTab && (
               <AgentChat key={session.token} token={session.token} agentId={session.user.id} />
             )}
