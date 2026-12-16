@@ -127,6 +127,32 @@ async function updateStock(id, quantity) {
   }
 }
 
+//Sets the price of one record (requirement 11). The price given is what customers pay from now on,
+//so a running discount ends here, otherwise the manager's price would not be the one shown.
+//Past orders are not touched, each order item keeps the unitPrice saved at checkout.
+async function updatePrice(id, price) {
+  return prisma.$transaction(async (tx) => {
+    const product = await tx.product.findUnique({
+      where: { id, isHidden: false },
+      select: { originalPrice: true },
+    });
+    //a removed record counts as not found
+    if (!product) {
+      const notFound = new Error('Product not found');
+      notFound.status = 404;
+      throw notFound;
+    }
+
+    await tx.product.update({
+      where: { id },
+      data: { price, originalPrice: null, discounts: { set: [] } },
+      select: { id: true },
+    });
+
+    return { id, price, discountRemoved: product.originalPrice !== null };
+  });
+}
+
 //Dropdown choices for the catalogue form, each list as { id, name } sorted by name.
 async function getProductOptions() {
   const pick = { select: { id: true, name: true }, orderBy: { name: 'asc' } };
@@ -210,6 +236,7 @@ module.exports = {
   getProducts,
   getProductById,
   updateStock,
+  updatePrice,
   getProductOptions,
   createProduct,
   removeProduct,

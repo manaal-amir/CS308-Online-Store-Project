@@ -30,6 +30,14 @@ const stockRules = {
   },
 };
 
+//same limits as the price of a new record: above 0, at most 2 decimals
+const priceRules = {
+  ...idRule,
+  body: {
+    price: { required: true, type: 'number', min: 0.01, max: 99999999.99, maxDecimals: 2 },
+  },
+};
+
 //biggest number an Int column in the database can store
 const MAX_INT = 2147483647;
 
@@ -96,6 +104,15 @@ router.patch(
   authorize('PRODUCT_MANAGER'),
   validate(stockRules),
   productController.updateStock
+);
+
+//only sales managers can set prices (requirement 11)
+router.patch(
+  '/:id/price',
+  authenticate,
+  authorize('SALES_MANAGER'),
+  validate(priceRules),
+  productController.updatePrice
 );
 
 //only product managers can remove records, the auth is on this route only so the catalog stays public

@@ -22,7 +22,7 @@
 .vinyl-button,
 .cart-empty a {
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--vinyl-control-radius);
   background: var(--vinyl-burgundy);
   color: var(--vinyl-cream);
   cursor: pointer;
@@ -34,7 +34,7 @@
 .account-primary-button:hover:not(:disabled),
 .vinyl-button:hover,
 .cart-empty a:hover {
-  background: #5E091F;
+  background: var(--vinyl-burgundy-hover);
   transform: translateY(-1px);
 }
 
@@ -66,4 +66,34 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.7;
+}
+
+.cart-checkout-button,
+.checkout-submit,
+.product-quantity-control button,
+.staff-panel-tabs a,
+.delivery-filters button,
+.invoice-filter button,
+.invoice-open-button {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.product-quantity-control button:hover:not(:disabled),
+.invoice-open-button:hover:not(:disabled) {
+  border-color: var(--vinyl-burgundy);
+}
+
+.checkout-summary-total,
+.cart-summary-total,
+.order-row-total,
+.invoice-table-amount,
+.delivery-table {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-site :is(button, a, img),
+  .support-chat button {
+    transition: none;
+  }
 }

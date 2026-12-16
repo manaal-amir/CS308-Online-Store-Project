@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import useStorefrontCatalogue from "../hooks/useStorefrontCatalogue.js";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import Hero from "../components/home/hero.jsx";
@@ -10,6 +11,8 @@ import NewsLetter from "../components/home/newsLetter.jsx";
 import "../styles/home.css";
 
 export default function Home() {
+  const { records, genres, status, retry } = useStorefrontCatalogue();
+
   useEffect(() => {
     function scrollToSection() {
       const { hash } = window.location;
@@ -29,8 +32,8 @@ export default function Home() {
 
       <main>
         <Hero />
-        <FeaturedRecords />
-        <ShopByGenre />
+        <FeaturedRecords products={records} status={status} onRetry={retry} />
+        <ShopByGenre genres={genres} status={status} />
         <AboutPreview />
         <NewsLetter />
       </main>

@@ -24,7 +24,7 @@
 }
 
 .checkout-heading h1 {
-  font-family: Georgia, serif;
+  font-family: var(--heading);
   font-size: clamp(38px, 5vw, 58px);
   font-weight: 400;
   margin: 12px 0;
@@ -50,13 +50,14 @@
 }
 
 .checkout-card {
+  border-radius: var(--vinyl-control-radius);
   background: #e9d3aa;
   border: 1px solid #bfa476;
   padding: 30px;
 }
 
 .checkout-card h2 {
-  font-family: Georgia, serif;
+  font-family: var(--heading);
   font-size: 26px;
   font-weight: 400;
   margin: 0 0 8px;
@@ -88,7 +89,7 @@
   padding: 13px 14px;
   background: #fffaf0;
   border: 1px solid #bda77f;
-  border-radius: 2px;
+  border-radius: var(--vinyl-control-radius);
   color: #352719;
   font: inherit;
   font-size: 14px;
@@ -128,7 +129,7 @@
   background: #850c29;
   color: white;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--vinyl-control-radius);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -155,6 +156,7 @@
   }
 
   .checkout-card {
+  border-radius: var(--vinyl-control-radius);
     padding: 22px;
   }
 

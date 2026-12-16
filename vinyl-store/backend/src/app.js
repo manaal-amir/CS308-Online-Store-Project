@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./modules/auth/auth.routes');
 const cartRoutes = require('./modules/cart/cart.routes');
 const productRoutes = require('./modules/products/product.routes');
+const discountRoutes = require('./modules/discounts/discount.routes');
 const errorHandler = require('./middlewares/errorHandler');
 const notFound = require('./middlewares/notFound');
 const invoiceRoutes = require('./modules/invoices/invoice.routes');
@@ -16,6 +17,7 @@ const genreRoutes = require('./modules/genres/genre.routes');
 const chatRoutes = require('./modules/chat/chat.routes');
 const path = require('path');
 const returnRoutes = require('./modules/returns/returns.routes');
+const reportRoutes = require('./modules/reports/report.routes');
 
 const app = express();
 
@@ -45,6 +47,8 @@ app.use('/api/products/:id', productReviewRoutes);
 app.use('/api/comments', commentRoutes);
 //cart routes, only for logged in customers
 app.use('/api/cart', cartRoutes);
+//discounts on records, only for sales managers
+app.use('/api/discounts', discountRoutes);
 //order routes: checkout, cancel, history and status updates
 app.use('/api/orders', orderRoutes);
 //delivery list, only for product managers
@@ -59,6 +63,8 @@ app.use('/api/genres', genreRoutes);
 app.use('/api/returns', returnRoutes);
 
 app.use('/api/chat', chatRoutes);
+//revenue and profit reports, only for sales managers
+app.use('/api/reports', reportRoutes);
 
 
 //any request that didn't match a route above becomes a 404

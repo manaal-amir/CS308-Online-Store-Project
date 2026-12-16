@@ -15,11 +15,14 @@ const optionalAuth = (req, res, next) => {
 
 router.post('/', optionalAuth, chatController.start);
 router.get('/queue', authenticate, authorize('SUPPORT_AGENT'), chatController.queue);
+router.get('/active', authenticate, authorize('SUPPORT_AGENT'), chatController.active);
 router.patch('/:id/claim', authenticate, authorize('SUPPORT_AGENT'), chatController.claim);
 router.patch('/:id/close', authenticate, chatController.close);
+
+// Upload: optionalAuth so guests can upload too (with guestToken in body or x-guest-token header)
 router.post(
   '/:conversationId/attachments',
-  authenticate,
+  optionalAuth,
   upload.single('file'),
   validateChatAttachment,
   chatController.uploadAttachment

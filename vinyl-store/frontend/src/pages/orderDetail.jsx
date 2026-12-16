@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { StatusBadge } from "./orders.jsx";
+import ReturnSection from "../components/returns/returnSection.jsx";
 import { cancelOrder, getOrder } from "../services/ordersApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
 import { formatOrderDate } from "../utils/orderStatus.js";
@@ -141,6 +142,10 @@ export function OrderDetails({
           <dd>{displayValue(order.cardLast4)}</dd>
         </div>
       </dl>
+
+      {order.status === "DELIVERED" && token && (
+        <ReturnSection orderId={order.id} token={token} />
+      )}
     </article>
   );
 }

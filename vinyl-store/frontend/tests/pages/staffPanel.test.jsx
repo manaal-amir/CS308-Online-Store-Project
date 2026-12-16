@@ -1,7 +1,11 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import App from "../../src/App.jsx";
 import { saveAuthSession } from "../../src/utils/authSession.js";
+
+vi.mock("socket.io-client", () => ({
+  io: () => ({ on() {}, off() {}, connect() {}, disconnect() {} }),
+}));
 
 function openManagerPage(path, role) {
   window.history.replaceState(null, "", path);
@@ -61,11 +65,62 @@ test("sales managers keep their Overview and Invoices tabs", () => {
   expect(menu.getByRole("link", { name: "Invoices" })).toHaveAttribute("href", "/manager/invoices");
 });
 
-test("support agents see an availability message without an empty menu", () => {
-  openManagerPage("/manager", "SUPPORT_AGENT");
-  expect(screen.getByRole("heading", { name: "Customer support" })).toBeVisible();
-  expect(screen.queryByRole("navigation", { name: /staff menu/i })).toBeNull();
-  expect(screen.getByText("Support tools are not available yet.")).toBeVisible();
+test.each(["/manager", "/manager/support", "/manager/support/"])("agents reach the queue at %s", async (path) => {
+  const request = vi.fn(async () => Response.json([]));
+  vi.stubGlobal("fetch", request);
+  openManagerPage(path, "SUPPORT_AGENT");
+  const tab = screen.getByRole("link", { name: "Support chats" });
+  expect(tab).toHaveAttribute("href", "/manager/support");
+  expect(tab).toHaveAttribute("aria-current", "page");
+  expect(screen.getByText(/Loading waiting chats/)).toBeVisible();
+  expect(await screen.findByText("No waiting chats.")).toBeVisible();
+  expect(request).toHaveBeenCalledWith("/api/chat/queue", expect.objectContaining({
+    headers: { Authorization: "Bearer staff-token" },
+  }));
+  expect(request).toHaveBeenCalledWith("/api/chat/active", expect.objectContaining({
+    headers: { Authorization: "Bearer staff-token" },
+  }));
+});
+
+test.each([null, "CUSTOMER", "SALES_MANAGER", "PRODUCT_MANAGER", "UNKNOWN"])(
+  "does not load support chats for %s", (role) => {
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    openManagerPage("/manager/support", role);
+    const main = within(screen.getByRole("main"));
+    expect(main.queryByRole("region", { name: "Chat queue" })).toBeNull();
+    if (role) expect(main.getByRole("alert")).toBeVisible();
+    else expect(main.getByRole("link", { name: "Sign in" })).toBeVisible();
+    expect(request).not.toHaveBeenCalled();
+  },
+);
+
+test("agents can retry the queue and recover from a competing claim", async () => {
+  const request = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json([]))
+    .mockResolvedValueOnce(Response.json([
+      { id: 8, customer: { name: "Sam", lastname: "Lee" }, messages: [{ senderType: "CUSTOMER", content: "Order help" }] },
+      { id: 9, customer: null, messages: [{ senderType: "GUEST", attachmentUrl: "/uploads/9/file.pdf" }] },
+    ]))
+    .mockResolvedValueOnce(Response.json([]))
+    .mockResolvedValueOnce(Response.json({ error: "Chat is already claimed or closed" }, { status: 409 }))
+    .mockRejectedValueOnce(new TypeError("Network error"));
+  vi.stubGlobal("fetch", request);
+  openManagerPage("/manager/support", "SUPPORT_AGENT");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not load");
+  fireEvent.click(screen.getByRole("button", { name: "Refresh queue" }));
+  expect(await screen.findByText(/Sam Lee/)).toBeVisible();
+  expect(screen.getByText("Order help")).toBeVisible();
+  expect(screen.getByText("Attachment")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Claim chat #8" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("already claimed");
+  expect(screen.queryByText("Order help")).toBeNull();
+  const remaining = screen.getByRole("button", { name: "Claim chat #9" });
+  fireEvent.click(remaining);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not claim");
+  expect(remaining).toBeEnabled();
+  expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
 });
 
 describe.each([

@@ -14,6 +14,27 @@ function getGuestToken() {
   return token;
 }
 
+export function getChatQueue(token, signal) {
+  return chatRequest(token, "queue", { signal });
+}
+
+export function getActiveChats(token) {
+  return chatRequest(token, "active");
+}
+
+export function claimChat(token, id) {
+  return chatRequest(token, `${id}/claim`, { method: "PATCH" });
+}
+
+export async function closeChat(token, id) {
+  const chat = await chatRequest(token, `${id}/close`, { method: "PATCH" });
+  if (chat.id !== id || chat.status !== "CLOSED") throw new Error("Could not confirm that the chat ended.");
+}
+
+export function releaseClosedGuestToken(guestToken) {
+  if (guestToken && sessionStorage.getItem(guestKey) === guestToken) sessionStorage.removeItem(guestKey);
+}
+
 export async function startSupportChat(token) {
   const auth = token ? { token } : { guestToken: getGuestToken() };
   const key = token ? `customer:${token}` : `guest:${auth.guestToken}`;
@@ -42,6 +63,34 @@ export async function startSupportChat(token) {
   return starting.get(key);
 }
 
+export async function uploadChatAttachment({ token, guestToken }, id, file, signal) {
+  const body = new FormData();
+  body.append("file", file);
+  if (!token) {
+    if (!guestToken) throw new Error("Guest session unavailable. Reopen chat to try again.");
+    body.append("guestToken", guestToken);
+  }
+  const { message } = await chatRequest(token, `${id}/attachments`, { method: "POST", body, signal });
+  if (message?.id == null || message.conversationId !== id || !message.attachmentUrl) {
+    throw new Error("Upload could not be confirmed. Check the conversation before retrying.");
+  }
+  return message;
+}
+
 export function createSupportChatSocket(auth) {
   return io(API_BASE_URL || undefined, { auth, autoConnect: false });
+}
+
+async function chatRequest(token, path, options = {}) {
+  const response = await authenticatedFetch(`${API_BASE_URL}/api/chat/${path}`, token, {
+    ...options,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const error = new Error(data?.error || "Chat request failed. Please try again.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
 }

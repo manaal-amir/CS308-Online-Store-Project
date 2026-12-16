@@ -8,6 +8,11 @@ import { getAuthSession, saveAuthSession } from "../utils/authSession.js";
 import { formatPrice } from "../utils/productFormat.js";
 
 vi.mock("../services/ordersApi.js", () => ({ getOrders: vi.fn() }));
+vi.mock("../services/returnsApi.js", () => ({
+  getMyReturns: vi.fn(() => new Promise(() => {})),
+  getReturnOptions: vi.fn(() => new Promise(() => {})),
+  requestReturn: vi.fn(),
+}));
 vi.mock("../components/layout/navBar.jsx", () => ({ default: () => <nav /> }));
 vi.mock("../components/layout/footer.jsx", () => ({ default: () => <footer /> }));
 
