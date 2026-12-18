@@ -59,7 +59,7 @@ describe('popularity sort', () => {
     const products = await productService.getProducts({ sort: 'popularity' });
 
     expect(products).toEqual([
-      { id: 1, name: 'A', price: 1450.5, averageRating: null, ratingCount: 0 },
+      { id: 1, name: 'A', price: 1450.5, originalPrice: null, averageRating: null, ratingCount: 0 },
     ]);
   });
 
