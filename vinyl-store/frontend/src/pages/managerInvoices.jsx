@@ -4,26 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getInvoices } from "../services/invoicesApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
 import { formatPrice } from "../utils/productFormat.js";
-import { customerName, formatIssuedDate } from "../utils/invoiceFormat.js";
+import {
+  customerName,
+  formatIssuedDate,
+  sumInvoiceTotals,
+  validateRange,
+} from "../utils/invoiceFormat.js";
 import InvoicePrintView from "../components/invoices/invoicePrintView.jsx";
 import "../styles/managerInvoices.css";
-
-// Adds up the totals in whole kuruş so decimals never drift (0.1 + 0.2 problems).
-export function sumInvoiceTotals(invoices) {
-  const cents = invoices.reduce(
-    (sum, invoice) => sum + Math.round(Number(invoice.totalAmount || 0) * 100),
-    0,
-  );
-  return cents / 100;
-}
-
-export { customerName, formatIssuedDate };
-
-// Returns an error message when the range makes no sense, otherwise "".
-export function validateRange(from, to) {
-  if (from && to && from > to) return "The start date must be on or before the end date.";
-  return "";
-}
 
 export function InvoiceTable({ invoices, onOpen }) {
   return (

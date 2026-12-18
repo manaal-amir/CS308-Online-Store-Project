@@ -81,10 +81,8 @@ export default function ManagerDashboard({
   useEffect(() => {
     if (!isSalesManager) return;
 
+    //the first load starts from these values, a retry resets them where it is clicked
     const controller = new AbortController();
-
-    setLoading(true);
-    setError("");
 
     getSalesDashboardSummary(
       session.token,
@@ -164,7 +162,11 @@ export default function ManagerDashboard({
 
           <button
             type="button"
-            onClick={() => setRetryCount((count) => count + 1)}
+            onClick={() => {
+              setLoading(true);
+              setError("");
+              setRetryCount((count) => count + 1);
+            }}
           >
             Try again
           </button>

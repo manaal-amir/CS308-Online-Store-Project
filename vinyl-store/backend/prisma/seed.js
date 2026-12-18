@@ -19,45 +19,53 @@ async function main() {
   }
 
   // ------Genres--------
-    const genres = [
-    { name: "Jazz", 
-        description: `Jazz is a genre built on improvisation, where musicians create solos on the spot. 
+  const genres = [
+    {
+      name: "Jazz",
+      description: `Jazz is a genre built on improvisation, where musicians create solos on the spot. 
     Born in early 20th-century New Orleans from blues, ragtime, and spirituals, it evolved through 
     swing, bebop, and fusion. Ranging from sorrow to pure joy, jazz has long been a voice of freedom 
-    for people facing injustice and oppression.`},
+    for people facing injustice and oppression.`,
+    },
 
-    { name: "Rock", 
-        description: `Rock is a genre driven by electric guitars, strong backbeats, and raw energy. 
+    {
+      name: "Rock",
+      description: `Rock is a genre driven by electric guitars, strong backbeats, and raw energy. 
         Emerging in 1950s America from blues, country, and rhythm and blues, it grew into punk, metal, 
         grunge, and alternative. Loud and rebellious, rock has long been the sound of youth pushing back 
-        against convention.` },
+        against convention.`,
+    },
 
-
-    { name: "Hip-Hop/Rap", 
-        description: `Hip-hop is a genre centered on rhythmic vocals, beats, and sampling. Born in 1970s 
+    {
+      name: "Hip-Hop/Rap",
+      description: `Hip-hop is a genre centered on rhythmic vocals, beats, and sampling. Born in 1970s 
         New York block parties, it grew from DJing and MCing into a global culture spanning fashion, dance,
         and art. Rap has long given a voice to communities telling their own stories of struggle, pride, and
-        ambition.`},
+        ambition.`,
+    },
 
-
-    { name: "Pop", 
-        description: `Pop is a genre built on catchy melodies, memorable hooks, and broad appeal. Taking shape
+    {
+      name: "Pop",
+      description: `Pop is a genre built on catchy melodies, memorable hooks, and broad appeal. Taking shape
         in the 1950s and ’60s alongside radio and television, it constantly absorbs elements of rock, dance,
-        and R&B. Bright and accessible, pop captures the moods and trends of each generation.` },
+        and R&B. Bright and accessible, pop captures the moods and trends of each generation.`,
+    },
 
-
-    { name: "Electronic", 
-        description: `Electronic music is built with synthesizers, drum machines, and digital production. 
+    {
+      name: "Electronic",
+      description: `Electronic music is built with synthesizers, drum machines, and digital production. 
         Rising from experimental studios and the disco and club scenes of the 1970s and '80s, it branched
         into house, techno, trance, and drum and bass. Hypnotic and inventive, it fuels dance floors and
-        pushes the boundaries of sound.` },
+        pushes the boundaries of sound.`,
+    },
 
-
-    { name: "Classical", 
-        description: `Classical is a tradition of composed music rooted in centuries of European history,
+    {
+      name: "Classical",
+      description: `Classical is a tradition of composed music rooted in centuries of European history,
         from the Baroque through the Classical and Romantic eras to modern works. Performed by orchestras,
         ensembles, and soloists, it is known for its rich structure and expressive depth. Its pieces range
-        from intimate and calm to grand and dramatic.` },
+        from intimate and calm to grand and dramatic.`,
+    },
   ];
 
   for (const genre of genres) {
@@ -67,11 +75,11 @@ async function main() {
       create: {
         name: genre.name,
         description: genre.description.replace(/\s+/g, " ").trim(),
-        },
+      },
     });
   }
 
-    // ----- Artists ----
+  // ----- Artists ----
   const artists = [
     {
       name: "Frank Sinatra",
@@ -80,8 +88,8 @@ async function main() {
        to solo stardom, he recorded classic albums of standards and saloon songs for over five decades. 
        His voice, by turns romantic, confident, and melancholy, made him one of the most influential singers 
        of the 20th century.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Jazz",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Jazz", // must match one of your genre names exactly
     },
     {
       name: "Louis Armstrong",
@@ -98,32 +106,32 @@ async function main() {
        nova into a fresh, modern sound. Trained in cello and piano, she brings the elegance of vintage jazz
         standards to a new generation with intimate songs about love and longing. Her Grammy-winning work
          has made her a leading voice in the revival of jazz among young listeners.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Jazz",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Jazz", // must match one of your genre names exactly
     },
     {
       name: "The Doors",
       description: `The Doors were an American rock band formed in Los Angeles in 1965, known for their dark, poetic lyrics
        and hypnotic organ-driven sound. Blending blues, psychedelia, and theatrical performance, they became icons of the 1960s
         counterculture. Their mysterious, rebellious spirit still makes them one of rock’s most legendary acts.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Rock",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Rock", // must match one of your genre names exactly
     },
     {
       name: "Queen",
       description: `Queen was a British rock band formed in London in 1970, famous for their theatrical style, layered harmonies,
        and genre-blending ambition. Mixing hard rock, opera, pop, and disco, they created some of the most recognizable anthems
         in music history. Their electrifying live shows made them one of the greatest performing bands of all time.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Rock",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Rock", // must match one of your genre names exactly
     },
     {
       name: "Led Zeppelin",
       description: `Led Zeppelin was an English rock band formed in London in 1968, whose heavy riffs and thunderous drumming helped
        lay the foundations of hard rock and heavy metal. Drawing on blues, folk, and Eastern influences, they crafted epic songs
         of remarkable power and range. Their bold sound made them one of the best-selling and most influential bands ever.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Rock",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Rock", // must match one of your genre names exactly
     },
     {
       name: "Elvis Presley",
@@ -131,16 +139,16 @@ async function main() {
        the mainstream in the 1950s. Fusing country, gospel, and rhythm and blues, his voice and electrifying stage presence thrilled
         audiences and shocked conservatives. He remains one of the most celebrated and culturally significant figures of the 20th
          century.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Rock",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Rock", // must match one of your genre names exactly
     },
     {
       name: "Pink Floyd",
       description: `Pink Floyd was an English rock band formed in London in 1965, pioneers of psychedelic and progressive rock.
        Known for concept albums, philosophical lyrics, and groundbreaking sound experiments, they explored themes of time, madness,
         and alienation. Their immersive records and spectacular live shows made them one of the best-selling bands in history.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Rock",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Rock", // must match one of your genre names exactly
     },
     {
       name: "Taylor Swift",
@@ -148,16 +156,16 @@ async function main() {
        one of pop's biggest stars. Known for her confessional, story-driven lyrics, she has moved fluidly between
         country, pop, and indie folk. Her record-breaking albums and tours have made her one of the most successful
          artists of her generation.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Pop",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Pop", // must match one of your genre names exactly
     },
     {
       name: "The Weeknd",
       description: `The Weeknd is a Canadian singer and producer from Toronto, known for his falsetto voice and moody,
        atmospheric sound. Blending R&B, pop, and 1980s-inspired synths, he explores themes of excess, heartbreak, and
         fame. His cinematic style has made him one of the defining voices of modern pop and R&B.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Pop",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Pop", // must match one of your genre names exactly
     },
     {
       name: "Chappell Roan",
@@ -165,8 +173,8 @@ async function main() {
        and campy, colorful performances. Blending synth-pop, glam, and heartfelt storytelling, she sings about
         self-discovery, queer love, and small-town escape. Her breakout success and Grammy-winning rise have
          made her one of pop's most exciting new voices.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Pop",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Pop", // must match one of your genre names exactly
     },
     {
       name: "Beethoven",
@@ -174,16 +182,16 @@ async function main() {
        and Romantic eras. Despite gradually losing his hearing, he wrote some of the most powerful 
        symphonies, sonatas, and string quartets ever composed. His bold, emotional music reshaped 
        what classical music could express and remains endlessly performed today.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Classical",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Classical", // must match one of your genre names exactly
     },
     {
       name: "Tchaikovsky",
       description: `Pyotr Ilyich Tchaikovsky was a Russian composer of the Romantic era, celebrated for his sweeping
        melodies and deep emotional intensity. His ballets, symphonies, and concertos blend Russian character with Western
         tradition. Beloved worldwide, his music is among the most popular and frequently performed in the classical repertoire.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Classical",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Classical", // must match one of your genre names exactly
     },
     {
       name: "Vivaldi",
@@ -191,8 +199,8 @@ async function main() {
       Known for his lively, vivid concertos, he helped shape the concerto form and influenced generations 
       of composers. His bright, energetic music, especially his famous seasonal concertos, remains some of 
       the most recognizable in classical music.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Classical",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Classical", // must match one of your genre names exactly
     },
     {
       name: "Eminem",
@@ -200,8 +208,8 @@ async function main() {
       and provocative storytelling. Rising to fame in the late 1990s, he became one of the best-selling artists of 
       all time with raw, personal, and often controversial lyrics. His technical skill and intensity have made him 
       one of the most influential rappers in history.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Hip-Hop/Rap",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Hip-Hop/Rap", // must match one of your genre names exactly
     },
     {
       name: "Drake",
@@ -209,8 +217,8 @@ async function main() {
       R&B. Known for his introspective lyrics about fame, relationships, and ambition, he has dominated the charts 
       since the late 2000s. His versatile style has made him one of the most commercially successful artists of the 
       modern era.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Hip-Hop/Rap",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Hip-Hop/Rap", // must match one of your genre names exactly
     },
     {
       name: "Kendrick Lamar",
@@ -218,8 +226,8 @@ async function main() {
        ambitious concept albums. Blending hip-hop with jazz, funk, and soul, he explores themes of race, identity, and 
        life in his community. Widely acclaimed and Pulitzer Prize-winning, he is regarded as one of the greatest rappers
         of his generation.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Hip-Hop/Rap",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Hip-Hop/Rap", // must match one of your genre names exactly
     },
     {
       name: "Daft Punk",
@@ -227,8 +235,8 @@ async function main() {
       public image. Fusing house, funk, disco, and synth-pop, they helped bring electronic music into the mainstream
        from the 1990s onward. Their groundbreaking sound and iconic visuals made them one of the most influential electronic
         acts ever.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Electronic",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Electronic", // must match one of your genre names exactly
     },
     {
       name: "The Chemical Brothers",
@@ -236,8 +244,8 @@ async function main() {
        of the 1990s. Combining heavy breakbeats, psychedelic samples, and rock energy, they brought electronic music to festival
         stages worldwide. Their spectacular live shows and inventive production have kept them at the forefront of dance music 
         for decades.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Electronic",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Electronic", // must match one of your genre names exactly
     },
     {
       name: "Björk",
@@ -245,12 +253,12 @@ async function main() {
        experimentation. Blending electronic, pop, classical, and avant-garde sounds, she has constantly reinvented herself
         across albums and visual art. Her boundary-pushing creativity has made her one of the most original artists in modern
          music.`,
-      imageUrl: null,       // or a link to an image
-      genre: "Electronic",  // must match one of your genre names exactly
+      imageUrl: null, // or a link to an image
+      genre: "Electronic", // must match one of your genre names exactly
     },
   ];
 
-    for (const artist of artists) {
+  for (const artist of artists) {
     await prisma.artist.upsert({
       where: { name: artist.name },
       update: {},
@@ -908,7 +916,7 @@ async function main() {
     },
   ];
 
-// Check that every product's artist exists
+  // Check that every product's artist exists
   for (const p of products) {
     if (p.artist) {
       const found = await prisma.artist.findUnique({ where: { name: p.artist } });
@@ -952,16 +960,36 @@ async function main() {
     }
   }
 
-
-    // ----- Test users (one per role) -----
+  // ----- Test users (one per role) -----
   const testPassword = "Test1234!";
 
   const users = [
-    { name: "Test Customer", lastname: "1",        email: "customer@vinylstore.test", role: "CUSTOMER",
-      taxId: "11111111111", homeAddress: "Test Street 1, Istanbul" },
-    { name: "Test Sales Manager",lastname: "1",    email: "sales@vinylstore.test",    role: "SALES_MANAGER" },
-    { name: "Test Product Manager",lastname: "1",  email: "product@vinylstore.test",  role: "PRODUCT_MANAGER" },
-    { name: "Test Support Agent",lastname: "1",    email: "support@vinylstore.test",  role: "SUPPORT_AGENT" },
+    {
+      name: "Test Customer",
+      lastname: "1",
+      email: "customer@vinylstore.test",
+      role: "CUSTOMER",
+      taxId: "11111111111",
+      homeAddress: "Test Street 1, Istanbul",
+    },
+    {
+      name: "Test Sales Manager",
+      lastname: "1",
+      email: "sales@vinylstore.test",
+      role: "SALES_MANAGER",
+    },
+    {
+      name: "Test Product Manager",
+      lastname: "1",
+      email: "product@vinylstore.test",
+      role: "PRODUCT_MANAGER",
+    },
+    {
+      name: "Test Support Agent",
+      lastname: "1",
+      email: "support@vinylstore.test",
+      role: "SUPPORT_AGENT",
+    },
   ];
 
   for (const u of users) {
@@ -995,44 +1023,44 @@ async function main() {
       where: { userId: customer.id, status: "DELIVERED" },
     });
 
-      if (!existingDelivered) {
-    const deliveredOrder = await prisma.order.create({
-      data: {
-        userId: customer.id,
-        status: "DELIVERED",
-        totalPrice: laWoman.price,
-        deliveryAddress: "Test Street 1, Istanbul",
-        cardLast4: "4242",
-        items: {
-          create: [
-            {
-              productId: laWoman.id,
-              quantity: 1,
-              unitPrice: laWoman.price,
-              unitCost: Number(laWoman.price) / 2,
+    if (!existingDelivered) {
+      const deliveredOrder = await prisma.order.create({
+        data: {
+          userId: customer.id,
+          status: "DELIVERED",
+          totalPrice: laWoman.price,
+          deliveryAddress: "Test Street 1, Istanbul",
+          cardLast4: "4242",
+          items: {
+            create: [
+              {
+                productId: laWoman.id,
+                quantity: 1,
+                unitPrice: laWoman.price,
+                unitCost: Number(laWoman.price) / 2,
+              },
+            ],
+          },
+          payment: {
+            create: {
+              amount: laWoman.price,
+              status: "SUCCESSFUL",
             },
-          ],
-        },
-        payment: {
-          create: {
-            amount: laWoman.price,
-            status: "SUCCESSFUL",
           },
         },
-      },
-    });
+      });
 
-    // Add the invoice for the demo
-    await prisma.invoice.create({
-      data: {
-        invoiceNumber: `INV-SEED-${deliveredOrder.id}`,
-        totalAmount: deliveredOrder.totalPrice,
-        orderId: deliveredOrder.id,
-      },
-    });
+      // Add the invoice for the demo
+      await prisma.invoice.create({
+        data: {
+          invoiceNumber: `INV-SEED-${deliveredOrder.id}`,
+          totalAmount: deliveredOrder.totalPrice,
+          orderId: deliveredOrder.id,
+        },
+      });
 
-    console.log("Seeded a DELIVERED order with an invoice for the test customer");
-  } else {
+      console.log("Seeded a DELIVERED order with an invoice for the test customer");
+    } else {
       console.log("Delivered order already exists for the test customer");
     }
   } else {

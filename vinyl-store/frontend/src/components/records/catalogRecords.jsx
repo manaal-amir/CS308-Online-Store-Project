@@ -45,9 +45,17 @@ export default function CatalogRecords({
   const wishlist = useWishlist();
   const isPopularitySort = sort === "popularity";
 
+  //a new sort mode or a retry loads the records again, so the loading state is set while
+  //rendering, as react suggests, instead of in the effect, which would cost an extra render
+  const loadKey = `${isPopularitySort}:${attempt}`;
+  const [shownKey, setShownKey] = useState(loadKey);
+  if (shownKey !== loadKey) {
+    setShownKey(loadKey);
+    setStatus("loading");
+  }
+
   useEffect(() => {
     const controller = new AbortController();
-    setStatus("loading");
 
     getProducts(
       controller.signal,

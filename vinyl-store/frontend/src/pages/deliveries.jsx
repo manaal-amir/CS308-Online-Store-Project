@@ -68,7 +68,7 @@ export function StatusControl({ delivery, token, onChanged, onStale }) {
 }
 
 // Groups the per-product rows by order (deliveryId), keeping the order they arrived in.
-export function groupByOrder(deliveries) {
+function groupByOrder(deliveries) {
   const groups = new Map();
   for (const row of deliveries) {
     if (!groups.has(row.deliveryId)) groups.set(row.deliveryId, []);

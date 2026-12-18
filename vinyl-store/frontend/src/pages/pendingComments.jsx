@@ -22,9 +22,8 @@ export default function PendingComments() {
   useEffect(() => {
     if (!isManager) return;
 
+    //loading starts as true, and a reload sets it again where it is asked for
     const controller = new AbortController();
-
-    setLoading(true);
 
     getPendingComments(session.token, controller.signal)
       .then((items) => {
@@ -68,6 +67,7 @@ export default function PendingComments() {
       setError(err.message);
 
       if (err.status === 409) {
+        setLoading(true);
         setReloadKey((key) => key + 1);
       }
     } finally {

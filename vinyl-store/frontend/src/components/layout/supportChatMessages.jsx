@@ -60,18 +60,32 @@ export default function SupportChatMessages({ token, claimedChat, active = true,
   }
 
   // Merge refreshed history without replacing live messages or reconnecting the socket.
+  //the merge happens while rendering, as react suggests, the seen ids are a ref so they stay in the effect
+  const [mergedChat, setMergedChat] = useState(null);
+  if (claimedChat && mergedChat !== claimedChat) {
+    setMergedChat(claimedChat);
+    setMessages((current) => mergeMessages(current, claimedChat.messages));
+  }
   useEffect(() => {
     if (!claimedChat) return;
     for (const message of claimedChat.messages) seenIds.current.add(message.id);
-    setMessages((current) => mergeMessages(current, claimedChat.messages));
   }, [claimedChat]);
+
+  //a new connection starts from loading, reset while rendering instead of in the effect below
+  const connectKey = `${token}:${senderType}:${attempt}:${claimedId}:${customerId}:${ended}`;
+  const [connectedKey, setConnectedKey] = useState(connectKey);
+  if (connectedKey !== connectKey) {
+    setConnectedKey(connectKey);
+    if (!ended) {
+      setStatus("loading");
+      setError("");
+    }
+  }
 
   useEffect(() => {
     if (ended) return;
     let disposed = false;
     let cleanupSocket;
-    setStatus("loading");
-    setError("");
 
     const start = claimedId != null
       ? Promise.resolve({ conversation: { id: claimedId }, auth: { token } })

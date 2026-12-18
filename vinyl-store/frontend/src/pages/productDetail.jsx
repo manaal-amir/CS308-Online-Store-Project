@@ -24,6 +24,7 @@ import "../styles/catalog.css";
 import "../styles/product.css";
 import AverageRating from "../components/reviews/averageRating.jsx";
 import { signInPath } from "../utils/returnTo.js";
+import { getFromOrder } from "../utils/fromOrder.js";
 
 export function ProductDetails({ product }) {
   const [cartError, setCartError] = useState("");
@@ -229,13 +230,6 @@ export function ProductDetails({ product }) {
       <CartToast notification={notification} onDismiss={dismissCartToast} />
     </article>
   );
-}
-
-// When the customer opened this record from one of their orders, the back link returns
-// to that order instead of the catalogue. Only a plain order number is accepted.
-export function getFromOrder(search = window.location.search) {
-  const value = new URLSearchParams(search).get("fromOrder") || "";
-  return /^\d+$/.test(value) ? value : null;
 }
 
 export default function ProductDetail({ id }) {
