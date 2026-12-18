@@ -183,4 +183,81 @@ describe('validate middleware', () => {
       'price must have at most 2 decimal places'
     );
   });
+  //test 22: a null byte would make postgres fail with a 500, so it is a 400 instead
+  it('rejects text with a null byte or other control characters', () => {
+    const schema = { body: { name: { type: 'string' } } };
+    for (const name of ['Ada\u0000', 'A\u0007da', 'Ada\u001b[31m', 'Ada\u007f']) {
+      expect(run(schema, { body: { name } }).message).toBe(
+        'name contains characters that are not allowed'
+      );
+    }
+  });
+
+  //test 23: direction overrides can make a comment show different text than what is stored
+  it('rejects direction override characters', () => {
+    const schema = { body: { content: { type: 'string', multiline: true } } };
+    expect(run(schema, { body: { content: 'great \u202Eecord' } }).message).toBe(
+      'content contains characters that are not allowed'
+    );
+  });
+
+  //test 24: names and other one-line fields can't hide extra lines
+  it('rejects line breaks in fields that are not multiline', () => {
+    const schema = { body: { name: { type: 'string' } } };
+    expect(run(schema, { body: { name: 'Ada\nLovelace' } }).message).toBe(
+      'name must be on one line'
+    );
+    expect(run(schema, { body: { name: 'Ada\r\nLovelace' } }).message).toBe(
+      'name must be on one line'
+    );
+  });
+
+  //test 25: addresses and comments keep their line breaks, tabs are fine everywhere
+  it('keeps line breaks in multiline fields and allows tabs', () => {
+    const schema = {
+      body: { address: { type: 'string', multiline: true }, name: { type: 'string' } },
+    };
+    const req = { body: { address: 'Line 1\nLine 2\r\nLine 3', name: 'Ada\tL.' } };
+    expect(run(schema, req)).toBeUndefined();
+    expect(req.body.address).toBe('Line 1\nLine 2\r\nLine 3');
+  });
+
+  //test 26: the same letter typed two ways is saved the same way
+  it('normalizes text so composed and decomposed letters match', () => {
+    const schema = { body: { name: { type: 'string' } } };
+    //"g" followed by a separate breve accent, the decomposed form of "ğ"
+    const req = { body: { name: 'Do\u0067\u0306an' } };
+    expect(run(schema, req)).toBeUndefined();
+    expect(req.body.name).toBe('Do\u011Fan');
+  });
+
+  //test 27: passwords are left exactly as typed, or old passwords would stop matching
+  it('does not normalize fields with trim turned off', () => {
+    const schema = { body: { password: { type: 'string', trim: false } } };
+    const req = { body: { password: 'pa\u0067\u0306ss word ' } };
+    expect(run(schema, req)).toBeUndefined();
+    expect(req.body.password).toBe('pa\u0067\u0306ss word ');
+  });
+
+  //test 28: a value that is not text is still a type error, not a crash
+  it('rejects objects and arrays where text is expected', () => {
+    const schema = {
+      body: { guestToken: { type: 'string' } },
+      query: { search: { type: 'string' } },
+    };
+    const err = run(schema, { body: { guestToken: { not: 'x' } }, query: { search: ['a', 'b'] } });
+    expect(err.message).toBe('guestToken must be a string, search must be a string');
+  });
+});
+
+describe('checkValue', () => {
+  //test 29: the same rules can check data that does not come through a route
+  it('returns the cleaned value or the error', () => {
+    const { checkValue } = validate;
+    expect(checkValue('id', '5', { type: 'integer', min: 1 })).toEqual({ value: 5, error: null });
+    expect(checkValue('id', 'abc', { type: 'integer', min: 1 }).error).toBe(
+      'id must be an integer'
+    );
+    expect(checkValue('text', '  hi  ', { type: 'string' })).toEqual({ value: 'hi', error: null });
+  });
 });

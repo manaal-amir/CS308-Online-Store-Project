@@ -4,6 +4,15 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 //plain decimal numbers only, e.g. "5", "-2", "19.99" (blocks things like "0x10" or "1e3")
 const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
 
+//characters that are never real text: control characters other than tab and line breaks
+//(a null byte even makes postgres fail with a 500) and the direction overrides that can make
+//a comment or a name show different text than what is really stored
+const FORBIDDEN_CHARACTERS =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+
+//line breaks are only allowed in fields marked multiline, like addresses and comments
+const LINE_BREAK = /[\r\n]/;
+
 //checks one value against its rules, returns an error message or null if it is valid
 function checkField(name, value, rules) {
   //treat undefined, null and empty strings as missing
@@ -29,6 +38,16 @@ function checkField(name, value, rules) {
   }
   if (rules.type === 'email' && (typeof value !== 'string' || !EMAIL_PATTERN.test(value))) {
     return `${name} must be a valid email`;
+  }
+
+  //sanitizing: text with hidden characters is rejected instead of being saved
+  if (typeof value === 'string') {
+    if (FORBIDDEN_CHARACTERS.test(value)) {
+      return `${name} contains characters that are not allowed`;
+    }
+    if (!rules.multiline && LINE_BREAK.test(value)) {
+      return `${name} must be on one line`;
+    }
   }
 
   //number limits, e.g. quantity must be at least 1
@@ -81,8 +100,10 @@ function checkField(name, value, rules) {
 function prepare(value, rules) {
   //remove spaces at the start and end, so "  " counts as missing and " a@b.com" becomes "a@b.com"
   //set trim: false for fields like passwords where spaces are on purpose
+  //NFC writes letters like "ğ" one way only, so the same name typed on two keyboards is the same text
+  //passwords are left exactly as typed, or existing passwords would stop matching
   if (typeof value === 'string' && rules.trim !== false) {
-    value = value.trim();
+    value = value.normalize('NFC').trim();
   }
 
   //url params and query values always arrive as text, e.g. "5", so turn numeric text into numbers
@@ -142,4 +163,12 @@ function validate(schema) {
   };
 }
 
+//checks one value outside a route, e.g. a chat message that arrives through the socket
+//returns the cleaned value and an error message, or null when it is valid
+function checkValue(name, value, rules) {
+  const cleaned = prepare(value, rules);
+  return { value: cleaned, error: checkField(name, cleaned, rules) };
+}
+
 module.exports = validate;
+module.exports.checkValue = checkValue;

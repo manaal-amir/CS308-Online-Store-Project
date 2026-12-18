@@ -13,8 +13,8 @@ const idRule = {
 
 const listRules = {
   query: {
-    genre: { type: 'string' },
-    search: { type: 'string' },
+    genre: { type: 'string', maxLength: 100 },
+    search: { type: 'string', maxLength: 200 },
     sort: {
       type: 'string',
       enum: ['price_asc', 'price_desc', 'newest', 'featured', 'popularity'],
@@ -50,7 +50,7 @@ const createRules = {
     serialNumber: { required: true, type: 'string', maxLength: 100 },
     distributor: { required: true, type: 'string', maxLength: 200 },
     warrantyStatus: { required: true, type: 'string', maxLength: 200 },
-    description: { required: true, type: 'string', maxLength: 5000 },
+    description: { required: true, type: 'string', maxLength: 5000, multiline: true },
     quantity: { required: true, type: 'integer', min: 0, max: MAX_INT },
     price: { required: true, type: 'number', min: 0.01, max: 99999999.99, maxDecimals: 2 },
     categoryId: { required: true, type: 'integer', min: 1, max: MAX_INT },
