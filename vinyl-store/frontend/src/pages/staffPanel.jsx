@@ -8,19 +8,37 @@ import "../styles/staffPanel.css";
 
 const overviewTab = { href: "/manager", label: "Overview" };
 const invoicesTab = { href: "/manager/invoices", label: "Invoices" };
+
+const pricesTab = { href: "/manager/prices", label: "Prices" };
 const returnsTab = { href: "/manager/returns", label: "Returns" };
 const supportTab = { href: "/manager/support", label: "Support chats" };
 
 const staffRoles = {
-  PRODUCT_MANAGER: { title: "Product management", tabs: [
-    { href: "/manager/deliveries", label: "Deliveries" },
-    { href: "/manager/catalogue", label: "Catalogue" },
-    { href: "/manager/comments", label: "Comments" },
-    invoicesTab,
-    { href: "/manager/genres", label: "Genres" },
-  ] },
-  SALES_MANAGER: { title: "Sales management", tabs: [overviewTab, invoicesTab, returnsTab] },
-  SUPPORT_AGENT: { title: "Customer support", tabs: [supportTab] },
+  PRODUCT_MANAGER: {
+    title: "Product management",
+    tabs: [
+      { href: "/manager/deliveries", label: "Deliveries" },
+      { href: "/manager/catalogue", label: "Catalogue" },
+      { href: "/manager/comments", label: "Comments" },
+      invoicesTab,
+      { href: "/manager/genres", label: "Genres" },
+    ],
+  },
+
+  SALES_MANAGER: {
+    title: "Sales management",
+    tabs: [
+      overviewTab,
+      pricesTab,
+      invoicesTab,
+      returnsTab,
+    ],
+  },
+
+  SUPPORT_AGENT: {
+    title: "Customer support",
+    tabs: [supportTab],
+  },
 };
 
 export function getStaffLandingPath(role) {
