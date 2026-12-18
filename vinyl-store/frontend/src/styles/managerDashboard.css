@@ -1,0 +1,174 @@
+
+.manager-dashboard {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+}
+
+.manager-dashboard-hero {
+  display: grid;
+  gap: 12px;
+  padding: 30px;
+  border-radius: 14px;
+  background: #244d43;
+  color: #ffffff;
+}
+
+.manager-dashboard-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  opacity: 0.8;
+}
+
+.manager-dashboard-hero h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.manager-dashboard-hero p {
+  max-width: 620px;
+  margin: 0;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+.manager-dashboard-period {
+  margin-top: 8px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.manager-dashboard-section-heading h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.manager-dashboard-section-heading p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.manager-dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.manager-dashboard-metrics article {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #dedede;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #222222;
+}
+
+.manager-dashboard-metrics article span {
+  font-size: 14px;
+  color: #646464;
+}
+
+.manager-dashboard-metrics article strong {
+  font-size: clamp(20px, 2.4vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+.manager-dashboard-metrics article small {
+  color: #737373;
+  font-size: 12px;
+}
+
+.manager-dashboard-profit {
+  color: #20734e;
+}
+
+.manager-dashboard-loss {
+  color: #b52c36;
+}
+
+.manager-dashboard-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.manager-dashboard-tool {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 145px;
+  padding: 22px;
+  border: 1px solid #dedede;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #222222;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+a.manager-dashboard-tool:hover {
+  border-color: #244d43;
+  transform: translateY(-2px);
+}
+
+a.manager-dashboard-tool:focus-visible {
+  outline: 3px solid #347a69;
+  outline-offset: 3px;
+}
+
+.manager-dashboard-tool strong {
+  font-size: 18px;
+}
+
+.manager-dashboard-tool p {
+  margin: 0;
+  color: #626262;
+  line-height: 1.5;
+}
+
+.manager-dashboard-tool span {
+  margin-top: auto;
+  color: #244d43;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.manager-dashboard-tool-pending {
+  background: #f5f5f3;
+  opacity: 0.7;
+}
+
+.manager-dashboard-tool-pending span {
+  color: #737373;
+}
+
+.manager-dashboard-error {
+  padding: 18px;
+  border: 1px solid #e0b1b1;
+  border-radius: 10px;
+  background: #fff0ee;
+  color: #923131;
+}
+
+.manager-dashboard-error button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #244d43;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .manager-dashboard-hero {
+    padding: 22px;
+  }
+
+  .manager-dashboard-metrics,
+  .manager-dashboard-tools {
+    grid-template-columns: 1fr;
+  }
+}
