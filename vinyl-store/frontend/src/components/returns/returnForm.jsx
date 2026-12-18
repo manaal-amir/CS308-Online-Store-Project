@@ -1,5 +1,6 @@
 // Choose which records of an order to send back, and how many of each (SCRUM-241).
 import { useState } from "react";
+import { summaryText } from "../../utils/returnSummary.js";
 
 export const MAX_REASON_LENGTH = 500;
 
@@ -53,6 +54,9 @@ export default function ReturnForm({ items, submitting, onSubmit, onCancel }) {
         disabled={submitting}
         onChange={(event) => setReason(event.target.value)}
       />
+
+      {/* Always on the page, so a screen reader announces it as the quantities change. */}
+      <p className="return-form-summary" role="status">{summaryText(selected)}</p>
 
       <div className="return-form-actions">
         <button

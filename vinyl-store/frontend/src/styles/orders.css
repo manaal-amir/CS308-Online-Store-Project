@@ -452,6 +452,15 @@
   box-sizing: border-box;
 }
 
+.return-form-summary {
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+
+.return-form-summary:empty {
+  display: none;
+}
+
 .return-form-actions {
   display: flex;
   flex-wrap: wrap;
