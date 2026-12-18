@@ -24,7 +24,7 @@ const registerRules = {
       trim: false,
     },
     taxId: { required: true, type: 'string', maxLength: 20 },
-    homeAddress: { required: true, type: 'string', maxLength: 300 },
+    homeAddress: { required: true, type: 'string', maxLength: 300, multiline: true },
   },
 };
 

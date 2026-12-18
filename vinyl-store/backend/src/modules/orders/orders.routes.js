@@ -52,7 +52,7 @@ const checkoutRules = {
       patternMessage: 'cvv must be 3 or 4 digits',
     },
     //optional, the customer's home address is used if it is empty
-    deliveryAddress: { type: 'string', maxLength: 300 },
+    deliveryAddress: { type: 'string', maxLength: 300, multiline: true },
   },
 };
 

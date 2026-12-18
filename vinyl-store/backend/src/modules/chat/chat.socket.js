@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const prisma = require('../../config/prisma');
 const { isTokenRevoked } = require('../auth/tokenRevocation');
+const { checkJoin, checkMessage } = require('./chat.validation');
 
 module.exports = function initChatSocket(io) {
   // 1. Authentication handshake — same revocation check as the HTTP authenticate middleware
@@ -38,20 +39,26 @@ module.exports = function initChatSocket(io) {
       if (!conversation) return false;
       if (socket.user.role === 'SUPPORT_AGENT') return true;
       if (socket.user.id && conversation.customerId === socket.user.id) return true;
+      const guestToken = socket.handshake.auth.guestToken;
       if (
         socket.user.role === 'GUEST' &&
-        socket.handshake.auth.guestToken &&
-        conversation.guestToken === socket.handshake.auth.guestToken
+        typeof guestToken === 'string' &&
+        guestToken !== '' &&
+        conversation.guestToken === guestToken
       ) {
         return true;
       }
       return false;
     }
 
-    socket.on('join_chat', async ({ conversationId }) => {
+    socket.on('join_chat', async (payload) => {
       try {
+        //socket data skips the express routes, so it is checked here like a request body
+        const { conversationId, error } = checkJoin(payload);
+        if (error) return socket.emit('error', { message: error });
+
         const conversation = await prisma.chatConversation.findUnique({
-          where: { id: Number(conversationId) },
+          where: { id: conversationId },
           include: {
             customer: {
               select: { id: true, name: true, lastname: true, email: true, homeAddress: true },
@@ -96,12 +103,15 @@ module.exports = function initChatSocket(io) {
       }
     });
 
-    socket.on('send_message', async ({ conversationId, content }) => {
+    socket.on('send_message', async (payload) => {
       try {
-        if (!content || content.trim() === '') return;
+        //an empty message is ignored like before, any other bad data gets an error back
+        if (typeof payload?.content === 'string' && payload.content.trim() === '') return;
+        const { conversationId, content, error } = checkMessage(payload);
+        if (error) return socket.emit('error', { message: error });
 
         const conversation = await prisma.chatConversation.findUnique({
-          where: { id: Number(conversationId) },
+          where: { id: conversationId },
           select: { customerId: true, guestToken: true, status: true },
         });
         if (!conversation) return socket.emit('error', { message: 'Conversation not found' });
@@ -114,7 +124,7 @@ module.exports = function initChatSocket(io) {
 
         const message = await prisma.chatMessage.create({
           data: {
-            conversationId: Number(conversationId),
+            conversationId,
             senderType:
               socket.user.role === 'GUEST'
                 ? 'GUEST'
@@ -122,7 +132,7 @@ module.exports = function initChatSocket(io) {
                 ? 'CUSTOMER'
                 : 'AGENT',
             senderId: socket.user.id,
-            content: content.trim(),
+            content,
           },
         });
 

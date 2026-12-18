@@ -11,8 +11,8 @@ router.use(authenticate, authorize('SALES_MANAGER'));
 //the service checks that both values are real dates and in the right order
 const rangeRules = {
   query: {
-    from: { required: true, type: 'string' },
-    to: { required: true, type: 'string' },
+    from: { required: true, type: 'string', maxLength: 40 },
+    to: { required: true, type: 'string', maxLength: 40 },
   },
 };
 

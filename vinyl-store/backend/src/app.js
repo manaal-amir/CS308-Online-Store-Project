@@ -28,7 +28,9 @@ app.use(
   })
 );
 
-app.use(express.json());
+//json bodies over 100kb are refused with a 413 before any route sees them
+//(files go through multer on the chat upload route, not through here)
+app.use(express.json({ limit: '100kb' }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 app.use('/api/invoices', invoiceRoutes);

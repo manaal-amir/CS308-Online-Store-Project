@@ -22,7 +22,7 @@ const ratingRules = {
 
 const commentRules = {
   params: productIdParam,
-  body: { content: { required: true, type: 'string', maxLength: 1000 } },
+  body: { content: { required: true, type: 'string', maxLength: 1000, multiline: true } },
 };
 
 //only customers can rate, the service checks the record was delivered to them
