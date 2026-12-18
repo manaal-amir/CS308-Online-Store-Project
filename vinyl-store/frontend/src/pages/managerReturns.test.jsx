@@ -41,8 +41,8 @@ const approved = {
   resolvedBy: { id: 4, name: "Selin Yilmaz" },
 };
 
-const approveName = "Approve return of 1 × L.A. Woman from order #4";
-const rejectName = "Reject return of 1 × L.A. Woman from order #4";
+const approveName = "Approve request #7: 1 × L.A. Woman from order #4";
+const rejectName = "Reject request #7: 1 × L.A. Woman from order #4";
 
 async function renderQueue(rows = [pending, second], session = sales) {
   saveAuthSession(session);
@@ -70,7 +70,7 @@ describe("the queue", () => {
     await renderQueue();
 
     expect(getReturnRequests).toHaveBeenCalledWith("sm-token", "PENDING", expect.any(AbortSignal));
-    const card = within(screen.getByRole("heading", { name: "1 × L.A. Woman" }).closest("li"));
+    const card = within(screen.getByRole("heading", { name: "Request #7 · 1 × L.A. Woman" }).closest("li"));
     expect(card.getByText("Ada Lovelace")).toBeTruthy();
     expect(card.getByText("ada@example.com")).toBeTruthy();
     expect(card.getByText("#4")).toBeTruthy();
@@ -112,7 +112,7 @@ describe("the queue", () => {
     getReturnRequests.mockResolvedValue([pending]);
     fireEvent.click(screen.getByRole("button", { name: "Pending" }));
 
-    expect(await screen.findByRole("heading", { name: "1 × L.A. Woman" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Request #7 · 1 × L.A. Woman" })).toBeTruthy();
   });
 
   test("an expired login is cleared", async () => {
@@ -135,6 +135,28 @@ describe("the queue", () => {
   });
 });
 
+describe("telling requests apart", () => {
+  test("two requests for the same record get different headings and button names", async () => {
+    await renderQueue([pending, { ...pending, id: 9, reason: "Changed my mind" }]);
+
+    expect(screen.getByRole("heading", { name: "Request #7 · 1 × L.A. Woman" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Request #9 · 1 × L.A. Woman" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Approve request #7: 1 × L.A. Woman from order #4" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Approve request #9: 1 × L.A. Woman from order #4" })).toBeTruthy();
+  });
+
+  test("a live region says how many requests are shown, and updates after a decision", async () => {
+    await renderQueue();
+    expect(screen.getByText("2 pending requests").getAttribute("role")).toBe("status");
+    reviewReturnRequest.mockResolvedValue({ ...approved, emailSent: true });
+
+    fireEvent.click(screen.getByRole("button", { name: approveName }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, approve" }));
+
+    expect(await screen.findByText("1 pending request")).toBeTruthy();
+  });
+});
+
 describe("deciding", () => {
   test("approving asks first, then removes the request and reports the refund", async () => {
     await renderQueue();
@@ -147,8 +169,8 @@ describe("deciding", () => {
 
     await screen.findByText(/Approved the return of 1 × L\.A\. Woman/);
     expect(reviewReturnRequest).toHaveBeenCalledWith("sm-token", 7, "APPROVED");
-    expect(screen.queryByRole("heading", { name: "1 × L.A. Woman" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "1 × Blue Train" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Request #7 · 1 × L.A. Woman" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Request #8 · 1 × Blue Train" })).toBeTruthy();
   });
 
   test("warns when the refund email could not be sent", async () => {
@@ -177,6 +199,73 @@ describe("deciding", () => {
     expect(screen.getByText("No return requests are waiting for review.")).toBeTruthy();
   });
 
+  test("focus moves to the result message once the request is decided", async () => {
+    await renderQueue();
+    reviewReturnRequest.mockResolvedValue({ ...approved, emailSent: true });
+
+    fireEvent.click(screen.getByRole("button", { name: approveName }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, approve" }));
+
+    const message = await screen.findByText(/Approved the return of 1 × L\.A\. Woman/);
+    await waitFor(() => expect(document.activeElement).toBe(message));
+  });
+
+  test("Escape cancels the confirm step and focus goes back to the button", async () => {
+    await renderQueue([pending]);
+
+    fireEvent.click(screen.getByRole("button", { name: rejectName }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Yes, reject" }), { key: "Escape" });
+
+    expect(reviewReturnRequest).not.toHaveBeenCalled();
+    const reject = screen.getByRole("button", { name: rejectName });
+    await waitFor(() => expect(document.activeElement).toBe(reject));
+  });
+
+  test("Cancel also gives focus back to the button that was pressed", async () => {
+    await renderQueue([pending]);
+
+    fireEvent.click(screen.getByRole("button", { name: approveName }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    const approve = screen.getByRole("button", { name: approveName });
+    await waitFor(() => expect(document.activeElement).toBe(approve));
+  });
+
+  test("Escape does nothing while the decision is being saved", async () => {
+    await renderQueue([pending]);
+    reviewReturnRequest.mockReturnValue(new Promise(() => {}));
+
+    fireEvent.click(screen.getByRole("button", { name: approveName }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, approve" }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Saving…" }), { key: "Escape" });
+
+    expect(screen.getByRole("button", { name: "Saving…" })).toBeTruthy();
+  });
+
+  test("the list is marked busy while saving", async () => {
+    await renderQueue([pending]);
+    reviewReturnRequest.mockReturnValue(new Promise(() => {}));
+    const list = screen.getByRole("list", { name: "Pending return requests" });
+    expect(list.getAttribute("aria-busy")).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: approveName }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, approve" }));
+
+    expect(list.getAttribute("aria-busy")).toBe("true");
+  });
+
+  test("a failed decision gives focus back to the button so it can be tried again", async () => {
+    await renderQueue([pending]);
+    reviewReturnRequest.mockRejectedValue(failure(500, "Something went wrong"));
+
+    fireEvent.click(screen.getByRole("button", { name: rejectName }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, reject" }));
+
+    await screen.findByRole("alert");
+    const reject = screen.getByRole("button", { name: rejectName });
+    await waitFor(() => expect(document.activeElement).toBe(reject));
+  });
+
   test("Cancel sends nothing and brings the buttons back", async () => {
     await renderQueue([pending]);
 
@@ -197,7 +286,7 @@ describe("deciding", () => {
 
     expect(screen.getByRole("button", { name: "Saving…" }).disabled).toBe(true);
     expect(screen.getByRole("button", { name: "Rejected" }).disabled).toBe(true);
-    expect(screen.getByRole("button", { name: "Approve return of 1 × Blue Train from order #5" }).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Approve request #8: 1 × Blue Train from order #5" }).disabled).toBe(true);
     finish({ ...approved, emailSent: true });
     await screen.findByText(/Approved the return/);
     expect(screen.getByRole("button", { name: "Rejected" }).disabled).toBe(false);
@@ -214,7 +303,7 @@ describe("deciding", () => {
     fireEvent.click(screen.getByRole("button", { name: "Yes, approve" }));
 
     expect((await screen.findByRole("alert")).textContent).toMatch(/already reviewed/);
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "1 × L.A. Woman" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Request #7 · 1 × L.A. Woman" })).toBeNull());
     expect(getReturnRequests).toHaveBeenCalledTimes(2);
   });
 
@@ -242,7 +331,7 @@ describe("staff panel tab", () => {
     window.history.replaceState(null, "", "/manager/returns");
     render(<App />);
 
-    expect(await screen.findByRole("heading", { name: "1 × L.A. Woman" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Request #7 · 1 × L.A. Woman" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Returns" }).getAttribute("aria-current")).toBe("page");
   });
 
