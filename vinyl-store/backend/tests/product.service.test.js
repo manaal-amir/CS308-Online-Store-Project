@@ -33,6 +33,7 @@ const SELECT = {
   serialNumber: true,
   quantity: true,
   price: true,
+  originalPrice: true,
   distributor: true,
   description: true,
   imageUrl: true,
@@ -235,9 +236,25 @@ describe('product service', () => {
         name: 'Hello, Dolly!',
         quantity: 0,
         price: 1150,
+        originalPrice: null,
         averageRating: null,
         ratingCount: 0,
       },
+    ]);
+  });
+
+  //SCRUM-236: a discounted record also sends its price before the discount, as a number
+  it('returns originalPrice as a number for discounted records and null otherwise', async () => {
+    prisma.product.findMany.mockResolvedValue([
+      { id: 1, name: 'On sale', price: '80.00', originalPrice: '100.00' },
+      { id: 2, name: 'Full price', price: '100.00', originalPrice: null },
+    ]);
+
+    const products = await productService.getProducts();
+
+    expect(products.map(({ id, price, originalPrice }) => ({ id, price, originalPrice }))).toEqual([
+      { id: 1, price: 80, originalPrice: 100 },
+      { id: 2, price: 100, originalPrice: null },
     ]);
   });
 
@@ -267,8 +284,8 @@ describe('product service', () => {
       const products = await productService.getProducts();
 
       expect(products).toEqual([
-        { id: 1, name: 'Rated', price: 100, averageRating: 4.3, ratingCount: 3 },
-        { id: 2, name: 'Not rated', price: 100, averageRating: null, ratingCount: 0 },
+        { id: 1, name: 'Rated', price: 100, originalPrice: null, averageRating: 4.3, ratingCount: 3 },
+        { id: 2, name: 'Not rated', price: 100, originalPrice: null, averageRating: null, ratingCount: 0 },
       ]);
     });
 
@@ -310,6 +327,7 @@ describe('product service', () => {
         id: 1,
         name: 'Rated',
         price: 100,
+        originalPrice: null,
         averageRating: 4.5,
         ratingCount: 2,
       });
@@ -326,6 +344,7 @@ describe('product service', () => {
         id: 2,
         name: 'Not rated',
         price: 100,
+        originalPrice: null,
         averageRating: null,
         ratingCount: 0,
       });
