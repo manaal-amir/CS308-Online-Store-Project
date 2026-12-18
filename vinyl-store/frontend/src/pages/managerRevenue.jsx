@@ -247,11 +247,8 @@ export default function ManagerRevenue() {
   useEffect(() => {
     if (!isSalesManager) return;
 
+    //the first load starts from these values, a new range resets them in submitRange
     const controller = new AbortController();
-
-    setLoading(true);
-    setError("");
-    setReport(null);
 
     getManagerRevenueReport(
       session.token,
@@ -283,6 +280,9 @@ export default function ManagerRevenue() {
 
     if (dateError) return;
 
+    setLoading(true);
+    setError("");
+    setReport(null);
     setRequestedRange({
       from: dates.from,
       to: dates.to,

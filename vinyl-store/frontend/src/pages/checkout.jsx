@@ -25,15 +25,20 @@ export default function Checkout() {
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [orderResult, setOrderResult] = useState(null);
+    //the session is read once when the page opens, a staff account can't check out,
+    //so for them nothing loads and the message is there from the first render
+    const [session] = useState(getAuthSession);
+    const notCustomer = Boolean(session?.token) && session.user?.role !== "CUSTOMER";
     const [cart, setCart] = useState(null);
-    const [cartLoading, setCartLoading] = useState(true);
-    const [cartError, setCartError] = useState("");
+    const [cartLoading, setCartLoading] = useState(!notCustomer);
+    const [cartError, setCartError] = useState(
+        notCustomer ? "Only customer accounts can check out." : ""
+    );
     const [stockConflict, setStockConflict] = useState("");
-    const [addressLoading, setAddressLoading] = useState(true);
+    const [addressLoading, setAddressLoading] = useState(!notCustomer);
     const [addressLoadError, setAddressLoadError] = useState(false);
 
     useEffect(() => {
-        const session = getAuthSession();
 
         function redirectToSignIn() {
             window.location.replace("/sign-in?returnTo=%2Fcheckout");
@@ -45,12 +50,7 @@ export default function Checkout() {
             return;
         }
 
-        if (session.user?.role !== "CUSTOMER") {
-            setCartError("Only customer accounts can check out.");
-            setCartLoading(false);
-            setAddressLoading(false);
-            return;
-        }
+        if (session.user?.role !== "CUSTOMER") return;
 
         const controller = new AbortController();
 
@@ -101,7 +101,7 @@ export default function Checkout() {
             });
 
         return () => controller.abort();
-    }, []);
+    }, [session]);
 
 
     function handleChange(event) {

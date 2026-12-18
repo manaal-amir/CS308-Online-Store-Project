@@ -49,5 +49,8 @@ jobs:
           node-version: 22.22.2
       - run: npm ci
         working-directory: vinyl-store/frontend
+      # lint errors fail the build, warnings are only shown
+      - run: npm run lint
+        working-directory: vinyl-store/frontend
       - run: npm test
         working-directory: vinyl-store/frontend

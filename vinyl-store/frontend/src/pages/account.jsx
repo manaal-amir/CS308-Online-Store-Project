@@ -114,26 +114,33 @@ export default function Account() {
   }, []);
 
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const isWishlistCustomer =
+    session?.user?.role === "CUSTOMER" &&
+    session?.user?.id != null &&
+    Boolean(session?.token);
+  const showsWishlist =
+    (path === "/wishlist" || path === "/profile") && isWishlistCustomer;
 
-    const isCustomer =
-      session?.user?.role === "CUSTOMER" &&
-      session?.user?.id != null &&
-      Boolean(session?.token);
-
-    if (
-      (path !== "/wishlist" && path !== "/profile") ||
-      !isCustomer
-    ) {
+  //when the page, the account or a retry changes, the wishlist state is reset while rendering,
+  //as react suggests, so the effect below only has to load it
+  const wishlistKey = showsWishlist
+    ? `${path}:${session.token}:${session.user.id}:${wishlistLoadAttempt}`
+    : "none";
+  const [wishlistShownFor, setWishlistShownFor] = useState(null);
+  if (wishlistShownFor !== wishlistKey) {
+    setWishlistShownFor(wishlistKey);
+    if (showsWishlist) {
+      setWishlistLoading(true);
+    } else {
       setWishlist([]);
       setWishlistLoading(false);
-      setWishlistError("");
-      return () => controller.abort();
     }
-
-    setWishlistLoading(true);
     setWishlistError("");
+  }
+
+  useEffect(() => {
+    if (!showsWishlist) return;
+    const controller = new AbortController();
 
     getWishlist(session.token, controller.signal)
       .then((items) => {
@@ -154,7 +161,7 @@ export default function Account() {
       });
 
     return () => controller.abort();
-  }, [path, session?.token, session?.user?.id, session?.user?.role, wishlistLoadAttempt]);
+  }, [showsWishlist, path, session?.token, session?.user?.id, wishlistLoadAttempt]);
 
   async function handleRemoveWishlist(productId) {
     if (!session?.token || session?.user?.id == null) {
@@ -866,12 +873,17 @@ function useAccountProfile(token) {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
-
+  //another account starts from an empty, loading profile, reset while rendering
+  const [profileFor, setProfileFor] = useState(token);
+  if (profileFor !== token) {
+    setProfileFor(token);
     setProfile(null);
     setProfileError("");
     setProfileLoading(true);
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
 
     getUserProfile(token, controller.signal)
       .then((data) => {

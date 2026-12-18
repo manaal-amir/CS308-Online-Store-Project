@@ -35,6 +35,17 @@ export default function Cart() {
     const [adjustedStock, setAdjustedStock] = useState({});
     const stockAdjustments = useRef(new Map());
 
+    //a guest's retry loads the records again, the loading state is reset while rendering as react suggests
+    const productsKey = isAuthenticated ? "signed-in" : `guest:${productLoadAttempt}`;
+    const [productsShownFor, setProductsShownFor] = useState(productsKey);
+    if (productsShownFor !== productsKey) {
+        setProductsShownFor(productsKey);
+        if (!isAuthenticated) {
+            setProductsLoading(true);
+            setProductsUnavailable(false);
+        }
+    }
+
     useEffect(() => {
         if (isAuthenticated) {
             const checkStock = () => refresh(false).catch(() => {});
@@ -47,8 +58,6 @@ export default function Cart() {
         }
 
         const controller = new AbortController();
-        setProductsLoading(true);
-        setProductsUnavailable(false);
         let checkingStock = false;
 
         async function loadProducts() {

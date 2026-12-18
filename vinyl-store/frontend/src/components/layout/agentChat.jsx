@@ -30,7 +30,10 @@ export default function AgentChat({ token, agentId }) {
   }
 
   // Automatic selection after a close or refresh also opens the conversation.
-  useEffect(() => {
+  //the open chat and closed chats lose their unread count, done while rendering as react suggests
+  const [countedFor, setCountedFor] = useState({ selected, claimed });
+  if (countedFor.selected !== selected || countedFor.claimed !== claimed) {
+    setCountedFor({ selected, claimed });
     setUnread((counts) => {
       const remaining = {};
       for (const { id } of claimed) {
@@ -38,12 +41,19 @@ export default function AgentChat({ token, agentId }) {
       }
       return remaining;
     });
-  }, [selected, claimed]);
+  }
+
+  //a refresh loads everything again, so the loading state is reset while rendering
+  const loadKey = `${token}:${agentId}:${refresh}`;
+  const [loadedKey, setLoadedKey] = useState(loadKey);
+  if (loadedKey !== loadKey) {
+    setLoadedKey(loadKey);
+    setLoading(true);
+    setError("");
+  }
 
   useEffect(() => {
     let disposed = false;
-    setLoading(true);
-    setError("");
     const controller = new AbortController();
     let fetching = false;
     let activityPending = false;

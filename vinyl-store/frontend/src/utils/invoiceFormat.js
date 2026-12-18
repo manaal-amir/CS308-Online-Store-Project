@@ -16,3 +16,18 @@ export function formatIssuedDate(value) {
     timeZone: "UTC",
   }).format(date);
 }
+
+// Adds up the totals in whole kuruş so decimals never drift (0.1 + 0.2 problems).
+export function sumInvoiceTotals(invoices) {
+  const cents = invoices.reduce(
+    (sum, invoice) => sum + Math.round(Number(invoice.totalAmount || 0) * 100),
+    0,
+  );
+  return cents / 100;
+}
+
+// Returns an error message when the range makes no sense, otherwise "".
+export function validateRange(from, to) {
+  if (from && to && from > to) return "The start date must be on or before the end date.";
+  return "";
+}

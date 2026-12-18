@@ -6,6 +6,7 @@ import { getInvoice } from "../../services/invoicesApi.js";
 import { expireAuthSession } from "../../utils/authSession.js";
 import { formatPrice } from "../../utils/productFormat.js";
 import { customerName, formatIssuedDate } from "../../utils/invoiceFormat.js";
+import { printInvoice } from "../../utils/printInvoice.js";
 import "../../styles/invoicePrint.css";
 
 export function InvoiceDocument({ invoice }) {
@@ -51,17 +52,6 @@ export function InvoiceDocument({ invoice }) {
       <p className="invoice-document-total">Total: {formatPrice(invoice.totalAmount)}</p>
     </article>
   );
-}
-
-// Prints the page with the invoice number as its title, which the browser offers as the PDF file name.
-export function printInvoice(invoiceNumber) {
-  const previousTitle = document.title;
-  document.title = invoiceNumber;
-  try {
-    window.print();
-  } finally {
-    document.title = previousTitle;
-  }
 }
 
 export default function InvoicePrintView({ token, orderId, onClose }) {
