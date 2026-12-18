@@ -12,7 +12,8 @@ const invoicesTab = { href: "/manager/invoices", label: "Invoices" };
 const pricesTab = { href: "/manager/prices", label: "Prices" };
 const returnsTab = { href: "/manager/returns", label: "Returns" };
 const supportTab = { href: "/manager/support", label: "Support chats" };
-const discountsTab = {href: "/manager/discounts", label: "Discounts"};
+const discountsTab = { href: "/manager/discounts", label: "Discounts" };
+const revenueTab = { href: "/manager/revenue", label: "Revenue & Profit" };
 
 const staffRoles = {
   PRODUCT_MANAGER: {
@@ -28,7 +29,14 @@ const staffRoles = {
 
   SALES_MANAGER: {
     title: "Sales management",
-    tabs: [overviewTab, pricesTab, discountsTab, invoicesTab, returnsTab],
+    tabs: [
+      overviewTab,
+      pricesTab,
+      discountsTab,
+      revenueTab,
+      invoicesTab,
+      returnsTab,
+    ],
   },
 
   SUPPORT_AGENT: {
