@@ -116,3 +116,17 @@
   margin: 0;
   font-weight: 600;
 }
+
+.returns-count {
+  margin: 0 0 12px;
+  color: var(--vinyl-muted);
+  font-size: 14px;
+}
+
+.returns-count:empty {
+  display: none;
+}
+
+.returns-notice:focus {
+  outline: none;
+}
