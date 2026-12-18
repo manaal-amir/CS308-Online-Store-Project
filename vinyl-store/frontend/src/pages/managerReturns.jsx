@@ -1,7 +1,7 @@
 // Sales manager refund queue (SCRUM-243): the return requests customers sent, filtered by
 // status. A pending one can be approved (the customer is refunded and the records go back
 // in stock) or rejected. Either decision is final, so it is confirmed first.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ReturnBadge } from "../components/returns/returnRequestList.jsx";
 import { getReturnRequests, reviewReturnRequest } from "../services/returnsApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
@@ -35,14 +35,31 @@ function decisionMessage(result) {
     : refunded;
 }
 
-function ReturnCard({ request, choice, busy, onChoose, onCancel, onConfirm }) {
+function countText(count, filter) {
+  const label = returnStatusLabel(filter).toLowerCase();
+  return `${count} ${label} ${count === 1 ? "request" : "requests"}`;
+}
+
+function ReturnCard({ request, choice, busy, returnFocus, onChoose, onCancel, onConfirm, onFocusReturned }) {
   const item = `${request.quantity} × ${request.productName}`;
+  // The number tells two requests for the same record apart, for screen readers and in bug reports.
+  const label = `request #${request.id}: ${item} from order #${request.orderId}`;
   const pending = request.status === "PENDING";
+  const approveButton = useRef(null);
+  const rejectButton = useRef(null);
+
+  // The Approve and Reject buttons are replaced by the confirm step and come back when it is
+  // cancelled or fails, so the button that was pressed gets keyboard focus back.
+  useEffect(() => {
+    if (!returnFocus || choice) return;
+    (returnFocus.status === "APPROVED" ? approveButton : rejectButton).current?.focus();
+    onFocusReturned();
+  }, [returnFocus, choice, onFocusReturned]);
 
   return (
     <li className="return-card">
       <div className="return-card-header">
-        <h2>{item}</h2>
+        <h2>Request #{request.id} · {item}</h2>
         <ReturnBadge status={request.status} />
       </div>
       <dl className="return-card-details">
@@ -81,7 +98,8 @@ function ReturnCard({ request, choice, busy, onChoose, onCancel, onConfirm }) {
           <button
             type="button"
             className="return-approve"
-            aria-label={`Approve return of ${item} from order #${request.orderId}`}
+            ref={approveButton}
+            aria-label={`Approve ${label}`}
             disabled={busy}
             onClick={() => onChoose("APPROVED")}
           >
@@ -90,7 +108,8 @@ function ReturnCard({ request, choice, busy, onChoose, onCancel, onConfirm }) {
           <button
             type="button"
             className="return-reject"
-            aria-label={`Reject return of ${item} from order #${request.orderId}`}
+            ref={rejectButton}
+            aria-label={`Reject ${label}`}
             disabled={busy}
             onClick={() => onChoose("REJECTED")}
           >
@@ -99,7 +118,14 @@ function ReturnCard({ request, choice, busy, onChoose, onCancel, onConfirm }) {
         </div>
       )}
       {pending && choice && (
-        <div className="return-card-actions" role="group" aria-label="Confirm decision">
+        <div
+          className="return-card-actions"
+          role="group"
+          aria-label="Confirm decision"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !busy) onCancel();
+          }}
+        >
           <p>{confirmQuestion(request, choice)}</p>
           <button
             type="button"
@@ -132,6 +158,14 @@ export default function ManagerReturns() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
+  // The button to give keyboard focus back to once the confirm step goes away: { id, status }.
+  const [returnFocus, setReturnFocus] = useState(null);
+  const noticeRef = useRef(null);
+
+  // After a decision the pressed button is gone, so keyboard focus moves to the result message.
+  useEffect(() => {
+    if (notice) noticeRef.current?.focus();
+  }, [notice]);
 
   useEffect(() => {
     if (!session) {
@@ -164,6 +198,11 @@ export default function ManagerReturns() {
     return () => controller.abort();
   }, [session, isSalesManager, filter, reloadKey]);
 
+  function cancelChoice() {
+    if (chosen) setReturnFocus(chosen);
+    setChosen(null);
+  }
+
   function showFilter(next) {
     setChosen(null);
     setNotice("");
@@ -193,6 +232,7 @@ export default function ManagerReturns() {
         return;
       }
       setActionError(error.message);
+      setReturnFocus({ id, status: decision });
       // Somebody else decided it first, or it no longer exists: fetch the queue again.
       if (error.status === 404 || error.status === 409) setReloadKey((key) => key + 1);
     } finally {
@@ -230,25 +270,38 @@ export default function ManagerReturns() {
         </div>
       )}
 
-      {notice && <p className="returns-notice" role="status">{notice}</p>}
+      {notice && (
+        <p className="returns-notice" role="status" tabIndex={-1} ref={noticeRef}>{notice}</p>
+      )}
       {actionError && <p className="returns-action-error" role="alert">{actionError}</p>}
 
       {status === "loading" && <p className="orders-state" role="status">Loading return requests…</p>}
       {status === "error" && <p className="orders-state" role="alert">{errorMessage}</p>}
-      {status === "ready" && requests.length === 0 && (
-        <p className="orders-state">{EMPTY_MESSAGES[filter]}</p>
-      )}
+      {/* Always on the page, so a screen reader announces it when the list changes. */}
+      <p
+        className={status === "ready" && requests.length === 0 ? "orders-state" : "returns-count"}
+        role="status"
+      >
+        {status === "ready" &&
+          (requests.length === 0 ? EMPTY_MESSAGES[filter] : countText(requests.length, filter))}
+      </p>
       {status === "ready" && requests.length > 0 && (
-        <ul className="return-queue" aria-label={`${returnStatusLabel(filter)} return requests`}>
+        <ul
+          className="return-queue"
+          aria-label={`${returnStatusLabel(filter)} return requests`}
+          aria-busy={busy}
+        >
           {requests.map((request) => (
             <ReturnCard
               key={request.id}
               request={request}
               choice={chosen?.id === request.id ? chosen.status : null}
               busy={busy}
+              returnFocus={returnFocus?.id === request.id ? returnFocus : null}
               onChoose={(decision) => choose(request.id, decision)}
-              onCancel={() => setChosen(null)}
+              onCancel={cancelChoice}
               onConfirm={confirmDecision}
+              onFocusReturned={() => setReturnFocus(null)}
             />
           ))}
         </ul>

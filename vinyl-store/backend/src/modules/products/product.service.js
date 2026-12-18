@@ -13,6 +13,8 @@ const PUBLIC_SELECT = {
   serialNumber: true,
   quantity: true,
   price: true,
+  //the price before a discount, null when the record is not discounted (requirement 11)
+  originalPrice: true,
   warrantyStatus: true,
   distributor: true,
   description: true,
@@ -22,6 +24,11 @@ const PUBLIC_SELECT = {
   artist: { select: { name: true } },
   genre: { select: { name: true } },
 };
+
+//prices come from the database as Decimals, null stays null (no discount)
+function toPrice(value) {
+  return value === null || value === undefined ? null : Number(value);
+}
 
 //optional fields the form can leave empty: undefined, null and '' all mean "not given"
 //checked exactly, so a cost of 0 that was really entered stays 0
@@ -81,6 +88,7 @@ async function getProducts({ genre, search, sort } = {}) {
   const result = products.map((product) => ({
     ...product,
     price: Number(product.price),
+    originalPrice: toPrice(product.originalPrice),
     ...(ratings.get(product.id) || NO_RATINGS),
   }));
 
@@ -105,7 +113,12 @@ async function getProductById(id) {
   if (!product) return null;
 
   const ratings = await getRatingSummary(prisma, id);
-  return { ...product, price: Number(product.price), ...ratings };
+  return {
+    ...product,
+    price: Number(product.price),
+    originalPrice: toPrice(product.originalPrice),
+    ...ratings,
+  };
 }
 
 //Sets the stock of one product to a new total, e.g. 12 means 12 left, not 12 more (requirement 12).
@@ -188,7 +201,12 @@ async function createProduct(input) {
   try {
     const product = await prisma.product.create({ data, select: PUBLIC_SELECT });
     //a brand new record has no ratings yet
-    return { ...product, price: Number(product.price), ...NO_RATINGS };
+    return {
+      ...product,
+      price: Number(product.price),
+      originalPrice: toPrice(product.originalPrice),
+      ...NO_RATINGS,
+    };
   } catch (err) {
     //P2002: serialNumber is unique and another record already uses it
     if (err.code === 'P2002') {

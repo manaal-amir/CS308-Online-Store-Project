@@ -1,0 +1,199 @@
+
+.manager-revenue {
+  display: grid;
+  gap: 24px;
+}
+
+.manager-revenue-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.manager-revenue-header p {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.manager-revenue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+.manager-revenue-filters label {
+  display: grid;
+  gap: 8px;
+  min-width: 160px;
+  font-weight: 600;
+}
+
+.manager-revenue-filters input {
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+  font: inherit;
+}
+
+.manager-revenue-filters button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #244d43;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manager-revenue-filters button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.manager-revenue-error {
+  padding: 14px;
+  border: 1px solid #e5b0b0;
+  border-radius: 8px;
+  background: #fff0ee;
+  color: #9c2828;
+}
+
+.manager-revenue-period {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.manager-revenue-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.manager-revenue-summary > div {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #dedede;
+  border-radius: 12px;
+}
+
+.manager-revenue-summary span {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.manager-revenue-summary strong {
+  font-size: clamp(18px, 2.3vw, 27px);
+  overflow-wrap: anywhere;
+}
+
+.manager-revenue-positive {
+  color: #267653;
+}
+
+.manager-revenue-negative {
+  color: #bd3535;
+}
+
+.manager-revenue-empty {
+  padding: 16px;
+  border-radius: 8px;
+  background: #f5f5f0;
+}
+
+.manager-revenue-chart-card {
+  padding: 20px;
+  border: 1px solid #dedede;
+  border-radius: 12px;
+}
+
+.manager-revenue-chart-card h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.manager-revenue-chart-card p {
+  margin: 0 0 20px;
+  opacity: 0.7;
+  font-size: 14px;
+}
+
+.manager-revenue-chart {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.manager-revenue-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 450px;
+  height: auto;
+}
+
+.manager-revenue-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.manager-revenue-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.manager-revenue-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.manager-revenue-details {
+  padding: 16px;
+  border: 1px solid #dedede;
+  border-radius: 10px;
+}
+
+.manager-revenue-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.manager-revenue-table-wrapper {
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+.manager-revenue-table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.manager-revenue-table-wrapper th,
+.manager-revenue-table-wrapper td {
+  padding: 12px;
+  border-bottom: 1px solid #e4e4e4;
+}
+
+.manager-revenue-table-wrapper th {
+  background: #f5f5f0;
+}
+
+@media (max-width: 700px) {
+  .manager-revenue-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .manager-revenue-chart-card {
+    padding: 12px;
+  }
+}
