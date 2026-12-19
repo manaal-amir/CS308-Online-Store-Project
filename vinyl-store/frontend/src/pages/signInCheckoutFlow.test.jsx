@@ -2,7 +2,7 @@
 // and still lands back on checkout afterwards.
 import React from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import Account from "./account.jsx";
 
 const member = {
@@ -92,9 +92,9 @@ describe("the links between sign-in and sign-up keep the return address", () => 
   test("Sign in from sign-up", () => {
     open("/create-account?returnTo=%2Fcheckout");
 
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
-      "/sign-in?returnTo=%2Fcheckout",
-    );
+    //the footer has its own plain Sign in link, this checks the one in the sign-up form
+    const signIn = within(screen.getByRole("main")).getByRole("link", { name: "Sign in" });
+    expect(signIn.getAttribute("href")).toBe("/sign-in?returnTo=%2Fcheckout");
   });
 
   test("the links stay plain when there is no return address", () => {

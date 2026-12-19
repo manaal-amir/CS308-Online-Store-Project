@@ -170,14 +170,12 @@ describe("ProductDetails", () => {
     expect(render({ ...product, releaseYear: 1971 })).toContain("1971");
   });
 
-  test("shows label and release year together under the artist", () => {
-    expect(render({ ...product, releaseYear: 1971 })).toContain("Elektra Records · 1971");
-  });
-
-  test("shows only the label when there is no release year", () => {
-    const html = render(product);
-    expect(html).toContain(">Elektra Records<");
-    expect(html).not.toContain("·");
+  //the label used to repeat on its own line under the artist, now it is only in the details list
+  test("shows the label once, in the details list with its name", () => {
+    const html = render({ ...product, releaseYear: 1971 });
+    expect(html).toContain("<dt>Label / distributor</dt><dd>Elektra Records</dd>");
+    expect(html.split("Elektra Records")).toHaveLength(2);
+    expect(html).not.toContain("Elektra Records · 1971");
   });
 
   test("renders the cover image when imageUrl is set", () => {

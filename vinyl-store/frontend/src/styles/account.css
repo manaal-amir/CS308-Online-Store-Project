@@ -369,7 +369,7 @@
 .mini-record h3 {
   margin: 7px 0 1px;
   color: var(--vinyl-ink);
-  font: 500 15px "Cormorant Garamond", Georgia, serif;
+  font: 600 18px "Cormorant Garamond", Georgia, serif;
 }
 
 .mini-record p,
@@ -549,7 +549,7 @@
   overflow: hidden;
   margin: 2px 0;
   color: var(--vinyl-ink);
-  font: 500 15px/1.1 "Cormorant Garamond", Georgia, serif;
+  font: 600 18px/1.15 "Cormorant Garamond", Georgia, serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -79,8 +79,8 @@ function validateRange(from, to) {
 }
 
 const chartSeries = [
-  { key: "revenue", label: "Revenue", color: "#4169b1" },
-  { key: "cost", label: "Costs", color: "#ca903c" },
+  { key: "revenue", label: "Revenue", color: "#780C24" },
+  { key: "cost", label: "Costs", color: "#B8844D" },
   { key: "profit", label: "Profit / loss", color: "#28765a" },
 ];
 
@@ -164,7 +164,7 @@ function RevenueChart({ days }) {
               x2={right}
               y1={y(tick)}
               y2={y(tick)}
-              stroke="#dedede"
+              stroke="#D9C7A3"
               strokeWidth="1"
             />
             <text
@@ -172,7 +172,7 @@ function RevenueChart({ days }) {
               y={y(tick) + 4}
               textAnchor="end"
               fontSize="12"
-              fill="#686868"
+              fill="#4C3824"
             >
               {formatCompact(tick)}
             </text>
@@ -184,7 +184,7 @@ function RevenueChart({ days }) {
           x2={right}
           y1={y(0)}
           y2={y(0)}
-          stroke="#777"
+          stroke="#B99F6E"
           strokeWidth="1.5"
           strokeDasharray="5 4"
         />
@@ -218,7 +218,7 @@ function RevenueChart({ days }) {
             y={bottom + 28}
             fontSize="12"
             textAnchor="middle"
-            fill="#686868"
+            fill="#4C3824"
           >
             {days[index].date.slice(5)}
           </text>

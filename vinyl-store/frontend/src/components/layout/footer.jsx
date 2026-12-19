@@ -1,20 +1,60 @@
+import VinylLogo from "./vinylLogo.jsx";
+import { getAuthSession } from "../../utils/authSession.js";
+
+//worked out once when the site loads, not on every render
+const CURRENT_YEAR = new Date().getFullYear();
+
+//opens the support chat panel that sits on every customer page
+function openSupportChat() {
+  window.dispatchEvent(new Event("support-chat:open"));
+}
+
 export default function Footer() {
+  //the chat launcher is only there for guests and customers, so staff don't get this link
+  const role = getAuthSession()?.user?.role;
+  const canChat = !role || role === "CUSTOMER";
+
   return (
     <footer className="vinyl-footer">
-      <div>
-        <a href="/" className="footer-logo">
-          VINYL
-        </a>
+      <div className="footer-main">
+        <div className="footer-brand">
+          <a href="/" className="footer-logo" aria-label="VINYL home">
+            <VinylLogo size="large" />
+          </a>
+          <p>Where Sound Has Soul.</p>
+          <p className="footer-blurb">
+            Records, record players and accessories for every kind of listener.
+          </p>
+        </div>
 
-        <p>Where Sound Has Soul.</p>
+        <nav className="footer-links" aria-label="Footer">
+          <div>
+            <h2>Shop</h2>
+            <a href="/shop">All records</a>
+            <a href="/shop?sort=newest">New arrivals</a>
+            <a href="/genres">Genres</a>
+            <a href="/#about">About us</a>
+          </div>
+          <div>
+            <h2>Help</h2>
+            {canChat && (
+              <button type="button" onClick={openSupportChat}>Chat with us</button>
+            )}
+            <a href="/orders">Track an order</a>
+            <a href="/orders">Returns within 30 days</a>
+          </div>
+          <div>
+            <h2>Account</h2>
+            <a href="/sign-in">Sign in</a>
+            <a href="/create-account">Create account</a>
+            <a href="/wishlist">Wishlist</a>
+          </div>
+        </nav>
       </div>
 
-      <nav>
-        <a href="/shop">SHOP</a>
-        <a href="/genres">GENRES</a>
-        <a href="/#about">ABOUT</a>
-        <a href="/#newsletter">NEWSLETTER</a>
-      </nav>
+      <p className="footer-bottom">
+        © {CURRENT_YEAR} VINYL · A CS308 team project at Sabancı University
+      </p>
     </footer>
   );
 }

@@ -6,7 +6,6 @@ import Hero from "../components/home/hero.jsx";
 import FeaturedRecords from "../components/home/featuredRecords.jsx";
 import ShopByGenre from "../components/home/shopByGenre.jsx";
 import AboutPreview from "../components/home/aboutPreview.jsx";
-import NewsLetter from "../components/home/newsLetter.jsx";
 
 import "../styles/home.css";
 
@@ -16,7 +15,7 @@ export default function Home() {
   useEffect(() => {
     function scrollToSection() {
       const { hash } = window.location;
-      if (hash === "#about" || hash === "#newsletter") {
+      if (hash === "#about") {
         document.getElementById(hash.slice(1))?.scrollIntoView();
       }
     }
@@ -35,7 +34,6 @@ export default function Home() {
         <FeaturedRecords products={records} status={status} onRetry={retry} />
         <ShopByGenre genres={genres} status={status} />
         <AboutPreview />
-        <NewsLetter />
       </main>
 
       <Footer />

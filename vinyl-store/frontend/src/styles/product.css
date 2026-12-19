@@ -25,6 +25,9 @@
 }
 
 .product-cover {
+  /* on wide screens the cover stays in view while the details scroll past */
+  position: sticky;
+  top: 24px;
   border-radius: 5px;
   box-shadow: var(--vinyl-cover-shadow);
   position: relative;
@@ -72,12 +75,6 @@
 .product-artist {
   color: var(--vinyl-muted);
   font-size: 16px;
-}
-
-.product-meta {
-  margin-top: 4px;
-  color: var(--vinyl-muted);
-  font-size: 14px;
 }
 
 .product-price {
@@ -204,6 +201,11 @@
     gap: 32px;
   }
 
+  .product-cover {
+    position: relative;
+    top: auto;
+  }
+
   .product-info h1 {
     font-size: 34px;
   }
@@ -213,12 +215,12 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
-  margin-bottom: 16px;
-  border: 1px solid #8b1538;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--vinyl-burgundy);
   border-radius: 7px;
   background: transparent;
-  color: #8b1538;
+  color: var(--vinyl-burgundy);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -229,8 +231,8 @@
 }
 
 .product-wishlist-button.is-saved {
-  background: #8b1538;
-  color: #fff;
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
 }
 
 .product-wishlist-button:disabled {
