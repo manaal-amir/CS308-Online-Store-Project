@@ -2,11 +2,31 @@
   margin-bottom: 28px;
 }
 
-.staff-panel-header > p {
+/* the panel name, e.g. "Sales management", looks the same on every tab
+   (on the overview it is the page's h1, elsewhere each tab has its own h1) */
+.staff-panel-header > :is(h1, p) {
   margin: 0 0 16px;
-  color: var(--vinyl-muted);
-  font-size: 15px;
+  color: var(--vinyl-burgundy);
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* one title size for every staff page, instead of 28px on some and 42px on others */
+.orders-site .staff-page h1 {
+  margin: 0 0 12px;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+/* section headings straight under a page, like "Add a record", instead of the home page's 62px */
+.orders-site .staff-page > * > h2,
+.orders-site .staff-page > * > section > h2 {
+  margin: 32px 0 14px;
+  font-size: 26px;
+  line-height: 1.2;
 }
 
 .staff-panel-tabs {

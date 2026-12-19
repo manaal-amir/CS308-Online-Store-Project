@@ -293,19 +293,17 @@ function CatalogCardContent({
         <span className="catalog-record-category">
           {isVinyl ? getGenre(product) : category}
         </span>
-        <h2>{artist}</h2>
-        <p>{product.name}</p>
-        <AverageRating
-          averageRating={product.averageRating}
-          ratingCount={product.ratingCount}
-        />
+        {/*the album is what people shop for, so it is the title and the artist sits under it*/}
+        <h2>{product.name}</h2>
+        <p>{artist}</p>
+        {/*an empty "No ratings yet" on most cards was noise, the product page still says it*/}
+        {Number(product.ratingCount) > 0 && (
+          <AverageRating
+            averageRating={product.averageRating}
+            ratingCount={product.ratingCount}
+          />
+        )}
         <span className="catalog-record-price">{formatPrice(product.price)}</span>
-        <span
-          className={`catalog-stock${isOutOfStock ? " is-out" : ""}`}
-          aria-hidden={!isOutOfStock}
-        >
-          {isOutOfStock ? "Out of stock" : "\u00a0"}
-        </span>
       </a>
 
       <button

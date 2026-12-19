@@ -98,7 +98,8 @@ describe("cart stock controls", () => {
 
     expect(await screen.findByRole("heading", { name: "Account Record" })).toBeTruthy();
     expect(screen.getByText("₺125,50")).toBeTruthy();
-    expect(screen.getByText("₺251,00")).toBeTruthy();
+    //two copies at ₺125,50: the line total and the subtotal are both ₺251,00
+    expect(screen.getAllByText("₺251,00")).toHaveLength(2);
     expect(callsFor("GET")[0]).toEqual(["/api/cart", expect.objectContaining({
       headers: { Authorization: "Bearer customer-token" },
     })]);
@@ -146,7 +147,8 @@ describe("cart stock controls", () => {
 
     render(<Cart />);
     expect(await screen.findByRole("heading", { name: "Persisted Account Record" })).toBeTruthy();
-    expect(screen.getAllByText("₺99,00")).toHaveLength(2);
+    //the price, the line total and the subtotal
+    expect(screen.getAllByText("₺99,00")).toHaveLength(3);
   });
 
   test("waits for login cart merging before loading the account cart", async () => {

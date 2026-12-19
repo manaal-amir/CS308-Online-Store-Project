@@ -93,7 +93,7 @@ export default function StaffPanel({ path, children }) {
             {currentTab === supportTab && (
               <AgentChat key={session.token} token={session.token} agentId={session.user.id} />
             )}
-            {currentTab && children}
+            {currentTab && <div className="staff-page">{children}</div>}
             {!currentTab && path !== "/manager" && (
               <p className="orders-state" role="alert">This page is unavailable for your account.</p>
             )}

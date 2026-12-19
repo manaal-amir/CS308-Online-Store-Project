@@ -324,12 +324,13 @@
 }
 
 .catalog-record-info h2 {
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--vinyl-ink);
   font: 500 16px/1.3 "Cormorant Garamond", Georgia, serif;
   margin: 0 0 3px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .catalog-record-info p,
@@ -345,11 +346,7 @@
 }
 
 .catalog-record-info p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  min-height: 2.8em;
-  white-space: normal;
+  margin-bottom: 8px;
 }
 
 .catalog-record-info .catalog-record-category {
@@ -361,13 +358,6 @@
 .catalog-record-info .catalog-record-price {
   color: var(--vinyl-ink);
   margin-top: auto;
-}
-
-.catalog-record-info .catalog-stock {
-  color: var(--vinyl-burgundy);
-  font-size: 12px;
-  margin-top: 3px;
-  min-height: 1.4em;
 }
 
 .catalog-record-info span {
@@ -642,6 +632,11 @@
   aspect-ratio: 1;
 }
 
+/* the filters button only shows on phones, see the 620px rules */
+.filters-toggle {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .shop-page {
     padding: 30px 24px 55px;
@@ -711,6 +706,34 @@
 
   .catalog-sidebar.is-open {
     display: block;
+  }
+
+  .filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-bottom: 16px;
+    padding: 0 18px;
+    border: 1px solid var(--vinyl-border-strong);
+    border-radius: var(--vinyl-control-radius);
+    background: var(--vinyl-card);
+    color: var(--vinyl-ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filters-count {
+    display: grid;
+    min-width: 20px;
+    height: 20px;
+    place-items: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--vinyl-burgundy);
+    color: var(--vinyl-cream);
+    font-size: 12px;
   }
 
   .catalog-records,

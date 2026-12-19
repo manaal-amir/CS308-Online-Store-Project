@@ -112,14 +112,15 @@
   }
 }
 
+/* bottom right, where people expect a chat button, so it never covers the page's text */
 .support-chat {
   position: fixed;
-  inset-inline-start: max(16px, env(safe-area-inset-left));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  inset-inline-end: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 15;
   display: flex;
   flex-direction: column-reverse;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 10px;
 }
 
@@ -305,30 +306,43 @@
   color: var(--vinyl-muted);
 }
 
+/* while closed the button is a round chat icon at every screen size, the text stays its accessible name */
+.support-chat-launcher[aria-expanded="false"] {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  min-height: 0;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: 0 6px 18px rgb(56 42 28 / 28%);
+  transition: transform .18s ease, background-color .18s ease;
+}
+
+.support-chat-launcher[aria-expanded="false"]:hover {
+  background: var(--vinyl-burgundy-hover);
+  transform: translateY(-2px);
+}
+
 @media (max-width: 620px) {
   .support-chat {
-    inset-inline-start: auto;
-    inset-inline-end: max(8px, env(safe-area-inset-right));
-    align-items: flex-end;
-    bottom: max(8px, env(safe-area-inset-bottom));
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .support-chat-launcher[aria-expanded="false"] {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    padding: 0;
-    font-size: 0;
-    box-shadow: var(--vinyl-cover-shadow);
+    width: 48px;
+    height: 48px;
   }
+}
 
-  .support-chat-launcher[aria-expanded="false"]::before {
-    content: "";
-    display: block;
-    width: 22px;
-    height: 22px;
-    margin: auto;
-    background: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Z'/%3E%3Cpath d='M7 9h10M7 13h6'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
+.support-chat-launcher[aria-expanded="false"]::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Z'/%3E%3Cpath d='M7 9h10M7 13h6'/%3E%3C/svg%3E") center / contain no-repeat;
 }

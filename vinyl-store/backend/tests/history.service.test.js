@@ -20,14 +20,40 @@ describe('listOrders', () => {
     expect(query.orderBy).toEqual([{ createdAt: 'desc' }, { id: 'desc' }]);
   });
 
-  //test 2: each order is reduced to id, status, date and a number total
-  it('returns id, status, date and total', async () => {
+  //test 2: each order is reduced to id, status, date, a number total, the record count and covers
+  it('returns id, status, date, total, item count and covers', async () => {
     const createdAt = new Date('2026-11-01T10:00:00Z');
     prisma.order.findMany.mockResolvedValue([
-      { id: 3, status: 'PROCESSING', totalPrice: '4780.00', createdAt },
+      {
+        id: 3,
+        status: 'PROCESSING',
+        totalPrice: '4780.00',
+        createdAt,
+        items: [{ quantity: 2, product: { name: 'Discovery', imageUrl: '/d.png' } }],
+      },
     ]);
     const orders = await historyService.listOrders(7);
-    expect(orders).toEqual([{ id: 3, status: 'PROCESSING', createdAt, total: 4780 }]);
+    expect(orders).toEqual([
+      {
+        id: 3,
+        status: 'PROCESSING',
+        createdAt,
+        total: 4780,
+        itemCount: 2,
+        covers: [{ name: 'Discovery', imageUrl: '/d.png' }],
+      },
+    ]);
+  });
+
+  //test 3: at most three covers are sent, the count still includes every record
+  it('sends three covers at most', async () => {
+    const items = [1, 2, 3, 4].map((n) => ({ quantity: 1, product: { name: `R${n}`, imageUrl: null } }));
+    prisma.order.findMany.mockResolvedValue([
+      { id: 5, status: 'DELIVERED', totalPrice: '100.00', createdAt: new Date(), items },
+    ]);
+    const [order] = await historyService.listOrders(7);
+    expect(order.itemCount).toBe(4);
+    expect(order.covers.map((cover) => cover.name)).toEqual(['R1', 'R2', 'R3']);
   });
 });
 

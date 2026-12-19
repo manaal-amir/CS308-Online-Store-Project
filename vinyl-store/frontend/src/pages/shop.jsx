@@ -17,10 +17,17 @@ export default function Shop() {
     priceCeiling: 0,
   });
   const [stockStatus, setStockStatus] = useState("all");
+  //on phones the filters sit behind a button so the records are the first thing people see
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedMaxPrice, setSelectedMaxPrice] = useState(null);
   const maxPrice = Math.min(selectedMaxPrice ?? priceCeiling, priceCeiling);
   // A genre that was ticked and then removed no longer filters anything.
   const activeGenres = selectedGenres.filter((genre) => genres.includes(genre));
+  const activeFilterCount =
+    activeGenres.length +
+    selectedCategories.length +
+    (stockStatus !== "all" ? 1 : 0) +
+    (selectedMaxPrice != null && selectedMaxPrice < priceCeiling ? 1 : 0);
   const [searchQuery, setSearchQuery] = useState(
     () => new URLSearchParams(window.location.search).get("search") || "",
   );
@@ -101,8 +108,23 @@ export default function Shop() {
           </div>
         </div>
 
+        <button
+          type="button"
+          className="filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="record-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          {filtersOpen ? "Hide filters" : "Filters"}
+          {activeFilterCount > 0 && <span className="filters-count">{activeFilterCount}</span>}
+        </button>
+
         <div className="catalog-layout">
-          <aside className="catalog-sidebar is-open" aria-label="Record filters">
+          <aside
+            id="record-filters"
+            className={`catalog-sidebar${filtersOpen ? " is-open" : ""}`}
+            aria-label="Record filters"
+          >
             <FilterGroup
               title="Genre"
               open={expanded.genre}

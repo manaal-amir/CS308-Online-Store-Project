@@ -388,6 +388,7 @@ export default function Account() {
         <AccountShell
           activePath={path}
           user={session.user}
+          token={session.token}
           onLogout={handleLogout}
         >
           <WishlistPage
@@ -407,6 +408,7 @@ export default function Account() {
         <AccountShell
           activePath={path}
           user={session.user}
+          token={session.token}
           onLogout={handleLogout}
         >
           <SettingsPage
@@ -423,6 +425,7 @@ export default function Account() {
       <AccountShell
         activePath="/profile"
         user={session.user}
+        token={session.token}
         onLogout={handleLogout}
       >
         <OverviewPage
@@ -698,8 +701,11 @@ function AccountShell({
   activePath,
   children,
   user,
+  token,
   onLogout,
 }) {
+  //the session only has the email, the profile has the real name for the sidebar
+  const { profile } = useAccountProfile(token);
   const isStaff = ["PRODUCT_MANAGER", "SALES_MANAGER", "SUPPORT_AGENT"].includes(user?.role);
   const availableSections = profileSections.filter(({ customerOnly }) =>
     !customerOnly || user?.role === "CUSTOMER");
@@ -707,8 +713,9 @@ function AccountShell({
     ? [...availableSections, { href: "/manager", label: "Staff panel", icon: "▦" }]
     : availableSections;
 
+  const fullName = [profile?.name, profile?.lastname].filter(Boolean).join(" ");
   const accountLabel =
-    user?.email?.split("@")[0] || "Your account";
+    fullName || user?.email?.split("@")[0] || "Your account";
 
   const initials =
     accountLabel
@@ -999,10 +1006,6 @@ function OverviewPage({
             {profile && (
               <>
                 <div>
-                  <dt>Account ID</dt>
-                  <dd>{profile.id}</dd>
-                </div>
-                <div>
                   <dt>First name</dt>
                   <dd>{profile.name || "—"}</dd>
                 </div>
@@ -1229,8 +1232,8 @@ function WishlistCard({ record, onRemove, removing = false }) {
       </div>
 
       <div className="wishlist-record-info">
-        <p>{record.artist}</p>
         <h2>{record.title}</h2>
+        <p>{record.artist}</p>
         <strong>
           {formatPrice(record.price)}
         </strong>
@@ -1511,8 +1514,8 @@ function MiniRecord({ record }) {
           <RecordArtwork record={record} />
         </CoverImage>
       </a>
-      <h3>{record.artist}</h3>
-      <p>{record.title}</p>
+      <h3>{record.title}</h3>
+      <p>{record.artist}</p>
       <strong>
         {formatPrice(record.price)}
       </strong>

@@ -10,8 +10,8 @@
   gap: 12px;
   padding: 30px;
   border-radius: 14px;
-  background: #244d43;
-  color: #ffffff;
+  background: var(--vinyl-brown);
+  color: var(--vinyl-cream);
 }
 
 .manager-dashboard-eyebrow {
@@ -23,6 +23,8 @@
 
 .manager-dashboard-hero h2 {
   margin: 0;
+  /* the page's heading colour is dark brown, which disappeared on the dark banner */
+  color: var(--vinyl-cream);
   font-size: clamp(26px, 3vw, 36px);
 }
 
@@ -60,15 +62,15 @@
   gap: 12px;
   min-width: 0;
   padding: 22px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--vinyl-border);
   border-radius: 12px;
-  background: #ffffff;
-  color: #222222;
+  background: var(--vinyl-card);
+  color: var(--vinyl-ink);
 }
 
 .manager-dashboard-metrics article span {
   font-size: 14px;
-  color: #646464;
+  color: var(--vinyl-muted);
 }
 
 .manager-dashboard-metrics article strong {
@@ -77,7 +79,7 @@
 }
 
 .manager-dashboard-metrics article small {
-  color: #737373;
+  color: var(--vinyl-muted);
   font-size: 12px;
 }
 
@@ -101,21 +103,21 @@
   gap: 12px;
   min-height: 145px;
   padding: 22px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--vinyl-border);
   border-radius: 12px;
-  background: #ffffff;
-  color: #222222;
+  background: var(--vinyl-card);
+  color: var(--vinyl-ink);
   text-decoration: none;
   transition: border-color 0.2s, transform 0.2s;
 }
 
 a.manager-dashboard-tool:hover {
-  border-color: #244d43;
+  border-color: var(--vinyl-burgundy);
   transform: translateY(-2px);
 }
 
 a.manager-dashboard-tool:focus-visible {
-  outline: 3px solid #347a69;
+  outline: 3px solid var(--vinyl-burgundy);
   outline-offset: 3px;
 }
 
@@ -125,24 +127,24 @@ a.manager-dashboard-tool:focus-visible {
 
 .manager-dashboard-tool p {
   margin: 0;
-  color: #626262;
+  color: var(--vinyl-muted);
   line-height: 1.5;
 }
 
 .manager-dashboard-tool span {
   margin-top: auto;
-  color: #244d43;
+  color: var(--vinyl-burgundy);
   font-size: 13px;
   font-weight: 700;
 }
 
 .manager-dashboard-tool-pending {
-  background: #f5f5f3;
+  background: var(--vinyl-surface);
   opacity: 0.7;
 }
 
 .manager-dashboard-tool-pending span {
-  color: #737373;
+  color: var(--vinyl-muted);
 }
 
 .manager-dashboard-error {
@@ -157,8 +159,8 @@ a.manager-dashboard-tool:focus-visible {
   padding: 10px 16px;
   border: 0;
   border-radius: 8px;
-  background: #244d43;
-  color: white;
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
   cursor: pointer;
 }
 

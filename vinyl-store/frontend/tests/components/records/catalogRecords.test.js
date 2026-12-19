@@ -306,7 +306,8 @@ describe("catalogRecords stock handling", () => {
     });
 
     expect(container.textContent).toContain("Searchable Out of Stock Record");
-    expect(container.querySelector(".catalog-stock").textContent).toBe("Out of stock");
+    //the disabled button says it is out of stock, there is no second label under the price
+    expect(container.querySelector(".catalog-add-button").textContent).toBe("Out of Stock");
     expect(container.querySelector(".catalog-add-button").disabled).toBe(true);
   });
 });
@@ -370,7 +371,7 @@ test("shows the most expensive loaded record until the customer lowers the price
 
 describe("catalog popularity sorting", () => {
   const namesIn = (container) =>
-    [...container.querySelectorAll(".catalog-record-info p")].map((node) => node.textContent);
+    [...container.querySelectorAll(".catalog-record-info h2")].map((node) => node.textContent);
 
   test("shows Popularity enabled and omits the unsupported Featured sort", () => {
     const markup = renderToStaticMarkup(React.createElement(Shop));

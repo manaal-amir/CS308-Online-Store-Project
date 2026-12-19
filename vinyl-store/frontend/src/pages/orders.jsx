@@ -8,6 +8,7 @@ import useOrderReturns from "../hooks/useOrderReturns.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
 import { formatOrderDate, statusClass, statusLabel } from "../utils/orderStatus.js";
 import { formatPrice } from "../utils/productFormat.js";
+import CoverImage from "../components/records/coverImage.jsx";
 import "../styles/home.css";
 import "../styles/orders.css";
 
@@ -25,8 +26,24 @@ export function OrderList({ orders, returns = {} }) {
       {orders.map((order) => (
         <li key={order.id}>
           <a className="order-row" href={`/orders/${order.id}`}>
-            <span className="order-row-id">Order #{order.id}</span>
-            <span className="order-row-date">{formatOrderDate(order.createdAt)}</span>
+            {/*a few covers so each order is recognisable at a glance, the text says the same for screen readers*/}
+            <span className="order-row-covers" aria-hidden="true">
+              {(order.covers || []).map((cover, index) => (
+                <span className="order-row-cover" key={index}>
+                  <CoverImage src={cover.imageUrl} alt="">
+                    <span className="order-row-cover-blank">{cover.name?.charAt(0)}</span>
+                  </CoverImage>
+                </span>
+              ))}
+            </span>
+            <span className="order-row-main">
+              <span className="order-row-id">Order #{order.id}</span>
+              <span className="order-row-date">
+                {formatOrderDate(order.createdAt)}
+                {order.itemCount > 0 &&
+                  ` · ${order.itemCount} ${order.itemCount === 1 ? "record" : "records"}`}
+              </span>
+            </span>
             <StatusBadge status={order.status} />
             <span className="order-row-total">{formatPrice(order.total)}</span>
           </a>

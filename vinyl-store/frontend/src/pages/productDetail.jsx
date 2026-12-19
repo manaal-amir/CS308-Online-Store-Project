@@ -136,35 +136,7 @@ export function ProductDetails({ product }) {
           averageRating={product.averageRating}
           ratingCount={product.ratingCount}
         />
-        {(product.distributor || product.releaseYear) && (
-          <p className="product-meta">
-            {[product.distributor, product.releaseYear].filter(Boolean).join(" · ")}
-          </p>
-        )}
-
         <p className="product-price">{formatPrice(product.price)}</p>
-
-        <button
-          type="button"
-          className={`product-wishlist-button${isSaved ? " is-saved" : ""}`}
-          aria-label={
-            isSaved
-              ? `Remove ${product.name} from wishlist`
-              : `Add ${product.name} to wishlist`
-          }
-          aria-pressed={isSaved}
-          onClick={handleToggleWishlist}
-          disabled={wishlist.loading || wishlist.savingId !== null}
-        >
-          <span aria-hidden="true">{isSaved ? "♥" : "♡"}</span>
-          {isSaved ? "Saved to Wishlist" : "Add to Wishlist"}
-        </button>
-
-        {wishlist.error && (
-          <p className="product-feedback is-error" role="alert">
-            {wishlist.error}
-          </p>
-        )}
 
         <p className={`product-stock${inStock ? "" : " is-out"}`} role="status">
           {stockLabel(product.quantity)}
@@ -203,7 +175,28 @@ export function ProductDetails({ product }) {
                 ? "Stock Limit Reached"
                 : "Add to Cart"}
           </button>
+          {/*saving for later is the second choice, so it sits after Add to Cart*/}
+          <button
+            type="button"
+            className={`product-wishlist-button${isSaved ? " is-saved" : ""}`}
+            aria-label={
+              isSaved
+                ? `Remove ${product.name} from wishlist`
+                : `Add ${product.name} to wishlist`
+            }
+            aria-pressed={isSaved}
+            onClick={handleToggleWishlist}
+            disabled={wishlist.loading || wishlist.savingId !== null}
+          >
+            <span aria-hidden="true">{isSaved ? "♥" : "♡"}</span>
+            {isSaved ? "Saved" : "Wishlist"}
+          </button>
         </div>
+        {wishlist.error && (
+          <p className="product-feedback is-error" role="alert">
+            {wishlist.error}
+          </p>
+        )}
         {cartError && (
           <p className="product-feedback is-error" role="alert">{cartError}</p>
         )}
