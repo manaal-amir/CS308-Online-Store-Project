@@ -211,14 +211,14 @@ export default function Checkout() {
                     <div className="checkout-heading">
                         <p className="checkout-eyebrow">YOUR ORDER</p>
                         <h1>Checkout</h1>
-                        <p>One step closer to your next favorite record.</p>
+                        <a href="/cart">← Back to cart</a>
                     </div>
 
                     <form className="checkout-layout" onSubmit={handleSubmit}>
                         <div className="checkout-form-section">
                             <section className="checkout-card">
                                 <h2>Delivery Information</h2>
-                                <p>Where should we send your records?</p>
+                                <p id="address-hint">Include your street, building and apartment number, city and postal code. Changes here apply only to this order.</p>
 
                                 <div className="checkout-field">
                                     <label htmlFor="address">
@@ -226,6 +226,7 @@ export default function Checkout() {
                                     </label>
                                     <textarea
                                         id="address"
+                                        aria-describedby="address-hint"
                                         name="address"
                                         value={form.address}
                                         onChange={handleChange}

@@ -129,3 +129,10 @@ test("allows manual address entry when the saved address cannot be loaded", asyn
   expect(address.required).toBe(true);
   expect(address.disabled).toBe(false);
 });
+
+test("links the delivery address to guidance and offers a return to the cart", async () => {
+  render(<Checkout />);
+  const address = await screen.findByDisplayValue("10 Saved Street");
+  expect(screen.getByRole("link", { name: /back to cart/i }).getAttribute("href")).toBe("/cart");
+  expect(document.getElementById(address.getAttribute("aria-describedby")).textContent).toContain("postal code");
+});
