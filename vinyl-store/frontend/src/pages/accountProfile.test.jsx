@@ -86,6 +86,8 @@ describe("profile overview API integration", () => {
     openProfile();
 
     expect(await screen.findByText("Test Street, Istanbul")).toBeTruthy();
+    expect(screen.getByText("Welcome, Nora Yilmaz")).toBeTruthy();
+    expect(screen.queryByText("Account ID")).toBeNull();
     expect(screen.getByText("Nora")).toBeTruthy();
     expect(screen.getByText("Yilmaz")).toBeTruthy();
     expect(screen.getByText("nora@example.com")).toBeTruthy();

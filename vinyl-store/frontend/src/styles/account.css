@@ -330,6 +330,7 @@
 }
 
 .account-details dd {
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--vinyl-ink);
   font-size: 14px;
