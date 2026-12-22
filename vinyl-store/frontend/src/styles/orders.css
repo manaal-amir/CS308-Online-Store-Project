@@ -68,6 +68,15 @@
   letter-spacing: 0.02em;
 }
 
+:is(.order-row, .order-detail-header, .account-panel) .order-status {
+  border: 0;
+  border-radius: 3px;
+  padding: 3px 7px;
+  background: color-mix(in srgb, currentColor 8%, white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .order-status-processing {
   color: #8a5a1f;
 }

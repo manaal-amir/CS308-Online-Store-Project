@@ -259,10 +259,6 @@
   font-size: 12px;
 }
 
-.order-status {
-  color: var(--vinyl-burgundy);
-}
-
 .order-record {
   display: flex;
   align-items: center;
