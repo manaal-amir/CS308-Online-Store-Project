@@ -129,6 +129,16 @@
   }
 }
 
+.cart-retry {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--vinyl-control-radius);
+  background: #850c29;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
 .cart-checkout-button {
   display: block;
   width: 100%;
