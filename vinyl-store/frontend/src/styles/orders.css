@@ -499,3 +499,10 @@
   line-height: 1.4;
   white-space: nowrap;
 }
+
+/* staff status labels are flat tags: with an outline they looked like buttons */
+.delivery-status-cell .order-status {
+  border: 0;
+  border-radius: 4px;
+  background: var(--vinyl-cream);
+}
