@@ -288,6 +288,12 @@
   color: var(--vinyl-cream);
 }
 
+.delivery-intro {
+  margin: 0 0 18px;
+  color: var(--vinyl-muted);
+  font-size: 14px;
+}
+
 .delivery-table-wrap {
   overflow-x: auto;
 }
