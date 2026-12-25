@@ -171,11 +171,16 @@ export default function Cart() {
                 <h1>Your Shopping Cart</h1>
 
                 {error && <p role="alert">{error}</p>}
+                {isAuthenticated && cartError && !loading && (
+                    <button className="cart-retry" type="button" onClick={() => refresh().catch(() => {})}>
+                        Retry
+                    </button>
+                )}
 
                 {!isAuthenticated && productsUnavailable ? (
                     <>
                         <p role="alert">Could not load cart products. Please try again.</p>
-                        <button type="button" onClick={() => setProductLoadAttempt(productLoadAttempt + 1)}>
+                        <button className="cart-retry" type="button" onClick={() => setProductLoadAttempt(productLoadAttempt + 1)}>
                             Retry
                         </button>
                     </>
