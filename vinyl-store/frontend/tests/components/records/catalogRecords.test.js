@@ -370,7 +370,7 @@ test("shows the most expensive loaded record until the customer lowers the price
 
 describe("catalog popularity sorting", () => {
   const namesIn = (container) =>
-    [...container.querySelectorAll(".catalog-record-info p")].map((node) => node.textContent);
+    [...container.querySelectorAll(".catalog-record-info h2")].map((node) => node.textContent);
 
   test("shows Popularity enabled and omits the unsupported Featured sort", () => {
     const markup = renderToStaticMarkup(React.createElement(Shop));

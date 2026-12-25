@@ -22,6 +22,9 @@ test("loads record options and submits the record without an empty optional cost
   });
   vi.stubGlobal("fetch", fetchMock);
   render(<ManageCatalogue />);
+  const summary = screen.getByText("Add a record");
+  expect(summary.parentElement.open).toBe(false);
+  fireEvent.click(summary);
 
   await screen.findByRole("option", { name: "Vinyl" });
   for (const [label, value] of [

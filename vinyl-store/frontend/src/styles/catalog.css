@@ -164,6 +164,18 @@
   cursor: pointer;
 }
 
+.filter-toggle {
+  display: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--vinyl-burgundy);
+  border-radius: var(--vinyl-control-radius);
+  background: transparent;
+  color: var(--vinyl-burgundy);
+  font: inherit;
+  cursor: pointer;
+}
+
 .filter-toggle:hover {
   border-color: var(--vinyl-accent);
 }
@@ -344,11 +356,11 @@
   white-space: nowrap;
 }
 
-.catalog-record-info p {
+.catalog-record-info h2 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  min-height: 2.8em;
+  min-height: 2.6em;
   white-space: normal;
 }
 
@@ -401,7 +413,8 @@
 
 .shop-page .catalog-record-info h2 {
   margin: 3px 0 2px;
-  font: 600 19px/1.2 var(--heading);
+  min-height: 2.4em;
+  font: 600 21px/1.2 var(--heading);
 }
 
 .shop-page .catalog-record-info .average-rating {
@@ -420,13 +433,24 @@
 
 .shop-page .catalog-record-price {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .shop-page .catalog-add-button {
-  min-height: 44px;
-  font-weight: 500;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-color: var(--vinyl-burgundy);
+  background: transparent;
+  color: var(--vinyl-burgundy);
+  font-weight: 600;
+}
+
+.shop-page .catalog-add-button:hover:not(:disabled) {
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -701,6 +725,10 @@
   }
 
   .catalog-layout {
+    display: block;
+  }
+
+  .filter-toggle {
     display: block;
   }
 
