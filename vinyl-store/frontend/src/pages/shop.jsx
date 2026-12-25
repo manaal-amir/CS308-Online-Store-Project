@@ -25,6 +25,7 @@ export default function Shop() {
     () => new URLSearchParams(window.location.search).get("search") || "",
   );
   const [sort, setSort] = useState("newest");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [expanded, setExpanded] = useState({
     genre: true,
     format: true,
@@ -86,6 +87,15 @@ export default function Shop() {
             )}
           </div>
           <div className="catalog-tools">
+            <button
+              type="button"
+              className="filter-toggle"
+              aria-controls="shop-filters"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              Filters
+            </button>
             <label htmlFor="record-sort">Sort by</label>
             <select
               id="record-sort"
@@ -102,7 +112,7 @@ export default function Shop() {
         </div>
 
         <div className="catalog-layout">
-          <aside className="catalog-sidebar is-open" aria-label="Record filters">
+          <aside id="shop-filters" className={filtersOpen ? "catalog-sidebar is-open" : "catalog-sidebar"} aria-label="Record filters">
             <FilterGroup
               title="Genre"
               open={expanded.genre}

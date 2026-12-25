@@ -33,9 +33,9 @@ test.each(["", "-1", "1.5", "2147483648"])("rejects stock quantity %j without se
 test("saves stock for the selected record once and refreshes it from the catalogue", async () => {
   const { update, updateFromServer } = setup();
   const field = await screen.findByRole("spinbutton", { name: "Stock for Time Out" });
-  const button = screen.getByRole("button", { name: "Save stock for Time Out" });
   expect(field).toHaveValue(4);
   fireEvent.change(field, { target: { value: "9" } });
+  const button = screen.getByRole("button", { name: "Save stock for Time Out" });
   fireEvent.click(button);
   expect(button).toBeDisabled();
   fireEvent.click(button);

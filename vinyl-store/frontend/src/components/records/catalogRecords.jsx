@@ -293,8 +293,8 @@ function CatalogCardContent({
         <span className="catalog-record-category">
           {isVinyl ? getGenre(product) : category}
         </span>
-        <h2>{artist}</h2>
-        <p>{product.name}</p>
+        <h2>{product.name}</h2>
+        <p>{artist}</p>
         <AverageRating
           averageRating={product.averageRating}
           ratingCount={product.ratingCount}

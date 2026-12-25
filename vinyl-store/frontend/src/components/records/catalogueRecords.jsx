@@ -4,6 +4,34 @@ import { removeProduct, updateProductStock } from "../../services/manageProducts
 
 const MAX_STOCK = 2147483647;
 
+function StockForm({ record, pending, onSave }) {
+  const [changed, setChanged] = useState(false);
+  return (
+    <form className="catalogue-stock-form" onSubmit={(event) => onSave(event, record)}>
+      <label>
+        Stock
+        <input
+          name="quantity"
+          type="number"
+          aria-label={`Stock for ${record.name}`}
+          min="0"
+          max={MAX_STOCK}
+          step="1"
+          defaultValue={record.quantity}
+          onChange={(event) => setChanged(event.target.valueAsNumber !== record.quantity)}
+          required
+          disabled={Boolean(pending)}
+        />
+      </label>
+      {changed && (
+        <button type="submit" aria-label={`Save stock for ${record.name}`} disabled={Boolean(pending)}>
+          {pending?.id === record.id && pending.action === "stock" ? "Saving…" : "Save stock"}
+        </button>
+      )}
+    </form>
+  );
+}
+
 export default function CatalogueRecords({ token, version }) {
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -52,6 +80,7 @@ export default function CatalogueRecords({ token, version }) {
       return;
     }
 
+    if (quantity === record.quantity) return;
     setPending({ id: record.id, action: "stock" });
     setActionError("");
     try {
@@ -87,25 +116,7 @@ export default function CatalogueRecords({ token, version }) {
                 {record.serialNumber && <small>{record.serialNumber}</small>}
               </div>
               <div className="catalogue-record-actions">
-                <form className="catalogue-stock-form" onSubmit={(event) => handleStockUpdate(event, record)}>
-                  <label>
-                    Stock
-                    <input
-                      name="quantity"
-                      type="number"
-                      aria-label={`Stock for ${record.name}`}
-                      min="0"
-                      max={MAX_STOCK}
-                      step="1"
-                      defaultValue={record.quantity}
-                      required
-                      disabled={Boolean(pending)}
-                    />
-                  </label>
-                  <button type="submit" aria-label={`Save stock for ${record.name}`} disabled={Boolean(pending)}>
-                    {pending?.id === record.id && pending.action === "stock" ? "Saving…" : "Save stock"}
-                  </button>
-                </form>
+                <StockForm record={record} pending={pending} onSave={handleStockUpdate} />
                 <button
                   type="button"
                   aria-label={`Remove ${record.name}`}
