@@ -237,3 +237,12 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* price, stock, quantity and Add to Cart read as one block, with the wish list below it */
+.product-buy {
+  margin-bottom: 14px;
+}
+
+.product-buy .product-price {
+  margin-bottom: 0;
+}
