@@ -499,3 +499,19 @@
   line-height: 1.4;
   white-space: nowrap;
 }
+
+/* on phones the table scrolls sideways; the status and its control stay at the right edge */
+@media (max-width: 700px) {
+  .delivery-table .delivery-status-column {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    padding-right: 4px;
+    background: var(--vinyl-background);
+    box-shadow: -6px 0 8px -6px rgb(56 42 28 / 45%);
+  }
+
+  .delivery-status-column .delivery-status-select {
+    max-width: 124px;
+  }
+}

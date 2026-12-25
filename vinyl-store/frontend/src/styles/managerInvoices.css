@@ -102,3 +102,15 @@
   white-space: nowrap;
   cursor: pointer;
 }
+
+/* on phones the table scrolls sideways; "View / print" stays at the right edge */
+@media (max-width: 700px) {
+  .invoice-table .invoice-action-column {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    padding-right: 4px;
+    background: var(--vinyl-background);
+    box-shadow: -6px 0 8px -6px rgb(56 42 28 / 45%);
+  }
+}
