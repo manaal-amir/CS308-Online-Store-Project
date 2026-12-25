@@ -189,6 +189,12 @@ export default function Deliveries({ embedded = false }) {
   const content = (
       <>
         <h1>Delivery list</h1>
+        {isManager && (
+          <p className="delivery-intro">
+            The products customers have ordered and where to send them. Update each order&apos;s
+            status as it ships and arrives.
+          </p>
+        )}
         {status === "forbidden" && (
           <p className="orders-state" role="alert">
             Only product managers can see the delivery list.
