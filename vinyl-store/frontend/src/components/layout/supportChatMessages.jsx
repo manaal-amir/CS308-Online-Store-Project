@@ -150,6 +150,13 @@ export default function SupportChatMessages({ token, claimedChat, active = true,
         },
       };
 
+      // The agent panel handles its own close response. Customers receive the room event.
+      if (claimedId == null) {
+        listeners.chat_closed = (event) => {
+          if (!disposed && event?.conversationId === conversationId) markClosed();
+        };
+      }
+
       // Each claimed conversation has its own socket. The event has no conversation ID.
       if (customerId != null) {
         listeners.customer_context = (data) => {
@@ -250,6 +257,7 @@ export default function SupportChatMessages({ token, claimedChat, active = true,
         </button>
       </form>
       <AttachButton
+        key={ended ? "closed" : session?.conversationId}
         auth={session?.auth}
         conversationId={session?.conversationId}
         disabled={status !== "connected" || ending}
