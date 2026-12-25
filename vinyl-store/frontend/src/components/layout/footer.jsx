@@ -12,7 +12,7 @@ export default function Footer() {
       <nav>
         <a href="/shop">SHOP</a>
         <a href="/genres">GENRES</a>
-        <a href="/#about">ABOUT</a>
+        <a href="/about">ABOUT</a>
         <a href="/#newsletter">NEWSLETTER</a>
       </nav>
     </footer>
