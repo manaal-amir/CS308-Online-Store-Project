@@ -1008,8 +1008,9 @@
     gap: 25px;
   }
 
+  /* on phones the form comes first, without the large picture above it */
   .auth-story {
-    min-height: 250px;
+    display: none;
   }
 
   .auth-form-panel {
