@@ -1061,3 +1061,11 @@
   object-fit: cover;
   border-radius: inherit;
 }
+
+/* these fields remove the outline, so keyboard users get it back */
+.auth-form-panel input:focus-visible,
+.settings-fields input:focus-visible,
+.settings-fields textarea:focus-visible {
+  outline: 2px solid var(--vinyl-burgundy);
+  outline-offset: 2px;
+}

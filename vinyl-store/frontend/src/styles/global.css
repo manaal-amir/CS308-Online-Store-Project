@@ -121,3 +121,8 @@
 main[tabindex="-1"]:focus {
   outline: none;
 }
+
+/* the footer is dark, like the navbar, so its focus ring is light */
+.vinyl-footer :focus-visible {
+  outline-color: var(--vinyl-cream);
+}
