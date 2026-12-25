@@ -28,6 +28,19 @@ export default function NavBar() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open]);
 
+  // Moves keyboard focus past the navbar to the page's own content.
+  function skipToContent(event) {
+    const main = document.querySelector("main");
+    if (!main) return;
+    event.preventDefault();
+    main.setAttribute("tabindex", "-1");
+    main.focus();
+  }
+
+  const [query, setQuery] = useState(() =>
+    new URLSearchParams(window.location.search).get("search") || ""
+  );
+
   useEffect(() => {
     function handleSearchCleared() {
       setQuery("");
@@ -58,6 +71,10 @@ export default function NavBar() {
 
   return (
     <header className="vinyl-nav">
+      <a className="skip-link" href="#content" onClick={skipToContent}>
+        Skip to content
+      </a>
+
       <a className="vinyl-mark" href="/" aria-label="VINYL home">
         <span />
       </a>

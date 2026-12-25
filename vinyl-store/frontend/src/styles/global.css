@@ -97,3 +97,27 @@
     transition: none;
   }
 }
+
+/* "Skip to content" stays above the page until a keyboard user tabs to it */
+.vinyl-nav .skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: var(--vinyl-control-radius);
+  background: var(--vinyl-cream);
+  color: var(--vinyl-ink);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.vinyl-nav .skip-link:focus {
+  transform: none;
+}
+
+/* it only receives focus from the skip link, so it needs no ring around the whole page */
+main[tabindex="-1"]:focus {
+  outline: none;
+}
