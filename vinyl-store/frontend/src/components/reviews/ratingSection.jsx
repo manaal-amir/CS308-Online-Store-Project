@@ -95,6 +95,7 @@ export default function RatingSection({ productId, onRated }) {
               ? `You rated this ${mine.rating} out of 5. Click a star to change it.`
               : "Click a star to rate this record."}
           </p>
+          <p className="reviews-note">With a keyboard, use the arrow keys, then press Enter.</p>
           {saved && summary && (
             <p className="reviews-note is-success" role="status">
               Thanks, your rating is saved. {ratingSummaryText(summary)}
