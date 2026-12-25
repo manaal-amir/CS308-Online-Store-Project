@@ -12,10 +12,21 @@ export default function NavBar() {
 
   const [open, setOpen] = useState(false);
   const searchInput = useRef(null);
+  const menuButton = useRef(null);
 
-  const [query, setQuery] = useState(() =>
-    new URLSearchParams(window.location.search).get("search") || ""
-  );
+  // Escape closes the mobile menu and puts focus back on the button that opened it.
+  useEffect(() => {
+    if (!open) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   useEffect(() => {
     function handleSearchCleared() {
@@ -52,6 +63,8 @@ export default function NavBar() {
       </a>
 
       <button
+        ref={menuButton}
+        type="button"
         className="mobile-menu"
         onClick={() => setOpen(!open)}
         aria-label="Toggle navigation"
