@@ -4,6 +4,8 @@
 :is(.record-cover, .catalog-cover, .product-cover):has(.vinyl-sleeve) {
   background: transparent;
   box-shadow: none;
+  /* the record always stays inside the box, so nothing needs clipping and the sleeve's shadow shows in full */
+  overflow: visible;
 }
 
 .vinyl-sleeve {
@@ -33,13 +35,13 @@
 }
 
 /* the record sits hidden behind the sleeve until the card is hovered
-   it is as tall as the shrunk sleeve (70%) and centred with it, so it never sticks out above or below,
-   and on hover it slides to the right edge of the box */
+   it is just shorter than the shrunk sleeve (68% next to 70%) and centred with it, so it never
+   sticks out above or below, and on hover about a third of it slides out past the sleeve */
 .vinyl-sleeve-disc {
   position: absolute;
-  top: 15%;
-  right: 0;
-  height: 70%;
+  top: 16%;
+  right: 6%;
+  height: 68%;
   aspect-ratio: 1;
   display: block;
   transform: translateX(-18%);
