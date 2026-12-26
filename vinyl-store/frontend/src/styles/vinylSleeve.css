@@ -1,5 +1,11 @@
 /* a record that slides out of its sleeve and spins when the card is hovered or focused */
 
+/* the box around a vinyl cover is invisible, it only sets how much space the sleeve and record can use */
+:is(.record-cover, .catalog-cover, .product-cover):has(.vinyl-sleeve) {
+  background: transparent;
+  box-shadow: none;
+}
+
 .vinyl-sleeve {
   position: absolute;
   inset: 0;
@@ -11,6 +17,10 @@
   inset: 0;
   z-index: 1;
   display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  /* the sleeve has its own shadow, since the box behind it is invisible */
+  box-shadow: var(--vinyl-cover-shadow);
   transform-origin: left center;
   transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s ease;
 }
@@ -22,14 +32,17 @@
   object-fit: cover;
 }
 
-/* the record sits hidden behind the sleeve until the card is hovered */
+/* the record sits hidden behind the sleeve until the card is hovered
+   it is as tall as the shrunk sleeve (70%) and centred with it, so it never sticks out above or below,
+   and on hover it slides to the right edge of the box */
 .vinyl-sleeve-disc {
   position: absolute;
-  top: 13%;
-  left: 2%;
-  height: 74%;
+  top: 15%;
+  right: 0;
+  height: 70%;
   aspect-ratio: 1;
   display: block;
+  transform: translateX(-18%);
   transition: transform .45s cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -72,12 +85,12 @@
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-cover {
-  transform: scale(.78);
-  box-shadow: 4px 0 14px rgb(0 0 0 / 30%);
+  transform: scale(.7);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 28%);
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-disc {
-  transform: translateX(30%);
+  transform: none;
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-spin {
