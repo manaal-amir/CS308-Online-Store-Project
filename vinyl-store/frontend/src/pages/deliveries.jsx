@@ -83,7 +83,7 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
   const orders = groupByOrder(deliveries);
 
   return (
-    <div className="delivery-table-wrap">
+    <div className="delivery-table-wrap" role="region" aria-label="Deliveries table" tabIndex={0}>
       <table className="delivery-table">
         <thead>
           <tr>
@@ -94,7 +94,7 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
             <th scope="col">Qty</th>
             <th scope="col">Total price</th>
             <th scope="col">Delivery address</th>
-            <th scope="col">Status</th>
+            <th scope="col" className="delivery-status-column">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -111,7 +111,7 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
                 <td>{formatPrice(row.totalPrice)}</td>
                 {index === 0 && <td rowSpan={span}>{first.deliveryAddress}</td>}
                 {index === 0 && (
-                  <td rowSpan={span}>
+                  <td rowSpan={span} className="delivery-status-column">
                     <StatusControl
                       delivery={first}
                       token={token}
