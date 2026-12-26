@@ -39,8 +39,8 @@ export default function RecordCard({ product }) {
         {genre || "VINYL"}
       </span>
 
-      <h3>{artist || "Various Artists"}</h3>
-      <p>{product.name}</p>
+      <h3>{product.name}</h3>
+      <p>{artist || "Various Artists"}</p>
     </a>
   );
 }

@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import useCart from "../../hooks/useCart.js";
+import VinylLogo from "./vinylLogo.jsx";
 
 export default function NavBar() {
   const { items: cartItems, canUseCart } = useCart();
@@ -76,7 +77,7 @@ export default function NavBar() {
       </a>
 
       <a className="vinyl-mark" href="/" aria-label="VINYL home">
-        <span />
+        <VinylLogo />
       </a>
 
       <button
