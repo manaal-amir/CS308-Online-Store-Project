@@ -32,10 +32,10 @@
 
 .manager-revenue-filters input {
   padding: 11px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--vinyl-border);
   border-radius: 8px;
-  background: white;
-  color: #222;
+  background: var(--vinyl-cream);
+  color: var(--vinyl-ink);
   font: inherit;
 }
 
@@ -43,8 +43,8 @@
   padding: 12px 20px;
   border: none;
   border-radius: 8px;
-  background: #244d43;
-  color: white;
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -57,10 +57,10 @@
 
 .manager-revenue-error {
   padding: 14px;
-  border: 1px solid #e5b0b0;
+  border: 1px solid var(--vinyl-burgundy);
   border-radius: 8px;
-  background: #fff0ee;
-  color: #9c2828;
+  background: var(--vinyl-cream);
+  color: var(--vinyl-burgundy);
 }
 
 .manager-revenue-period {
@@ -76,11 +76,12 @@
 }
 
 .manager-revenue-summary > div {
+  background: var(--vinyl-cream);
   display: grid;
   gap: 12px;
   min-width: 0;
   padding: 20px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--vinyl-border);
   border-radius: 12px;
 }
 
@@ -95,22 +96,23 @@
 }
 
 .manager-revenue-positive {
-  color: #267653;
+  color: #175b35;
 }
 
 .manager-revenue-negative {
-  color: #bd3535;
+  color: var(--vinyl-burgundy);
 }
 
 .manager-revenue-empty {
   padding: 16px;
   border-radius: 8px;
-  background: #f5f5f0;
+  background: var(--vinyl-surface);
 }
 
 .manager-revenue-chart-card {
+  background: var(--vinyl-cream);
   padding: 20px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--vinyl-border);
   border-radius: 12px;
 }
 
@@ -159,8 +161,9 @@
 }
 
 .manager-revenue-details {
+  background: var(--vinyl-cream);
   padding: 16px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--vinyl-border);
   border-radius: 10px;
 }
 
@@ -183,11 +186,11 @@
 .manager-revenue-table-wrapper th,
 .manager-revenue-table-wrapper td {
   padding: 12px;
-  border-bottom: 1px solid #e4e4e4;
+  border-bottom: 1px solid var(--vinyl-border);
 }
 
 .manager-revenue-table-wrapper th {
-  background: #f5f5f0;
+  background: var(--vinyl-surface);
 }
 
 @media (max-width: 700px) {
