@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { notifyAuthenticatedCartChanged } from "../hooks/useCart.js";
@@ -31,6 +32,8 @@ export default function Checkout() {
     const [stockConflict, setStockConflict] = useState("");
     const [addressLoading, setAddressLoading] = useState(true);
     const [addressLoadError, setAddressLoadError] = useState(false);
+    const [cartLoadFailed, setCartLoadFailed] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         const session = getAuthSession();
@@ -59,7 +62,8 @@ export default function Checkout() {
                 if (!controller.signal.aborted) {
                     setForm((previous) => ({
                         ...previous,
-                        address: profile.homeAddress?.trim() || "",
+                        // keep what was typed if this runs again after Retry
+                        address: previous.address || profile.homeAddress?.trim() || "",
                     }));
                 }
             })
@@ -93,6 +97,7 @@ export default function Checkout() {
                 setCartError(
                     error.message || "Could not load your cart."
                 );
+                setCartLoadFailed(true);
             })
             .finally(() => {
                 if (!controller.signal.aborted) {
@@ -101,7 +106,14 @@ export default function Checkout() {
             });
 
         return () => controller.abort();
-    }, []);
+    }, [reloadKey]);
+
+    function retryCart() {
+        setCartError("");
+        setCartLoadFailed(false);
+        setCartLoading(true);
+        setReloadKey((key) => key + 1);
+    }
 
 
     function handleChange(event) {
@@ -368,9 +380,12 @@ export default function Checkout() {
                             {cartLoading ? (
                                 <p>Loading your order...</p>
                             ) : cartError ? (
-                                <p className="checkout-error" role="alert">
-                                    {cartError}
-                                </p>
+                                <>
+                                    <p className="checkout-error" role="alert">
+                                        {cartError}
+                                    </p>
+                                    {cartLoadFailed && <RetryButton onClick={retryCart} />}
+                                </>
                             ) : !cart?.items?.length ? (
                                 <p>Your cart is empty.</p>
                             ) : (

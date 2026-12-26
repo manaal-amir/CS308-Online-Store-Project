@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getProducts } from "../services/api.js";
 import { applyManagerDiscount } from "../services/managerDiscountsApi.js";
 import { getAuthSession } from "../utils/authSession.js";
+import RetryButton from "../components/retryButton.jsx";
 import "../styles/managerDiscounts.css";
 
 const formatPrice = (value) =>
@@ -45,6 +46,7 @@ export default function ManagerDiscounts() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isSalesManager) return;
@@ -72,7 +74,13 @@ export default function ManagerDiscounts() {
       });
 
     return () => controller.abort();
-  }, [isSalesManager]);
+  }, [isSalesManager, reloadKey]);
+
+  function retry() {
+    setLoadError("");
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  }
 
   const validRate = isValidRate(rateInput);
   const rate = Number(rateInput);
@@ -265,12 +273,15 @@ export default function ManagerDiscounts() {
         </p>
       )}
 
-      {loading && <p>Loading records...</p>}
+      {loading && <p role="status">Loading records...</p>}
 
       {loadError && (
-        <p role="alert">
-          Could not load records: {loadError}
-        </p>
+        <>
+          <p role="alert">
+            Could not load records: {loadError}
+          </p>
+          <RetryButton onClick={retry} />
+        </>
       )}
 
       {!loading && !loadError && (

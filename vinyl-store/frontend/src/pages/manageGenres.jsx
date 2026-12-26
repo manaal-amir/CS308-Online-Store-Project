@@ -1,5 +1,6 @@
 // Genre management for product managers (SCRUM-65 / SCRUM-166): add and remove genres.
 import { useEffect, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import { getProductOptions } from "../services/manageProductsApi.js";
 import { addGenre, removeGenre } from "../services/genresApi.js";
 import { getAuthSession } from "../utils/authSession.js";
@@ -69,6 +70,7 @@ export default function ManageGenres() {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(null);
   const [actionError, setActionError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -87,7 +89,13 @@ export default function ManageGenres() {
       });
 
     return () => controller.abort();
-  }, [isManager, session]);
+  }, [isManager, session, reloadKey]);
+
+  function retry() {
+    setStatus("loading");
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  }
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -189,7 +197,12 @@ export default function ManageGenres() {
       {actionError && <p className="genre-error" role="alert">{actionError}</p>}
 
       {status === "loading" && <p className="orders-state" role="status">Loading genres…</p>}
-      {status === "error" && <p className="genre-error" role="alert">{loadError}</p>}
+      {status === "error" && (
+        <>
+          <p className="genre-error" role="alert">{loadError}</p>
+          <RetryButton onClick={retry} />
+        </>
+      )}
       {status === "ready" && genres.length === 0 && (
         <p className="orders-state">No genres yet. Add the first one above.</p>
       )}
