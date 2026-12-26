@@ -214,8 +214,12 @@ export default function Deliveries({ embedded = false }) {
                 className={filter === item.value ? "is-active" : ""}
                 aria-pressed={filter === item.value}
                 onClick={() => {
+                  // the selected filter only reloads after a failure; otherwise nothing
+                  // would be fetched and the page would stay on loading
+                  if (item.value === filter && status !== "error") return;
                   setStatus("loading");
                   setFilter(item.value);
+                  setReloadKey((key) => key + 1);
                 }}
               >
                 {item.label}
