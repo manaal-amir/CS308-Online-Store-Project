@@ -106,10 +106,11 @@ export default function Checkout() {
 
     function handleChange(event) {
         const { name, value } = event.target;
-        setForm((previous) => ({
-            ...previous,
-            [name]: value,
-        }));
+        const next = { ...form, [name]: value };
+        setForm(next);
+        if (Object.keys(errors).length) {
+            setErrors(validateCheckout(next));
+        }
     }
 
 
@@ -126,12 +127,11 @@ export default function Checkout() {
             !cart?.items?.length
         ) return;
         const validationErrors = validateCheckout(form);
-        if (!form.address.trim()) {
-            validationErrors.address = "Enter a delivery address.";
-        }
         setErrors(validationErrors);
 
         if (Object.keys(validationErrors).length > 0) {
+            const first = Array.from(event.currentTarget.elements).find(field => validationErrors[field.name]);
+            first?.focus();
             return;
         }
 
@@ -211,14 +211,14 @@ export default function Checkout() {
                     <div className="checkout-heading">
                         <p className="checkout-eyebrow">YOUR ORDER</p>
                         <h1>Checkout</h1>
-                        <p>One step closer to your next favorite record.</p>
+                        <a href="/cart">← Back to cart</a>
                     </div>
 
-                    <form className="checkout-layout" onSubmit={handleSubmit}>
+                    <form className="checkout-layout" noValidate onSubmit={handleSubmit}>
                         <div className="checkout-form-section">
                             <section className="checkout-card">
                                 <h2>Delivery Information</h2>
-                                <p>Where should we send your records?</p>
+                                <p id="address-hint">Include your street, building and apartment number, city and postal code. Changes here apply only to this order.</p>
 
                                 <div className="checkout-field">
                                     <label htmlFor="address">
@@ -226,6 +226,8 @@ export default function Checkout() {
                                     </label>
                                     <textarea
                                         id="address"
+                                        aria-invalid={Boolean(errors.address)}
+                                        aria-describedby={errors.address ? "address-error address-hint" : "address-hint"}
                                         name="address"
                                         value={form.address}
                                         onChange={handleChange}
@@ -239,7 +241,7 @@ export default function Checkout() {
                                     {addressLoading && <p role="status">Loading your saved address…</p>}
                                     {addressLoadError && <p role="status">Could not load your saved address. Enter it to continue.</p>}
                                     {errors.address && (
-                                        <span className="checkout-error" role="alert">{errors.address}</span>
+                                        <span id="address-error" className="checkout-error" role="alert">{errors.address}</span>
                                     )}
                                 </div>
                             </section>
@@ -252,6 +254,8 @@ export default function Checkout() {
                                     <label htmlFor="cardHolder">Cardholder Name</label>
                                     <input
                                         id="cardHolder"
+                                        aria-invalid={Boolean(errors.cardHolder)}
+                                        aria-describedby={errors.cardHolder ? "cardHolder-error" : undefined}
                                         name="cardHolder"
                                         value={form.cardHolder}
                                         onChange={handleChange}
@@ -260,7 +264,7 @@ export default function Checkout() {
                                         required
                                     />
                                     {errors.cardHolder && (
-                                        <span className="checkout-error" role="alert">
+                                        <span id="cardHolder-error" className="checkout-error" role="alert">
                                             {errors.cardHolder}
                                         </span>
                                     )}
@@ -270,6 +274,8 @@ export default function Checkout() {
                                     <label htmlFor="cardNumber">Card Number</label>
                                     <input
                                         id="cardNumber"
+                                        aria-invalid={Boolean(errors.cardNumber)}
+                                        aria-describedby={errors.cardNumber ? "cardNumber-error" : undefined}
                                         name="cardNumber"
                                         value={form.cardNumber}
                                         onChange={handleChange}
@@ -280,7 +286,7 @@ export default function Checkout() {
                                         required
                                     />
                                     {errors.cardNumber && (
-                                        <span className="checkout-error" role="alert">
+                                        <span id="cardNumber-error" className="checkout-error" role="alert">
                                             {errors.cardNumber}
                                         </span>
                                     )}
@@ -291,6 +297,8 @@ export default function Checkout() {
                                         <label htmlFor="expiryMonth">Month</label>
                                         <input
                                             id="expiryMonth"
+                                            aria-invalid={Boolean(errors.expiryMonth)}
+                                            aria-describedby={errors.expiryMonth ? "expiryMonth-error" : undefined}
                                             name="expiryMonth"
                                             value={form.expiryMonth}
                                             onChange={handleChange}
@@ -300,7 +308,7 @@ export default function Checkout() {
                                             required
                                         />
                                         {errors.expiryMonth && (
-                                            <span className="checkout-error" role="alert">
+                                            <span id="expiryMonth-error" className="checkout-error" role="alert">
                                                 {errors.expiryMonth}
                                             </span>
                                         )}
@@ -310,6 +318,8 @@ export default function Checkout() {
                                         <label htmlFor="expiryYear">Year</label>
                                         <input
                                             id="expiryYear"
+                                            aria-invalid={Boolean(errors.expiryYear)}
+                                            aria-describedby={errors.expiryYear ? "expiryYear-error" : undefined}
                                             name="expiryYear"
                                             value={form.expiryYear}
                                             onChange={handleChange}
@@ -319,7 +329,7 @@ export default function Checkout() {
                                             required
                                         />
                                         {errors.expiryYear && (
-                                            <span className="checkout-error" role="alert">
+                                            <span id="expiryYear-error" className="checkout-error" role="alert">
                                                 {errors.expiryYear}
                                             </span>
                                         )}
@@ -329,6 +339,8 @@ export default function Checkout() {
                                         <label htmlFor="cvv">CVV</label>
                                         <input
                                             id="cvv"
+                                            aria-invalid={Boolean(errors.cvv)}
+                                            aria-describedby={errors.cvv ? "cvv-error" : undefined}
                                             name="cvv"
                                             type="password"
                                             value={form.cvv}
@@ -340,7 +352,7 @@ export default function Checkout() {
                                             required
                                         />
                                         {errors.cvv && (
-                                            <span className="checkout-error" role="alert">
+                                            <span id="cvv-error" className="checkout-error" role="alert">
                                                 {errors.cvv}
                                             </span>
                                         )}

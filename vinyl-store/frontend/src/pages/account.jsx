@@ -907,6 +907,7 @@ function OverviewPage({
   const orderSummary = useOrderSummary(token, user?.role);
   const { profile, profileLoading, profileError } = useAccountProfile(token);
   const isCustomer = user?.role === "CUSTOMER";
+  const fullName = [profile?.name, profile?.lastname].filter(Boolean).join(" ").trim();
   const memberYear = profile?.createdAt ? new Date(profile.createdAt).getFullYear() : NaN;
   return (
     <>
@@ -915,9 +916,7 @@ function OverviewPage({
           MY ACCOUNT
         </span>
         <h1>Profile overview</h1>
-        <p>
-          Your listening life, all in one place.
-        </p>
+        {fullName && <p>Welcome, {fullName}</p>}
       </header>
 
       {notice && (
@@ -945,9 +944,11 @@ function OverviewPage({
               label="Total orders"
               value={orderSummary.status === "ready" ? orderSummary.orders.length : "—"}
               detail={
-                orderSummary.status === "ready"
-                  ? "Orders you have placed"
-                  : "Order history not available"
+                orderSummary.status === "loading"
+                  ? "Loading orders…"
+                  : orderSummary.status === "ready"
+                    ? "Orders you have placed"
+                    : "Order history not available"
               }
             />
             <StatCard
@@ -983,7 +984,7 @@ function OverviewPage({
             {profileLoading && (
               <div>
                 <dt>Status</dt>
-                <dd>Loading your profile...</dd>
+                <dd role="status">Loading your profile...</dd>
               </div>
             )}
 
@@ -999,10 +1000,6 @@ function OverviewPage({
             {profile && (
               <>
                 <div>
-                  <dt>Account ID</dt>
-                  <dd>{profile.id}</dd>
-                </div>
-                <div>
                   <dt>First name</dt>
                   <dd>{profile.name || "—"}</dd>
                 </div>
@@ -1016,7 +1013,7 @@ function OverviewPage({
                 </div>
                 <div>
                   <dt>Home address</dt>
-                  <dd>{profile.homeAddress || "—"}</dd>
+                  <dd>{profile.homeAddress?.trim() || "No address saved"}</dd>
                 </div>
               </>
             )}

@@ -1,5 +1,7 @@
 // Displays products from the live catalogue.
 import CoverImage from "./coverImage.jsx";
+import VinylSleeve from "./vinylSleeve.jsx";
+import "../../styles/vinylSleeve.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getProducts } from "../../services/api.js";
 import useCart from "../../hooks/useCart.js";
@@ -260,23 +262,31 @@ function CatalogCardContent({
   )?.quantity || 0;
   const isAtStockLimit = !isOutOfStock && cartQuantity >= stock;
 
+  const cover = (
+    <CoverImage
+      src={product.imageUrl}
+      alt={`${product.name} album cover`}
+      loading="lazy"
+    >
+      <span className={`catalog-cover-placeholder${isVinyl ? " is-vinyl" : ""}`}>
+        <span className="placeholder-record-disc" aria-hidden="true" />
+        <span className="placeholder-record-initial" aria-hidden="true">
+          {product.name.charAt(0)}
+        </span>
+        <span className="catalog-cover-title">{product.name}</span>
+      </span>
+    </CoverImage>
+  );
+
   return (
     <article className="catalog-record">
       <div className="catalog-cover">
         <a href={`/product/${product.id}`} aria-label={`View ${product.name}`}>
-          <CoverImage
-            src={product.imageUrl}
-            alt={`${product.name} album cover`}
-            loading="lazy"
-          >
-          <span className={`catalog-cover-placeholder${isVinyl ? " is-vinyl" : ""}`}>
-            <span className="placeholder-record-disc" aria-hidden="true" />
-            <span className="placeholder-record-initial" aria-hidden="true">
-              {product.name.charAt(0)}
-            </span>
-            <span className="catalog-cover-title">{product.name}</span>
-          </span>
-          </CoverImage>
+          {isVinyl ? (
+            <VinylSleeve imageUrl={product.imageUrl}>{cover}</VinylSleeve>
+          ) : (
+            cover
+          )}
         </a>
         <button
           type="button"
@@ -293,8 +303,8 @@ function CatalogCardContent({
         <span className="catalog-record-category">
           {isVinyl ? getGenre(product) : category}
         </span>
-        <h2>{artist}</h2>
-        <p>{product.name}</p>
+        <h2>{product.name}</h2>
+        <p>{artist}</p>
         <AverageRating
           averageRating={product.averageRating}
           ratingCount={product.ratingCount}

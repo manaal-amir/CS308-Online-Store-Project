@@ -259,10 +259,6 @@
   font-size: 12px;
 }
 
-.order-status {
-  color: var(--vinyl-burgundy);
-}
-
 .order-record {
   display: flex;
   align-items: center;
@@ -330,6 +326,7 @@
 }
 
 .account-details dd {
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--vinyl-ink);
   font-size: 14px;
@@ -1008,8 +1005,9 @@
     gap: 25px;
   }
 
+  /* on phones the form comes first, without the large picture above it */
   .auth-story {
-    min-height: 250px;
+    display: none;
   }
 
   .auth-form-panel {
@@ -1060,4 +1058,12 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: inherit;
+}
+
+/* these fields remove the outline, so keyboard users get it back */
+.auth-form-panel input:focus-visible,
+.settings-fields input:focus-visible,
+.settings-fields textarea:focus-visible {
+  outline: 2px solid var(--vinyl-burgundy);
+  outline-offset: 2px;
 }

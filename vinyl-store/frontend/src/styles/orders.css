@@ -68,6 +68,15 @@
   letter-spacing: 0.02em;
 }
 
+:is(.order-row, .order-detail-header, .account-panel) .order-status {
+  border: 0;
+  border-radius: 3px;
+  padding: 3px 7px;
+  background: color-mix(in srgb, currentColor 8%, white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .order-status-processing {
   color: #8a5a1f;
 }
@@ -288,6 +297,12 @@
   color: var(--vinyl-cream);
 }
 
+.delivery-intro {
+  margin: 0 0 18px;
+  color: var(--vinyl-muted);
+  font-size: 14px;
+}
+
 .delivery-table-wrap {
   overflow-x: auto;
 }
@@ -498,6 +513,13 @@
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
+}
+
+/* staff status labels are flat tags: with an outline they looked like buttons */
+.delivery-status-cell .order-status {
+  border: 0;
+  border-radius: 4px;
+  background: var(--vinyl-cream);
 }
 
 /* on phones the table scrolls sideways; the status and its control stay at the right edge */

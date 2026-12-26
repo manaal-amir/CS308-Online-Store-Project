@@ -1,5 +1,7 @@
 // Product detail page (VS-08/09/10): shows every product field and the stock quantity.
 import CoverImage from "../components/records/coverImage.jsx";
+import VinylSleeve from "../components/records/vinylSleeve.jsx";
+import "../styles/vinylSleeve.css";
 import { useEffect, useRef, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
@@ -111,21 +113,26 @@ export function ProductDetails({ product }) {
     }
   }
 
+  const cover = (
+    <CoverImage src={product.imageUrl} alt={`${product.name} album cover`}>
+      <span className="catalog-cover-placeholder is-vinyl">
+        <span className="placeholder-record-disc" aria-hidden="true" />
+        <span className="placeholder-record-initial" aria-hidden="true">
+          {product.name.charAt(0)}
+        </span>
+        <span className="catalog-cover-title">{product.name}</span>
+      </span>
+    </CoverImage>
+  );
+
   return (
     <article className="product-detail">
       <div className="product-cover">
-        <CoverImage
-          src={product.imageUrl}
-          alt={`${product.name} album cover`}
-        >
-        <span className="catalog-cover-placeholder is-vinyl">
-          <span className="placeholder-record-disc" aria-hidden="true" />
-          <span className="placeholder-record-initial" aria-hidden="true">
-            {product.name.charAt(0)}
-          </span>
-          <span className="catalog-cover-title">{product.name}</span>
-        </span>
-        </CoverImage>
+        {category?.toLowerCase() === "vinyl" ? (
+          <VinylSleeve imageUrl={product.imageUrl}>{cover}</VinylSleeve>
+        ) : (
+          cover
+        )}
       </div>
 
       <div className="product-info">
@@ -142,7 +149,54 @@ export function ProductDetails({ product }) {
           </p>
         )}
 
-        <p className="product-price">{formatPrice(product.price)}</p>
+        {/* everything needed to buy sits together, before the wish list */}
+        <div className="product-buy">
+          <p className="product-price">{formatPrice(product.price)}</p>
+          <p className={`product-stock${inStock ? "" : " is-out"}`} role="status">
+            {stockLabel(product.quantity)}
+          </p>
+
+          <div className="product-purchase-actions">
+            <div className="product-quantity-control" role="group" aria-label="Quantity">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                disabled={available === 0 || selectedQuantity <= 1}
+                onClick={() => setQuantity(Math.max(1, selectedQuantity - 1))}
+              >
+                −
+              </button>
+              <span aria-live="polite">{available === 0 ? 0 : selectedQuantity}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                disabled={available === 0 || selectedQuantity >= available}
+                onClick={() => setQuantity(Math.min(available, selectedQuantity + 1))}
+              >
+                +
+              </button>
+            </div>
+            <button
+              type="button"
+              className="product-add-button"
+              onClick={handleAddToCart}
+              disabled={!inStock || available === 0 || isAdding || cartLoading}
+            >
+              {inStock && <CartIcon />}
+              {!inStock
+                ? "Out of Stock"
+                : available === 0
+                  ? "Stock Limit Reached"
+                  : "Add to Cart"}
+            </button>
+          </div>
+          {cartError && (
+            <p className="product-feedback is-error" role="alert">{cartError}</p>
+          )}
+          {cartLoadError && (
+            <p className="product-feedback is-error" role="alert">{cartLoadError}</p>
+          )}
+        </div>
 
         <button
           type="button"
@@ -164,51 +218,6 @@ export function ProductDetails({ product }) {
           <p className="product-feedback is-error" role="alert">
             {wishlist.error}
           </p>
-        )}
-
-        <p className={`product-stock${inStock ? "" : " is-out"}`} role="status">
-          {stockLabel(product.quantity)}
-        </p>
-
-        <div className="product-purchase-actions">
-          <div className="product-quantity-control" role="group" aria-label="Quantity">
-            <button
-              type="button"
-              aria-label="Decrease quantity"
-              disabled={available === 0 || selectedQuantity <= 1}
-              onClick={() => setQuantity(Math.max(1, selectedQuantity - 1))}
-            >
-              −
-            </button>
-            <span aria-live="polite">{available === 0 ? 0 : selectedQuantity}</span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              disabled={available === 0 || selectedQuantity >= available}
-              onClick={() => setQuantity(Math.min(available, selectedQuantity + 1))}
-            >
-              +
-            </button>
-          </div>
-          <button
-            type="button"
-            className="product-add-button"
-            onClick={handleAddToCart}
-            disabled={!inStock || available === 0 || isAdding || cartLoading}
-          >
-            {inStock && <CartIcon />}
-            {!inStock
-              ? "Out of Stock"
-              : available === 0
-                ? "Stock Limit Reached"
-                : "Add to Cart"}
-          </button>
-        </div>
-        {cartError && (
-          <p className="product-feedback is-error" role="alert">{cartError}</p>
-        )}
-        {cartLoadError && (
-          <p className="product-feedback is-error" role="alert">{cartLoadError}</p>
         )}
 
         <h2>Description</h2>
