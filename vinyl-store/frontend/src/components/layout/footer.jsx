@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import VinylLogo from "./vinylLogo.jsx";
-import { getAuthSession } from "../../utils/authSession.js";
+import { getAuthSession, subscribeToAuthSession } from "../../utils/authSession.js";
 
 //worked out once when the site loads, not on every render
 const CURRENT_YEAR = new Date().getFullYear();
@@ -10,8 +11,11 @@ function openSupportChat() {
 }
 
 export default function Footer() {
+  //signing in or out changes the page without a reload, so the footer listens for it
+  const [role, setRole] = useState(() => getAuthSession()?.user?.role);
+  useEffect(() => subscribeToAuthSession(() => setRole(getAuthSession()?.user?.role)), []);
+
   //the chat launcher is only there for guests and customers, so staff don't get this link
-  const role = getAuthSession()?.user?.role;
   const canChat = !role || role === "CUSTOMER";
 
   return (

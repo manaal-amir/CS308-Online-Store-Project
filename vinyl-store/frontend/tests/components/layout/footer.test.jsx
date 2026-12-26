@@ -1,6 +1,6 @@
 // The footer (SCRUM-86 design pass): shop, help and account links, and a chat link for people who have the chat.
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import Footer from "../../../src/components/layout/footer.jsx";
 import { clearAuthSession, saveAuthSession } from "../../../src/utils/authSession.js";
 
@@ -59,4 +59,14 @@ test("signed in customers see their account link instead of sign in and sign up"
   expect(screen.getByRole("link", { name: "My account" }).getAttribute("href")).toBe("/profile");
   expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Create account" })).toBeNull();
+});
+
+test("switches to the account link as soon as someone signs in, without a reload", () => {
+  render(<Footer />);
+  expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+
+  act(() => saveAuthSession(tokenFor("CUSTOMER")));
+
+  expect(screen.getByRole("link", { name: "My account" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
 });
