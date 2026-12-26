@@ -165,7 +165,7 @@ function RevenueChart({ days }) {
               x2={right}
               y1={y(tick)}
               y2={y(tick)}
-              stroke="#dedede"
+              stroke="var(--vinyl-border)"
               strokeWidth="1"
             />
             <text
@@ -173,7 +173,7 @@ function RevenueChart({ days }) {
               y={y(tick) + 4}
               textAnchor="end"
               fontSize="12"
-              fill="#686868"
+              fill="var(--vinyl-muted)"
             >
               {formatCompact(tick)}
             </text>
@@ -185,7 +185,7 @@ function RevenueChart({ days }) {
           x2={right}
           y1={y(0)}
           y2={y(0)}
-          stroke="#777"
+          stroke="var(--vinyl-muted)"
           strokeWidth="1.5"
           strokeDasharray="5 4"
         />
@@ -219,7 +219,7 @@ function RevenueChart({ days }) {
             y={bottom + 28}
             fontSize="12"
             textAnchor="middle"
-            fill="#686868"
+            fill="var(--vinyl-muted)"
           >
             {days[index].date.slice(5)}
           </text>
