@@ -305,10 +305,13 @@ function CatalogCardContent({
         </span>
         <h2>{product.name}</h2>
         <p>{artist}</p>
-        <AverageRating
-          averageRating={product.averageRating}
-          ratingCount={product.ratingCount}
-        />
+        {/*an empty "No ratings yet" on most cards was noise, the product page still says it*/}
+        {Number(product.ratingCount) > 0 && (
+          <AverageRating
+            averageRating={product.averageRating}
+            ratingCount={product.ratingCount}
+          />
+        )}
         <span className="catalog-record-price">{formatPrice(product.price)}</span>
         <span
           className={`catalog-stock${isOutOfStock ? " is-out" : ""}`}

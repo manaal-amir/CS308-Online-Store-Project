@@ -19,7 +19,17 @@ async function listOrders(userId) {
     where: { userId },
     //id breaks ties between orders created in the same millisecond
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    select: { id: true, status: true, totalPrice: true, createdAt: true },
+    select: {
+      id: true,
+      status: true,
+      totalPrice: true,
+      createdAt: true,
+      //the order list shows a few covers and how many records are in each order
+      items: {
+        orderBy: { id: 'asc' },
+        select: { quantity: true, product: { select: { name: true, imageUrl: true } } },
+      },
+    },
   });
 
   return orders.map((order) => ({
@@ -27,6 +37,11 @@ async function listOrders(userId) {
     status: order.status,
     createdAt: order.createdAt,
     total: toMoney(order.totalPrice),
+    itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+    covers: order.items.slice(0, 3).map((item) => ({
+      name: item.product.name,
+      imageUrl: item.product.imageUrl,
+    })),
   }));
 }
 
