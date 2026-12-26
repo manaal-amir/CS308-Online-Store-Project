@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
+import RetryButton from "../components/retryButton.jsx";
 import { getInvoice } from "../services/invoicesApi.js";
 import { getOrder } from "../services/ordersApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
@@ -26,11 +27,12 @@ function InvoiceLayout({ children }) {
   );
 }
 
-function InvoiceMessage({ title, text, role = "status" }) {
+function InvoiceMessage({ title, text, role = "status", onRetry }) {
   return (
     <section className="invoice-card" role={role}>
       <h2>{title}</h2>
       {text && <p>{text}</p>}
+      {onRetry && <RetryButton onClick={onRetry} />}
       <a href="/orders" className="invoice-shop-button">
         View my orders
       </a>
@@ -117,6 +119,12 @@ export function InvoiceDetails({ invoice, order }) {
 //loads the invoice and the order from the API, so the page also works after a refresh or later on
 export default function Invoice({ orderId }) {
   const [state, setState] = useState({ status: "loading" });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  function retry() {
+    setState({ status: "loading" });
+    setReloadKey((key) => key + 1);
+  }
 
   useEffect(() => {
     const session = getAuthSession();
@@ -150,7 +158,7 @@ export default function Invoice({ orderId }) {
       });
 
     return () => controller.abort();
-  }, [orderId]);
+  }, [orderId, reloadKey]);
 
   return (
     <InvoiceLayout>
@@ -162,7 +170,12 @@ export default function Invoice({ orderId }) {
         />
       )}
       {state.status === "error" && (
-        <InvoiceMessage title="We could not load your invoice." text={state.message} role="alert" />
+        <InvoiceMessage
+          title="We could not load your invoice."
+          text={state.message}
+          role="alert"
+          onRetry={retry}
+        />
       )}
       {state.status === "ready" && <InvoiceDetails invoice={state.invoice} order={state.order} />}
     </InvoiceLayout>

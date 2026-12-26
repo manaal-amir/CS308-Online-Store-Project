@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
+import RetryButton from "../components/retryButton.jsx";
 import { getOrders } from "../services/ordersApi.js";
 import { ReturnBadge } from "../components/returns/returnRequestList.jsx";
 import useOrderReturns from "../hooks/useOrderReturns.js";
@@ -57,7 +58,13 @@ export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState(session ? "loading" : "guest");
   const [errorMessage, setErrorMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const returns = useOrderReturns(session?.token, orders);
+
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
 
   useEffect(() => {
     if (!session) {
@@ -89,7 +96,7 @@ export default function Orders() {
       });
 
     return () => controller.abort();
-  }, [session]);
+  }, [session, reloadKey]);
 
   return (
     <div className="vinyl-site orders-site">
@@ -105,7 +112,10 @@ export default function Orders() {
           </p>
         )}
         {status === "error" && (
-          <p className="orders-state" role="alert">{errorMessage}</p>
+          <>
+            <p className="orders-state" role="alert">{errorMessage}</p>
+            <RetryButton onClick={retry} />
+          </>
         )}
         {status === "ready" && orders.length === 0 && (
           <p className="orders-state">

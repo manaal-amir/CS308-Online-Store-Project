@@ -5,6 +5,7 @@ import { getInvoices } from "../services/invoicesApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
 import { formatPrice } from "../utils/productFormat.js";
 import { customerName, formatIssuedDate } from "../utils/invoiceFormat.js";
+import RetryButton from "../components/retryButton.jsx";
 import InvoicePrintView from "../components/invoices/invoicePrintView.jsx";
 import "../styles/managerInvoices.css";
 
@@ -80,6 +81,7 @@ export default function ManagerInvoices() {
   const [status, setStatus] = useState(isManager ? "loading" : session ? "forbidden" : "guest");
   const [errorMessage, setErrorMessage] = useState("");
   const [openOrderId, setOpenOrderId] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const openButton = useRef(null);
 
   // Stable, so the print view does not re-attach its Escape listener on every draw.
@@ -122,7 +124,12 @@ export default function ManagerInvoices() {
       });
 
     return () => controller.abort();
-  }, [session, isManager, range]);
+  }, [session, isManager, range, reloadKey]);
+
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
 
   function applyRange(event) {
     event.preventDefault();
@@ -188,7 +195,12 @@ export default function ManagerInvoices() {
       {rangeError && <p className="orders-state invoice-range-error" role="alert">{rangeError}</p>}
 
       {status === "loading" && <p className="orders-state" role="status">Loading invoices…</p>}
-      {status === "error" && <p className="orders-state" role="alert">{errorMessage}</p>}
+      {status === "error" && (
+        <>
+          <p className="orders-state" role="alert">{errorMessage}</p>
+          <RetryButton onClick={retry} />
+        </>
+      )}
       {status === "ready" && invoices.length === 0 && (
         <p className="orders-state">
           {filtered ? "No invoices were issued in this period." : "No invoices have been issued yet."}

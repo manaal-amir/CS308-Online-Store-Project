@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
+import RetryButton from "../components/retryButton.jsx";
 import { StatusBadge } from "./orders.jsx";
 import ReturnSection from "../components/returns/returnSection.jsx";
 import { cancelOrder, getOrder } from "../services/ordersApi.js";
@@ -159,6 +160,11 @@ export default function OrderDetail({ id }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [cancelNotice, setCancelNotice] = useState("");
 
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
+
   function handleStale(message) {
     setCancelNotice(message);
     setReloadKey((key) => key + 1);
@@ -213,7 +219,10 @@ export default function OrderDetail({ id }) {
           </p>
         )}
         {status === "error" && (
-          <p className="orders-state" role="alert">{errorMessage}</p>
+          <>
+            <p className="orders-state" role="alert">{errorMessage}</p>
+            <RetryButton onClick={retry} />
+          </>
         )}
         {status === "ready" && (
           <OrderDetails
