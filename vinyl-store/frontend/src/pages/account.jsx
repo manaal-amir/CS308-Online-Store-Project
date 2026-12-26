@@ -24,6 +24,7 @@ import { formatPrice } from "../utils/productFormat.js";
 import { getOrders } from "../services/ordersApi.js";
 import { formatOrderDate } from "../utils/orderStatus.js";
 import { StatusBadge } from "./orders.jsx";
+import RetryButton from "../components/retryButton.jsx";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import heroImage from "../assets/hero/hero.png";
@@ -800,6 +801,7 @@ function useOrderSummary(token, role) {
     status: hasHistory ? "loading" : "unavailable",
     orders: [],
   });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!hasHistory) return undefined;
@@ -815,9 +817,14 @@ function useOrderSummary(token, role) {
       });
 
     return () => controller.abort();
-  }, [token, hasHistory]);
+  }, [token, hasHistory, attempt]);
 
-  return summary;
+  function retry() {
+    setSummary({ status: "loading", orders: [] });
+    setAttempt((current) => current + 1);
+  }
+
+  return { ...summary, retry };
 }
 
 export function LatestOrderPanel({ summary }) {
@@ -835,7 +842,10 @@ export function LatestOrderPanel({ summary }) {
 
       {summary.status === "loading" && <p role="status">Loading your orders…</p>}
       {summary.status === "error" && (
-        <p role="alert">We could not load your orders right now.</p>
+        <>
+          <p role="alert">We could not load your orders right now.</p>
+          <RetryButton onClick={summary.retry} />
+        </>
       )}
       {summary.status === "unavailable" && (
         <p>Order history is only available for customer accounts.</p>
@@ -865,6 +875,7 @@ function useAccountProfile(token) {
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -891,9 +902,11 @@ function useAccountProfile(token) {
       });
 
     return () => controller.abort();
-  }, [token]);
+  }, [token, attempt]);
 
-  return { profile, profileLoading, profileError };
+  const retryProfile = () => setAttempt((current) => current + 1);
+
+  return { profile, profileLoading, profileError, retryProfile };
 }
 
 function OverviewPage({
@@ -905,7 +918,7 @@ function OverviewPage({
   wishlistError,
 }) {
   const orderSummary = useOrderSummary(token, user?.role);
-  const { profile, profileLoading, profileError } = useAccountProfile(token);
+  const { profile, profileLoading, profileError, retryProfile } = useAccountProfile(token);
   const isCustomer = user?.role === "CUSTOMER";
   const fullName = [profile?.name, profile?.lastname].filter(Boolean).join(" ").trim();
   const memberYear = profile?.createdAt ? new Date(profile.createdAt).getFullYear() : NaN;
@@ -993,6 +1006,9 @@ function OverviewPage({
                 <dt>Status</dt>
                 <dd role="alert">
                   Could not load your profile: {profileError}
+                </dd>
+                <dd>
+                  <RetryButton onClick={retryProfile} />
                 </dd>
               </div>
             )}
@@ -1244,9 +1260,16 @@ function WishlistCard({ record, onRemove, removing = false }) {
 }
 
 function SettingsPage({ token, notice, setNotice }) {
-  const { profile, profileLoading, profileError } = useAccountProfile(token);
+  const { profile, profileLoading, profileError, retryProfile } = useAccountProfile(token);
   if (profileLoading) return <p role="status">Loading your profile...</p>;
-  if (profileError) return <p role="alert">Could not load your profile: {profileError}</p>;
+  if (profileError) {
+    return (
+      <>
+        <p role="alert">Could not load your profile: {profileError}</p>
+        <RetryButton onClick={retryProfile} />
+      </>
+    );
+  }
   return <SettingsForm user={profile} notice={notice} setNotice={setNotice} />;
 }
 

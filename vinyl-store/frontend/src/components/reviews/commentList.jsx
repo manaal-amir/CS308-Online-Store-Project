@@ -1,6 +1,7 @@
 // Approved comments on the product page (SCRUM-60 / SCRUM-164). Anyone can read them,
 // and the API only ever returns approved ones, so pending and rejected comments never show.
 import { useEffect, useState } from "react";
+import RetryButton from "../retryButton.jsx";
 import { getApprovedComments } from "../../services/reviewsApi.js";
 import { formatOrderDate } from "../../utils/orderStatus.js";
 import "../../styles/commentList.css";
@@ -27,6 +28,7 @@ export default function ApprovedComments({ productId }) {
   const [comments, setComments] = useState([]);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,7 +45,12 @@ export default function ApprovedComments({ productId }) {
       });
 
     return () => controller.abort();
-  }, [productId]);
+  }, [productId, reloadKey]);
+
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
 
   return (
     <section className="comments-section" aria-labelledby="comments-heading">
@@ -54,7 +61,10 @@ export default function ApprovedComments({ productId }) {
         <p className="comments-note" role="status">Loading comments…</p>
       )}
       {status === "error" && (
-        <p className="comments-note is-error" role="alert">{errorMessage}</p>
+        <>
+          <p className="comments-note is-error" role="alert">{errorMessage}</p>
+          <RetryButton onClick={retry} />
+        </>
       )}
       {status === "ready" && comments.length === 0 && (
         <p className="comments-note">No comments yet.</p>

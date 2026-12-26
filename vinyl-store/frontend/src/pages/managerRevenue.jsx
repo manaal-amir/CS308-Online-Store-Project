@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { getAuthSession } from "../utils/authSession.js";
 import { getManagerRevenueReport } from "../services/managerRevenueApi.js";
+import RetryButton from "../components/retryButton.jsx";
 import "../styles/managerRevenue.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -363,9 +364,13 @@ export default function ManagerRevenue() {
       )}
 
       {error && !loading && (
-        <p role="alert" className="manager-revenue-error">
-          Could not load report: {error}
-        </p>
+        <>
+          <p role="alert" className="manager-revenue-error">
+            Could not load report: {error}
+          </p>
+          {/* a new object makes the same range load again */}
+          <RetryButton onClick={() => setRequestedRange({ ...requestedRange })} />
+        </>
       )}
 
       {report && !loading && (

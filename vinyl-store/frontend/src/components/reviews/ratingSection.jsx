@@ -2,6 +2,7 @@
 // received the record can rate it, and the rating shows immediately.
 import { useEffect, useState } from "react";
 import StarRating from "./starRating.jsx";
+import RetryButton from "../retryButton.jsx";
 import { getMyReview, rateProduct } from "../../services/reviewsApi.js";
 import { getAuthSession } from "../../utils/authSession.js";
 import { signInPath } from "../../utils/returnTo.js";
@@ -23,6 +24,7 @@ export default function RatingSection({ productId, onRated }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isCustomer) return undefined;
@@ -40,7 +42,13 @@ export default function RatingSection({ productId, onRated }) {
       });
 
     return () => controller.abort();
-  }, [isCustomer, session, productId]);
+  }, [isCustomer, session, productId, reloadKey]);
+
+  function retry() {
+    setErrorMessage("");
+    setState("loading");
+    setReloadKey((key) => key + 1);
+  }
 
   async function handleRate(value) {
     setSaving(true);
@@ -76,7 +84,10 @@ export default function RatingSection({ productId, onRated }) {
         <p className="reviews-note" role="status">Checking if you can rate this record…</p>
       )}
       {state === "error" && (
-        <p className="reviews-note is-error" role="alert">{errorMessage}</p>
+        <>
+          <p className="reviews-note is-error" role="alert">{errorMessage}</p>
+          <RetryButton onClick={retry} />
+        </>
       )}
       {state === "ready" && !mine.canReview && (
         <p className="reviews-note">
