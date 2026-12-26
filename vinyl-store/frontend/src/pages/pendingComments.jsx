@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import { getAuthSession } from "../utils/authSession.js";
 import {
   getPendingComments,
@@ -18,6 +19,8 @@ export default function PendingComments() {
   const [savingId, setSavingId] = useState(null);
   const [rejectingId, setRejectingId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // Only a failed load offers Retry; a failed approve or reject keeps the list.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!isManager) return;
@@ -30,10 +33,12 @@ export default function PendingComments() {
       .then((items) => {
         setComments(items);
         setError("");
+        setLoadFailed(false);
       })
       .catch((err) => {
         if (err.name !== "AbortError") {
           setError(err.message);
+          setLoadFailed(true);
         }
       })
       .finally(() => {
@@ -92,6 +97,15 @@ export default function PendingComments() {
       </p>
 
       {error && <p role="alert" className="comment-review-error">{error}</p>}
+      {loadFailed && !loading && (
+        <RetryButton
+          onClick={() => {
+            setError("");
+            setLoadFailed(false);
+            setReloadKey((key) => key + 1);
+          }}
+        />
+      )}
       {notice && <p role="status" className="comment-review-notice">{notice}</p>}
 
       {loading ? (

@@ -3,6 +3,7 @@ import CoverImage from "../components/records/coverImage.jsx";
 import VinylSleeve from "../components/records/vinylSleeve.jsx";
 import "../styles/vinylSleeve.css";
 import { useEffect, useRef, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { getProductById } from "../services/api.js";
@@ -252,6 +253,7 @@ export default function ProductDetail({ id }) {
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   // A saved rating changes the average, so the headline rating follows it without a reload.
   function handleRated({ averageRating, ratingCount }) {
@@ -274,7 +276,12 @@ export default function ProductDetail({ id }) {
       });
 
     return () => controller.abort();
-  }, [id]);
+  }, [id, reloadKey]);
+
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
 
   return (
     <div className="vinyl-site catalog-site">
@@ -294,9 +301,12 @@ export default function ProductDetail({ id }) {
           </p>
         )}
         {status === "error" && (
-          <p className="catalog-state" role="alert">
-            Could not load this record. {errorMessage}
-          </p>
+          <>
+            <p className="catalog-state" role="alert">
+              Could not load this record. {errorMessage}
+            </p>
+            <RetryButton onClick={retry} />
+          </>
         )}
         {status === "ready" && (
           <>

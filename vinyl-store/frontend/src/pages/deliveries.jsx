@@ -1,5 +1,6 @@
 // Product manager delivery list (SCRUM-132): products to be delivered and where to.
 import { useEffect, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { StatusBadge } from "./orders.jsx";
@@ -186,6 +187,11 @@ export default function Deliveries({ embedded = false }) {
     return () => controller.abort();
   }, [session, isManager, filter, reloadKey]);
 
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
+
   const content = (
       <>
         <h1>Delivery list</h1>
@@ -227,7 +233,10 @@ export default function Deliveries({ embedded = false }) {
           <p className="orders-state" role="status">Loading deliveries…</p>
         )}
         {status === "error" && (
-          <p className="orders-state" role="alert">{errorMessage}</p>
+          <>
+            <p className="orders-state" role="alert">{errorMessage}</p>
+            <RetryButton onClick={retry} />
+          </>
         )}
         {status === "ready" && deliveries.length === 0 && (
           <p className="orders-state">No deliveries match this filter.</p>

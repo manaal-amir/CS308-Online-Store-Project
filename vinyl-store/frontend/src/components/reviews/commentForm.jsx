@@ -1,6 +1,7 @@
 // Comment form on the product page (SCRUM-58 / SCRUM-163). Only customers who received
 // the record can comment, and the comment stays pending until a product manager approves it.
 import { useEffect, useState } from "react";
+import RetryButton from "../retryButton.jsx";
 import { getMyReview, postComment } from "../../services/reviewsApi.js";
 import { getAuthSession } from "../../utils/authSession.js";
 import { signInPath } from "../../utils/returnTo.js";
@@ -19,6 +20,7 @@ export default function CommentForm({ productId }) {
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isCustomer) return undefined;
@@ -37,7 +39,13 @@ export default function CommentForm({ productId }) {
       });
 
     return () => controller.abort();
-  }, [isCustomer, session, productId]);
+  }, [isCustomer, session, productId, reloadKey]);
+
+  function retry() {
+    setErrorMessage("");
+    setState("loading");
+    setReloadKey((key) => key + 1);
+  }
 
   const content = text.trim();
 
@@ -79,7 +87,10 @@ export default function CommentForm({ productId }) {
         <p className="comment-form-note" role="status">Checking if you can comment…</p>
       )}
       {state === "error" && (
-        <p className="comment-form-note is-error" role="alert">{errorMessage}</p>
+        <>
+          <p className="comment-form-note is-error" role="alert">{errorMessage}</p>
+          <RetryButton onClick={retry} />
+        </>
       )}
       {state === "ready" && !canReview && (
         <p className="comment-form-note">
