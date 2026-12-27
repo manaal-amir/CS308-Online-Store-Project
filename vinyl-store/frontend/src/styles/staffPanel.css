@@ -54,9 +54,14 @@
   border-radius: var(--vinyl-control-radius);
 }
 
-:is(.invoice-table, .delivery-table) tbody tr:hover,
-:is(.invoice-table, .delivery-table) tbody tr:focus-within {
-  background: var(--accent-bg);
+/* An invoice is one row; a delivery is a whole order, which has its own tbody.
+   The colour goes on the cells and is solid, so the pinned column on phones gets it too
+   and still hides what scrolls under it. */
+.invoice-table tbody tr:hover td,
+.invoice-table tbody tr:focus-within td,
+.delivery-table tbody:hover td,
+.delivery-table tbody:focus-within td {
+  background: #e6d3d0;
 }
 
 :is(.invoice-table, .delivery-table) th {

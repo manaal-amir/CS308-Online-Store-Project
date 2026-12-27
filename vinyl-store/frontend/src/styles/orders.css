@@ -393,6 +393,16 @@
   text-transform: uppercase;
 }
 
+/* a light line between the products of one order, a darker and thicker one between orders
+   (it has to be thicker to win over the cell line above it) */
+.delivery-table td {
+  border-bottom-color: #d9c4c1;
+}
+
+.delivery-table tbody + tbody tr:first-child td {
+  border-top: 2px solid #a8868c;
+}
+
 .delivery-status-cell {
   display: flex;
   flex-direction: column;

@@ -98,33 +98,36 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
             <th scope="col" className="delivery-status-column">Status</th>
           </tr>
         </thead>
-        <tbody>
-          {orders.map((items) => {
-            const first = items[0];
-            const span = items.length;
-            return items.map((row, index) => (
-              <tr key={`${row.deliveryId}-${row.productId}-${index}`}>
-                {index === 0 && <td rowSpan={span}>#{first.deliveryId}</td>}
-                {index === 0 && <td rowSpan={span}>{first.customerId}</td>}
-                <td>{row.productId}</td>
-                <td>{row.productName}</td>
-                <td>{row.quantity}</td>
-                <td>{formatPrice(row.totalPrice)}</td>
-                {index === 0 && <td rowSpan={span}>{first.deliveryAddress}</td>}
-                {index === 0 && (
-                  <td rowSpan={span} className="delivery-status-column">
-                    <StatusControl
-                      delivery={first}
-                      token={token}
-                      onChanged={onChanged}
-                      onStale={onStale}
-                    />
-                  </td>
-                )}
-              </tr>
-            ));
-          })}
-        </tbody>
+        {/* one tbody per order, so hover, focus and the separating line cover the whole order */}
+        {orders.map((items) => {
+          const first = items[0];
+          const span = items.length;
+          return (
+            <tbody key={first.deliveryId}>
+              {items.map((row, index) => (
+                <tr key={`${row.productId}-${index}`}>
+                  {index === 0 && <td rowSpan={span}>#{first.deliveryId}</td>}
+                  {index === 0 && <td rowSpan={span}>{first.customerId}</td>}
+                  <td>{row.productId}</td>
+                  <td>{row.productName}</td>
+                  <td>{row.quantity}</td>
+                  <td>{formatPrice(row.totalPrice)}</td>
+                  {index === 0 && <td rowSpan={span}>{first.deliveryAddress}</td>}
+                  {index === 0 && (
+                    <td rowSpan={span} className="delivery-status-column">
+                      <StatusControl
+                        delivery={first}
+                        token={token}
+                        onChanged={onChanged}
+                        onStale={onStale}
+                      />
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          );
+        })}
       </table>
     </div>
   );
