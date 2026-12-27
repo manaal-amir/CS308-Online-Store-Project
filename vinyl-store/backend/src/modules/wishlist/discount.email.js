@@ -80,7 +80,7 @@ async function notifyWishListDiscount(productIds) {
         result.sent += 1;
       } else {
         result.captured += 1;
-        console.log(`[discount-email] NOT SENT, SMTP not configured (to=${user.email})`);
+        console.log(`[discount-email] NOT SENT, SMTP not configured (user ${user.id})`);
       }
     } catch (err) {
       result.failed += 1;

@@ -50,10 +50,13 @@ async function sendInvoiceEmail(invoice, pdfBuffer) {
 
   if (usingSmtp) {
     if (!info.accepted?.length) throw new Error('SMTP did not accept the invoice recipient');
-    console.log(`[invoice-email] Sent to ${invoice.customer.email} via SMTP (${info.messageId})`);
+    //the invoice number is logged, not the email address, so logs hold no customer data
+    console.log(
+      `[invoice-email] Sent invoice ${invoice.invoiceNumber} via SMTP (${info.messageId})`
+    );
   } else {
     console.log(
-      `[invoice-email] NOT SENT — SMTP not configured. Email captured as JSON (to=${invoice.customer.email}, PDF ${pdfBuffer.length} bytes).`
+      `[invoice-email] NOT SENT — SMTP not configured. Email captured as JSON (invoice ${invoice.invoiceNumber}, PDF ${pdfBuffer.length} bytes).`
     );
   }
 

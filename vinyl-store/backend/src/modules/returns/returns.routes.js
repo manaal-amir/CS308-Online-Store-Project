@@ -22,7 +22,7 @@ const createRules = {
   body: {
     orderItemId: { required: true, type: 'integer', min: 1, max: MAX_INT },
     quantity: { required: true, type: 'integer', min: 1, max: MAX_INT },
-    reason: { type: 'string', maxLength: 500 },
+    reason: { type: 'string', maxLength: 500, multiline: true },
   },
 };
 

@@ -250,7 +250,7 @@ export default function SupportChatMessages({ token, claimedChat, active = true,
       <form className="support-chat-compose" onSubmit={send}>
         <label>
           Message
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} disabled={sending || ended || ending} />
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} disabled={sending || ended || ending} />
         </label>
         <button type="submit" disabled={status !== "connected" || sending || ending || !draft.trim()}>
           {sending ? "Sending…" : "Send"}

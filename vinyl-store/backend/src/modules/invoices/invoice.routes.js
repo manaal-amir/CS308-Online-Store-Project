@@ -5,10 +5,17 @@ const { getInvoice, list } = require('./invoice.controller');
 
 const router = express.Router();
 
+//optional date range, e.g. ?from=2026-12-01&to=2026-12-31, the service checks they are real dates
 router.get(
   '/',
   authenticate,
   authorize('PRODUCT_MANAGER', 'SALES_MANAGER'),
+  validate({
+    query: {
+      from: { type: 'string', maxLength: 40 },
+      to: { type: 'string', maxLength: 40 },
+    },
+  }),
   list
 );
 

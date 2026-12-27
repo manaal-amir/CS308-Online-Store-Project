@@ -1,3 +1,4 @@
+import { CARD_HOLDER_PATTERN } from "./signUpValidation.js";
 
 export function validateCheckout(form) {
   const errors = {};
@@ -12,6 +13,9 @@ export function validateCheckout(form) {
 
   if (!cardHolder) {
     errors.cardHolder = "Cardholder name is required.";
+  } else if (!CARD_HOLDER_PATTERN.test(cardHolder)) {
+    //same rule as the backend, letters with spaces, apostrophes, hyphens and dots
+    errors.cardHolder = "Use only letters for the cardholder name.";
   }
 
   if (!/^\d{13,19}$/.test(cardNumber)) {

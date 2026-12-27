@@ -4,12 +4,13 @@ import { getAuthSession } from "../utils/authSession.js";
 import CatalogueRecords from "../components/records/catalogueRecords.jsx";
 import "../styles/manageCatalogue.css";
 
+//the third value is the backend's maxLength for that field (product.routes.js)
 const textFields = [
-  ["name", "Record name"],
-  ["model", "Edition"],
-  ["serialNumber", "Serial number"],
-  ["distributor", "Distributor"],
-  ["warrantyStatus", "Warranty status"],
+  ["name", "Record name", 200],
+  ["model", "Edition", 100],
+  ["serialNumber", "Serial number", 100],
+  ["distributor", "Distributor", 200],
+  ["warrantyStatus", "Warranty status", 200],
 ];
 
 function OptionField({ name, label, options, required = false }) {
@@ -99,8 +100,8 @@ export default function ManageCatalogue() {
         <form onSubmit={submit} className="catalogue-form">
           <fieldset disabled={saving}>
             <legend>Record details</legend>
-            {textFields.map(([name, label]) => (
-              <label key={name}>{label}<input name={name} required /></label>
+            {textFields.map(([name, label, maxLength]) => (
+              <label key={name}>{label}<input name={name} maxLength={maxLength} required /></label>
             ))}
             <OptionField name="categoryId" label="Category" options={options?.categories} required />
             <OptionField name="artistId" label="Artist" options={options?.artists} />
@@ -108,9 +109,9 @@ export default function ManageCatalogue() {
             <label>Stock quantity<input name="quantity" type="number" min="0" max="2147483647" step="1" required /></label>
             <label>Selling price<input name="price" type="number" min="0" max="99999999.99" step="0.01" required /></label>
             <label>Cost price (optional)<input name="cost" type="number" min="0" max="99999999.99" step="0.01" /></label>
-            <label>Cover image URL (optional)<input name="imageUrl" type="url" /></label>
+            <label>Cover image URL (optional)<input name="imageUrl" type="url" maxLength={2048} /></label>
             <label className="catalogue-form-description">
-              Description<textarea name="description" rows="4" required />
+              Description<textarea name="description" rows="4" maxLength={5000} required />
             </label>
             <button type="submit" disabled={!options || saving}>{saving ? "Adding record…" : "Add record"}</button>
           </fieldset>

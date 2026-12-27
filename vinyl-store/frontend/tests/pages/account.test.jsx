@@ -41,18 +41,20 @@ afterEach(() => {
 });
 
 describe("account registration", () => {
-  function submitRegistration() {
+  function submitRegistration(changes = {}) {
     window.history.pushState({}, "", "/create-account");
     render(<Account />);
-    for (const [label, value] of Object.entries({
+    const values = {
       "First name": "Nora",
       "Last name": "Yilmaz",
       "Tax ID": "12345678901",
       "Home address": "Test Street",
       "Email address": "nora@example.com",
-      Password: "correct horse battery",
-      "Confirm password": "correct horse battery",
-    })) {
+      Password: "correct horse battery 9",
+      "Confirm password": "correct horse battery 9",
+      ...changes,
+    };
+    for (const [label, value] of Object.entries(values)) {
       fireEvent.change(screen.getByLabelText(label, { exact: true }), { target: { value } });
     }
     fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
@@ -78,6 +80,42 @@ describe("account registration", () => {
     await screen.findByText("Email already registered");
     expect(window.location.pathname).toBe("/create-account");
     expect(screen.getByRole("button", { name: "Create Account" })).toBeTruthy();
+  });
+
+  //SCRUM-279: the form shows the same rules as the backend before anything is sent
+  test.each([
+    [{ Password: "          ", "Confirm password": "          " }, "Password can not start or end with a space."],
+    [{ Password: " horse battery 9", "Confirm password": " horse battery 9" }, "Password can not start or end with a space."],
+    [{ Password: "horsebattery", "Confirm password": "horsebattery" }, "Password must have at least one letter and one number."],
+    [{ "First name": "Nora1" }, "First name can only contain letters, spaces, apostrophes and hyphens."],
+    [{ "Last name": "<b>Yilmaz</b>" }, "Last name can only contain letters, spaces, apostrophes and hyphens."],
+    [{ "Tax ID": "1" }, "Tax ID must be 10 or 11 digits."],
+    [{ "Tax ID": "12345abcde" }, "Tax ID must be 10 or 11 digits."],
+    [{ "Home address": "Street" }, "Home address must be at least 10 characters."],
+  ])("refuses %o with a clear message", async (changes, message) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    submitRegistration(changes);
+
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("accepts turkish names", async () => {
+    const fetchMock = vi.fn(async () => response({ id: 9 }, true, 201));
+    vi.stubGlobal("fetch", fetchMock);
+    submitRegistration({ "First name": "Çağla", "Last name": "Öztürk-Şahin" });
+
+    await screen.findByRole("button", { name: "Log in" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ name: "Çağla", lastname: "Öztürk-Şahin" });
+  });
+
+  test("limits the tax id field to 11 digits and a number keyboard", () => {
+    window.history.pushState({}, "", "/create-account");
+    render(<Account />);
+    const taxId = screen.getByLabelText("Tax ID");
+    expect(taxId.maxLength).toBe(11);
+    expect(taxId.inputMode).toBe("numeric");
   });
 });
 

@@ -17,7 +17,7 @@ router.use(authenticate, authorize('PRODUCT_MANAGER'));
 const createRules = {
   body: {
     name: { required: true, type: 'string', maxLength: 50 },
-    description: { type: 'string', maxLength: 1000 },
+    description: { type: 'string', maxLength: 1000, multiline: true },
   },
 };
 
