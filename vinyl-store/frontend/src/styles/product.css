@@ -27,9 +27,7 @@
 .product-cover {
   border-radius: 5px;
   box-shadow: var(--vinyl-cover-shadow);
-  /* on wide screens the cover stays in view while the details scroll past */
-  position: sticky;
-  top: 24px;
+  position: relative;
   aspect-ratio: 1;
   overflow: hidden;
   background: var(--vinyl-surface);
@@ -197,12 +195,6 @@
 }
 
 @media (max-width: 900px) {
-  /* stacked on small screens, so the cover scrolls away normally */
-  .product-cover {
-    position: relative;
-    top: auto;
-  }
-
   .product-page {
     padding: 30px 24px 55px;
   }
