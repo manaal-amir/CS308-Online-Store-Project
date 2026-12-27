@@ -1,27 +1,14 @@
 /*
- * ATELIER — a presentation-only skin for the customer storefront.
+ * ATELIER: a presentation-only skin for the whole site.
  * The old components, hooks, handlers, routes and backend contracts are unchanged.
- * Staff tools deliberately do not receive this class, so they retain their UI.
+ * The colours live in variable.css, so the staff tools and the support chat button share them,
+ * and the staff panel also gets the atelier-storefront class so every page looks the same.
  */
+
+/* the logo's label takes the theme's plum */
+.vinyl-logo-label { fill: #77475c; }
+
 .vinyl-site.atelier-storefront {
-  --vinyl-background: #faf6ef;
-  --vinyl-surface: #f4eee7;
-  --vinyl-brown: #3d1e30;
-  --vinyl-ink: #3d1e30;
-  --vinyl-muted: #756970;
-  --vinyl-burgundy: #593047;
-  --vinyl-burgundy-hover: #47243a;
-  --vinyl-control-radius: 12px;
-  --vinyl-cover-shadow: 0 10px 30px rgb(61 30 48 / 9%);
-  --vinyl-cream: #fff9f3;
-  --vinyl-accent: #bd8e8e;
-  --vinyl-border: #e6d9d6;
-  --vinyl-disabled: #e5deda;
-  --vinyl-disabled-text: #756970;
-  --text: var(--vinyl-muted);
-  --text-h: var(--vinyl-ink);
-  --accent: var(--vinyl-burgundy);
-  --shadow: 0 10px 35px rgb(61 30 48 / 10%);
   color: var(--vinyl-ink);
   background: var(--vinyl-background);
   font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -78,26 +65,6 @@
   background: transparent;
   border-radius: 0;
   color: var(--vinyl-ink);
-}
-.vinyl-site.atelier-storefront .vinyl-mark > span {
-  width: 42px;
-  height: 42px;
-  border: 2px solid #593047;
-  border-radius: 50%;
-  background: radial-gradient(circle, #593047 0 12%, #f9f4ee 13% 21%, #593047 22% 26%, transparent 27% 100%);
-  box-shadow: inset 0 0 0 5px #fcf9f4, inset 0 0 0 6px #593047;
-}
-.vinyl-site.atelier-storefront .vinyl-mark > span::after { display: none; }
-.vinyl-site.atelier-storefront .atelier-brand-copy { display: grid; gap: 2px; }
-.vinyl-site.atelier-storefront .atelier-brand-copy strong {
-  font: 600 clamp(20px, 1.8vw, 28px)/1 "Iowan Old Style", "Cormorant Garamond", Georgia, serif;
-  letter-spacing: -.05em;
-}
-.vinyl-site.atelier-storefront .atelier-brand-copy small {
-  color: #714357;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .24em;
 }
 .vinyl-site.atelier-storefront .vinyl-nav nav {
   gap: clamp(12px, 1.5vw, 26px);
@@ -305,17 +272,6 @@
 }
 .vinyl-site.atelier-storefront .section-subtitle { margin: 0 0 25px; font-size: 14px; }
 .vinyl-site.atelier-storefront .record-grid { gap: clamp(18px, 2.5vw, 36px); }
-.vinyl-site.atelier-storefront .record-card {
-  display: block;
-  padding: 8px 8px 16px;
-  border-radius: 12px;
-  background: transparent;
-  transition: background-color .2s, transform .2s;
-}
-.vinyl-site.atelier-storefront .record-card:hover {
-  background: #f4eee9;
-  transform: translateY(-3px);
-}
 .vinyl-site.atelier-storefront .record-cover { border-radius: 9px; background: #ece3e1; box-shadow: 0 14px 28px #59304713; }
 .vinyl-site.atelier-storefront .record-card .record-genre { margin: 16px 0 5px; }
 .vinyl-site.atelier-storefront .record-card h3 {
@@ -380,20 +336,21 @@
   background: #f5efe9;
   padding-inline: 15px;
 }
-.vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 30px 22px; }
+.vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 30px 20px; }
+/* white record cards, a little wider than the cover on the left and right,
+   so the half-out record and its shadow fit inside the card on hover.
+   the cover stays about the size it always was and sits in the middle of the card */
 .vinyl-site.atelier-storefront .catalog-record {
+  padding: 12px 24px 18px;
   background: #fffdfa;
   border: 1px solid #eee2dc;
   border-radius: 14px;
-  overflow: hidden;
-  padding: 10px;
   box-shadow: 0 6px 25px rgb(61 30 48 / 4%);
-  transition: border-color .2s, transform .2s, box-shadow .2s;
+  transition: border-color .2s, box-shadow .2s;
 }
 .vinyl-site.atelier-storefront .catalog-record:hover {
   border-color: #d2b9c0;
   box-shadow: 0 12px 32px rgb(61 30 48 / 10%);
-  transform: translateY(-3px);
 }
 .vinyl-site.atelier-storefront .catalog-cover { border-radius: 9px; background: #ede4df; }
 .vinyl-site.atelier-storefront .save-record {
@@ -406,7 +363,7 @@
   box-shadow: 0 3px 12px #3d1e301f;
 }
 .vinyl-site.atelier-storefront .save-record.is-saved { color: #b75b79; }
-.vinyl-site.atelier-storefront .shop-page .catalog-record-info { margin: 14px 5px 11px; }
+.vinyl-site.atelier-storefront .shop-page .catalog-record-info { margin: 14px 0 11px; }
 .vinyl-site.atelier-storefront .shop-page .catalog-record-info h2 { font-size: 22px; font-weight: 600; }
 .vinyl-site.atelier-storefront .catalog-record-info .catalog-record-category { font-size: 12px; color: #84576f; }
 .vinyl-site.atelier-storefront .catalog-record-info .catalog-record-price { font-size: 17px; font-weight: 750; }
@@ -500,16 +457,53 @@
   background: #f1e9e4;
   color: #3d1e30;
 }
-.vinyl-site.atelier-storefront .footer-logo { font-size: 41px; color: #593047; }
-.vinyl-site.atelier-storefront .vinyl-footer p { color: #78686f; font-size: 13px; }
-.vinyl-site.atelier-storefront .vinyl-footer nav { gap: clamp(15px, 2.5vw, 34px); }
-.vinyl-site.atelier-storefront .vinyl-footer a { font-weight: 600; font-size: 12px; letter-spacing: .05em; }
-.vinyl-site.atelier-storefront .vinyl-footer a:hover { color: #8a566d; }
+.vinyl-site.atelier-storefront .footer-logo { color: var(--vinyl-ink); }
+.vinyl-site.atelier-storefront .vinyl-footer p { color: #6c5f66; font-size: 13px; }
+.vinyl-site.atelier-storefront .vinyl-footer .footer-links h2 {
+  font-family: "Inter", sans-serif;
+  letter-spacing: .14em;
+  color: #80556a;
+}
+.vinyl-site.atelier-storefront .vinyl-footer :is(.footer-links a, .footer-links button) {
+  color: var(--vinyl-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.vinyl-site.atelier-storefront .vinyl-footer :is(.footer-links a, .footer-links button):hover { color: #8a566d; }
+.vinyl-site.atelier-storefront .vinyl-footer .footer-bottom { border-top-color: #e2d5d1; color: #6c5f66; opacity: 1; }
+.vinyl-site.atelier-storefront .vinyl-footer :focus-visible { outline-color: #865c71; }
+
+/* staff pages sit on a slightly deeper cream, so their cream cards, tables and inputs stand out */
+.vinyl-site.atelier-storefront:has(.staff-panel-tabs) { background: #f2e9e3; }
+.vinyl-site.atelier-storefront:has(.staff-panel-tabs) main :is(input, select, textarea) { background: #fffdfa; }
+/* the staff overview banner uses the theme's dusty pink with plum text */
+.vinyl-site.atelier-storefront .manager-dashboard-hero {
+  background: #e8cfcb;
+  border: 1px solid #ddbdb8;
+  color: var(--vinyl-ink);
+}
+.vinyl-site.atelier-storefront .manager-dashboard-hero :is(h1, h2) { color: var(--vinyl-ink); }
+.vinyl-site.atelier-storefront .manager-dashboard-eyebrow { color: #80556a; opacity: 1; }
+
+/* staff tabs use the pale pink of the announcement bar, so they stand out from the page */
+.vinyl-site.atelier-storefront .staff-panel-tabs { background: #f0dcd8; border-color: #e6c9c6; }
+.vinyl-site.atelier-storefront .staff-panel-tabs a { color: #593047; }
+.vinyl-site.atelier-storefront .staff-panel-tabs a:hover { background: #e8cbc8; }
+.vinyl-site.atelier-storefront .staff-panel-tabs a[aria-current="page"] { background: var(--vinyl-burgundy); color: #fff; }
+
+/* vinyl covers keep their invisible box, own shadow and half-out record (vinylSleeve.css),
+   these rules win over the card styles above for vinyl only */
+.vinyl-site.atelier-storefront :is(.record-cover, .catalog-cover, .product-cover):has(.vinyl-sleeve) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
 
 @media (max-width: 1180px) {
   .vinyl-site.atelier-storefront .vinyl-nav { padding-inline: 24px; gap: 18px; }
-  .vinyl-site.atelier-storefront .atelier-brand-copy strong { font-size: 21px; }
-  .vinyl-site.atelier-storefront .vinyl-nav nav { gap: 14px; }
+    .vinyl-site.atelier-storefront .vinyl-nav nav { gap: 14px; }
   .vinyl-site.atelier-storefront .nav-search-form { flex-basis: 195px; }
   .vinyl-site.atelier-storefront .vinyl-hero { margin-inline: 24px; }
   .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -568,19 +562,20 @@
   .vinyl-site.atelier-storefront .record-card h3 { font-size: 18px; }
   .vinyl-site.atelier-storefront .catalog-layout { display: block; }
   .vinyl-site.atelier-storefront .catalog-sidebar { padding: 15px 18px; margin-bottom: 22px; }
-  .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
-  .vinyl-site.atelier-storefront .catalog-record { padding: 8px; }
-  .vinyl-site.atelier-storefront .shop-page { padding-inline: 18px; }
+  .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  /* phones have no hover, so the cards only need a slim edge there */
+  .vinyl-site.atelier-storefront .catalog-record { padding: 6px 6px 12px; border-radius: 12px; }
+  .vinyl-site.atelier-storefront .shop-page { padding-inline: 12px; }
   .vinyl-site.atelier-storefront .shop-page .catalog-record-info h2 { font-size: 17px; }
   .vinyl-site.atelier-storefront .about-section { padding-block: 45px; }
+}
+@media (max-width: 600px) {
+  .vinyl-site.atelier-storefront .vinyl-nav::before { content: "THE JOY OF ANALOG"; }
 }
 @media (max-width: 480px) {
   .vinyl-site.atelier-storefront .vinyl-nav { padding-inline: 12px; gap: 8px; }
   .vinyl-site.atelier-storefront .vinyl-mark { gap: 7px; }
-  .vinyl-site.atelier-storefront .vinyl-mark > span { width: 31px; height: 31px; }
-  .vinyl-site.atelier-storefront .atelier-brand-copy strong { font-size: 16px; }
-  .vinyl-site.atelier-storefront .atelier-brand-copy small { font-size: 12px; }
-  .vinyl-site.atelier-storefront .nav-search-form { min-width: 0; flex: 1 1 110px; }
+        .vinyl-site.atelier-storefront .nav-search-form { min-width: 0; flex: 1 1 110px; }
   .vinyl-site.atelier-storefront .nav-search-form input { font-size: 12px; height: 38px; }
   .vinyl-site.atelier-storefront .nav-search-form button { flex-basis: 30px; }
   .vinyl-site.atelier-storefront .nav-actions { gap: 0; }
@@ -596,8 +591,7 @@
   .vinyl-site.atelier-storefront .atelier-hero-actions { gap: 8px; }
   .vinyl-site.atelier-storefront .vinyl-button,
   .vinyl-site.atelier-storefront .atelier-button-outline { min-height: 40px; padding: 9px 13px; font-size: 12px; }
-  .vinyl-site.atelier-storefront .catalog-records { gap: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vinyl-site.atelier-storefront :is(.record-card, .catalog-record, .catalog-cover img, .vinyl-nav nav a) { transition: none; transform: none; }
+  .vinyl-site.atelier-storefront :is(.catalog-cover img, .vinyl-nav nav a) { transition: none; transform: none; }
 }

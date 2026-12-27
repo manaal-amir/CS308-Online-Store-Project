@@ -42,7 +42,7 @@ export default function Home() {
           <h2>Browse by genre</h2>
           <div className="atelier-genre-pills">
             {genres.slice(0, 6).map(({ name }) => (
-              <span key={name} className="atelier-genre-chip">{name}</span>
+              <a key={name} className="atelier-genre-chip" href={`/shop?genre=${encodeURIComponent(name)}`}>{name}</a>
             ))}
             <a className="atelier-all-genres" href="/genres">Explore all ↗</a>
           </div>

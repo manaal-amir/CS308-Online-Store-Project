@@ -80,9 +80,9 @@ function validateRange(from, to) {
 }
 
 const chartSeries = [
-  { key: "revenue", label: "Revenue", color: "#4169b1" },
-  { key: "cost", label: "Costs", color: "#ca903c" },
-  { key: "profit", label: "Profit / loss", color: "#28765a" },
+  { key: "revenue", label: "Revenue", color: "#593047" },
+  { key: "cost", label: "Costs", color: "#bd8e8e" },
+  { key: "profit", label: "Profit / loss", color: "#6f8a5e" },
 ];
 
 function RevenueChart({ days }) {

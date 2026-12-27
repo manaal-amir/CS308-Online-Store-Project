@@ -800,7 +800,7 @@
   margin: 8px 0;
   font-size: 14px;
   font-weight: 600;
-  color: #8b1538;
+  color: var(--vinyl-burgundy);
 }
 
 .average-rating span {

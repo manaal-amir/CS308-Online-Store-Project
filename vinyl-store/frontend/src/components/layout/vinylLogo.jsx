@@ -10,7 +10,7 @@ export default function VinylLogo({ size = "small" }) {
         <circle cx="24" cy="24" r="16.5" fill="none" stroke="#f5ecd9" strokeOpacity=".12" strokeWidth=".6" />
         <circle cx="24" cy="24" r="14" fill="none" stroke="#f5ecd9" strokeOpacity=".12" strokeWidth=".6" />
         <path d="M10.5 13.5a17 17 0 0 1 9-6.3" fill="none" stroke="#f5ecd9" strokeOpacity=".45" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="24" cy="24" r="9" fill="#8f1430" />
+        <circle className="vinyl-logo-label" cx="24" cy="24" r="9" fill="#8f1430" />
         <circle cx="24" cy="24" r="6.4" fill="none" stroke="#f5ecd9" strokeOpacity=".4" strokeWidth=".6" />
         <circle cx="24" cy="24" r="1.8" fill="#f5ecd9" />
       </svg>

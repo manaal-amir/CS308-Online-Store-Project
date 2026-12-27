@@ -142,7 +142,7 @@ function renderPage(path) {
   if (path === "/") return <Home />;
 
   return (
-    <div className="vinyl-site orders-site">
+    <div className="vinyl-site orders-site atelier-storefront">
       <NavBar />
       <main className="orders-page">
         <h1>404 – Page not found</h1>

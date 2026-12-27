@@ -126,7 +126,7 @@
   display: block;
   width: 100%;
   padding: 16px;
-  background: #850c29;
+  background: var(--vinyl-burgundy);
   color: white;
   border: none;
   border-radius: var(--vinyl-control-radius);

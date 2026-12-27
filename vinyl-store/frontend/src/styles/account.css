@@ -572,7 +572,7 @@
 }
 
 .account-primary-button:hover {
-  background: #5E091F;
+  background: var(--vinyl-burgundy-hover);
 }
 
 .wishlist-add {
