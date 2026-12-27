@@ -13,7 +13,7 @@ import "../styles/invoice.css";
 
 function InvoiceLayout({ children }) {
   return (
-    <div className="vinyl-site">
+    <div className="vinyl-site atelier-storefront">
       <NavBar />
       <main className="invoice-page">
         <div className="invoice-container">

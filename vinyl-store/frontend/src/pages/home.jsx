@@ -27,11 +27,26 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="vinyl-site">
+    <div className="vinyl-site atelier-storefront">
       <NavBar />
 
       <main>
         <Hero />
+        <section className="atelier-benefits section-inner" aria-label="The vinyl experience">
+          <div><span aria-hidden="true">✦</span><strong>A little more analog</strong><small>Enjoy the music, start to finish</small></div>
+          <div><span aria-hidden="true">♫</span><strong>Records to revisit</strong><small>Old favorites and new discoveries</small></div>
+          <div><span aria-hidden="true">◎</span><strong>For the collectors</strong><small>The artwork, the ritual, the sound</small></div>
+          <div><span aria-hidden="true">↗</span><strong>Find your next listen</strong><small>Every collection starts somewhere</small></div>
+        </section>
+        <section className="atelier-genre-ribbon section-inner" aria-label="Browse by genre">
+          <h2>Browse by genre</h2>
+          <div className="atelier-genre-pills">
+            {genres.slice(0, 6).map(({ name }) => (
+              <span key={name} className="atelier-genre-chip">{name}</span>
+            ))}
+            <a className="atelier-all-genres" href="/genres">Explore all ↗</a>
+          </div>
+        </section>
         <FeaturedRecords products={records} status={status} onRetry={retry} />
         <ShopByGenre genres={genres} status={status} />
         <AboutPreview />

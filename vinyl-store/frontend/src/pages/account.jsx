@@ -439,7 +439,7 @@ export default function Account() {
   }
 
   return (
-    <div className="vinyl-site account-site">
+    <div className="vinyl-site account-site atelier-storefront">
       <NavBar />
       <main>{pageContent()}</main>
       <Footer />

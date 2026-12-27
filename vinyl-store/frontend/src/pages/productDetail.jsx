@@ -284,7 +284,7 @@ export default function ProductDetail({ id }) {
   }
 
   return (
-    <div className="vinyl-site catalog-site">
+    <div className="vinyl-site catalog-site atelier-storefront">
       <NavBar />
       <main className="product-page">
         {fromOrder ? (

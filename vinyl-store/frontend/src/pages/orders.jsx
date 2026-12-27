@@ -99,7 +99,7 @@ export default function Orders() {
   }, [session, reloadKey]);
 
   return (
-    <div className="vinyl-site orders-site">
+    <div className="vinyl-site orders-site atelier-storefront">
       <NavBar />
       <main className="orders-page">
         <h1>My Orders</h1>

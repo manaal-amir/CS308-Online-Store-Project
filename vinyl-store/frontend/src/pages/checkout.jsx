@@ -216,7 +216,7 @@ export default function Checkout() {
     }
 
     return (
-        <div className="vinyl-site checkout-site">
+        <div className="vinyl-site checkout-site atelier-storefront">
             <NavBar />
             <main className="checkout-page">
                 <div className="checkout-container">
