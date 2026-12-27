@@ -26,3 +26,13 @@ test("the box around a vinyl cover has no background, shadow or clipping", () =>
   //nothing clips the sleeve's own shadow
   expect(box).toContain("overflow: visible;");
 });
+
+test("on hover exactly half the record shows, with its centre at the sleeve's edge", () => {
+  const hoverCover = rule(":is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-cover");
+  const scale = Number(hoverCover.match(/scale\(([\d.]+)\)/)[1]);
+  const disc = rule(".vinyl-sleeve-disc");
+  const hoverDisc = rule(":is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-disc");
+
+  expect(Number(disc.match(/left: ([\d.]+)%/)[1]) / 100).toBeCloseTo(scale);
+  expect(hoverDisc).toContain("translateX(-50%)");
+});
