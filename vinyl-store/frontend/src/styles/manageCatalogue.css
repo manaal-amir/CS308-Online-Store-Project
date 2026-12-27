@@ -99,3 +99,32 @@
   border-radius: 8px;
   font: inherit;
 }
+
+.catalogue-add {
+  margin-top: 20px;
+}
+
+.catalogue-add summary {
+  width: fit-content;
+  padding: 11px 18px;
+  border-radius: var(--vinyl-control-radius);
+  background: var(--vinyl-burgundy);
+  color: var(--vinyl-cream);
+  cursor: pointer;
+}
+
+.catalogue-add[open] summary {
+  margin-bottom: 16px;
+}
+
+.catalogue-add summary:hover,
+.catalogue-form button:hover:not(:disabled),
+.catalogue-records button:hover:not(:disabled) {
+  background: var(--vinyl-burgundy-hover);
+  color: var(--vinyl-cream);
+}
+
+.catalogue-form fieldset,
+.catalogue-form label {
+  min-width: 0;
+}

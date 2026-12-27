@@ -1,5 +1,6 @@
 // Product manager delivery list (SCRUM-132): products to be delivered and where to.
 import { useEffect, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import { StatusBadge } from "./orders.jsx";
@@ -83,7 +84,7 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
   const orders = groupByOrder(deliveries);
 
   return (
-    <div className="delivery-table-wrap">
+    <div className="delivery-table-wrap" role="region" aria-label="Deliveries table" tabIndex={0}>
       <table className="delivery-table">
         <thead>
           <tr>
@@ -94,7 +95,7 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
             <th scope="col">Qty</th>
             <th scope="col">Total price</th>
             <th scope="col">Delivery address</th>
-            <th scope="col">Status</th>
+            <th scope="col" className="delivery-status-column">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -111,7 +112,7 @@ export function DeliveryTable({ deliveries, token, onChanged, onStale }) {
                 <td>{formatPrice(row.totalPrice)}</td>
                 {index === 0 && <td rowSpan={span}>{first.deliveryAddress}</td>}
                 {index === 0 && (
-                  <td rowSpan={span}>
+                  <td rowSpan={span} className="delivery-status-column">
                     <StatusControl
                       delivery={first}
                       token={token}
@@ -186,9 +187,20 @@ export default function Deliveries({ embedded = false }) {
     return () => controller.abort();
   }, [session, isManager, filter, reloadKey]);
 
+  function retry() {
+    setStatus("loading");
+    setReloadKey((key) => key + 1);
+  }
+
   const content = (
       <>
         <h1>Delivery list</h1>
+        {isManager && (
+          <p className="delivery-intro">
+            The products customers have ordered and where to send them. Update each order&apos;s
+            status as it ships and arrives.
+          </p>
+        )}
         {status === "forbidden" && (
           <p className="orders-state" role="alert">
             Only product managers can see the delivery list.
@@ -208,8 +220,12 @@ export default function Deliveries({ embedded = false }) {
                 className={filter === item.value ? "is-active" : ""}
                 aria-pressed={filter === item.value}
                 onClick={() => {
+                  // the selected filter only reloads after a failure; otherwise nothing
+                  // would be fetched and the page would stay on loading
+                  if (item.value === filter && status !== "error") return;
                   setStatus("loading");
                   setFilter(item.value);
+                  setReloadKey((key) => key + 1);
                 }}
               >
                 {item.label}
@@ -221,7 +237,10 @@ export default function Deliveries({ embedded = false }) {
           <p className="orders-state" role="status">Loading deliveries…</p>
         )}
         {status === "error" && (
-          <p className="orders-state" role="alert">{errorMessage}</p>
+          <>
+            <p className="orders-state" role="alert">{errorMessage}</p>
+            <RetryButton onClick={retry} />
+          </>
         )}
         {status === "ready" && deliveries.length === 0 && (
           <p className="orders-state">No deliveries match this filter.</p>
@@ -240,7 +259,7 @@ export default function Deliveries({ embedded = false }) {
   if (embedded) return content;
 
   return (
-    <div className="vinyl-site orders-site">
+    <div className="vinyl-site orders-site atelier-storefront">
       <NavBar />
       <main className="orders-page orders-page-wide">{content}</main>
       <Footer />

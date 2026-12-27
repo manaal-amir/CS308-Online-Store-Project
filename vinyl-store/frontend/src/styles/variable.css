@@ -1,16 +1,21 @@
 :root {
-  --vinyl-background: #DCC38E;
-  --vinyl-surface: #C4A66F;
-  --vinyl-brown: #382A1C;
-  --vinyl-ink: #382A1C;
-  --vinyl-muted: #4C3824;
-  --vinyl-burgundy: #780C24;
-  --vinyl-burgundy-hover: #5E091F;
-  --vinyl-control-radius: 7px;
-  --vinyl-cover-shadow: 0 2px 6px rgb(56 42 28 / 12%);
-  --vinyl-cream: #F5ECD9;
-  --vinyl-accent: #B8844D;
-  --vinyl-border: #AA8B55;
-  --vinyl-disabled: #C4A66F;
-  --vinyl-disabled-text: #382A1C;
+  /* the Atelier palette: cream, sage, blush and plum, used by every page */
+  --vinyl-background: #faf6ef;
+  --vinyl-surface: #f4eee7;
+  --vinyl-brown: #3d1e30;
+  --vinyl-ink: #3d1e30;
+  --vinyl-muted: #756970;
+  --vinyl-burgundy: #593047;
+  --vinyl-burgundy-hover: #47243a;
+  --vinyl-control-radius: 12px;
+  --vinyl-cover-shadow: 0 10px 30px rgb(61 30 48 / 9%);
+  --vinyl-cream: #fff9f3;
+  --vinyl-accent: #bd8e8e;
+  --vinyl-border: #e6d9d6;
+  --vinyl-disabled: #e5deda;
+  --vinyl-disabled-text: #756970;
+  --text: var(--vinyl-muted);
+  --text-h: var(--vinyl-ink);
+  --accent: var(--vinyl-burgundy);
+  --shadow: 0 10px 35px rgb(61 30 48 / 10%);
 }

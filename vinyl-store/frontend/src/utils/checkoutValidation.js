@@ -8,6 +8,8 @@ export function validateCheckout(form) {
   const year = Number(form.expiryYear);
   const cvv = form.cvv.trim();
 
+  if (!form.address.trim()) errors.address = "Enter a delivery address.";
+
   if (!cardHolder) {
     errors.cardHolder = "Cardholder name is required.";
   }

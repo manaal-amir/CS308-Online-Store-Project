@@ -105,6 +105,7 @@ export default function Cart() {
         (sum, item) => sum + Number(item.price) * item.cartQuantity,
         0
     );
+    const itemCount = cartItems.reduce((sum, item) => sum + item.cartQuantity, 0);
 
     // Stock can drop after an item was added (another customer bought it, or a
     // product manager lowered it). Those lines would fail at checkout, so flag them.
@@ -164,18 +165,23 @@ export default function Cart() {
     const loading = cartLoading || (!isAuthenticated && productsLoading);
 
     return (
-        <div className="vinyl-site">
+        <div className="vinyl-site atelier-storefront">
             <NavBar />
 
             <main className="cart-page">
                 <h1>Your Shopping Cart</h1>
 
                 {error && <p role="alert">{error}</p>}
+                {isAuthenticated && cartError && !loading && (
+                    <button className="cart-retry" type="button" onClick={() => refresh().catch(() => {})}>
+                        Retry
+                    </button>
+                )}
 
                 {!isAuthenticated && productsUnavailable ? (
                     <>
                         <p role="alert">Could not load cart products. Please try again.</p>
-                        <button type="button" onClick={() => setProductLoadAttempt(productLoadAttempt + 1)}>
+                        <button className="cart-retry" type="button" onClick={() => setProductLoadAttempt(productLoadAttempt + 1)}>
                             Retry
                         </button>
                     </>
@@ -229,7 +235,9 @@ export default function Cart() {
                                     <div className="cart-item-info">
                                         <h2>{item.name}</h2>
                                         <p>{item.artist?.name || item.artist || "Various Artists"}</p>
-                                        <p>{formatPrice(item.price)}</p>
+                                        <p className="cart-item-price">
+                                            <span>{formatPrice(item.price)}</span> each
+                                        </p>
 
                                         <div className="cart-controls">
                                             <button
@@ -258,6 +266,7 @@ export default function Cart() {
 
                                             <button
                                                 type="button"
+                                                className="cart-remove"
                                                 onClick={() => removeItem(item.id)}
                                             >
                                                 Remove
@@ -277,12 +286,21 @@ export default function Cart() {
                                                 </p>
                                             )}
                                     </div>
+
+                                    {/*what this line costs, worked out in kuruş so decimals don't drift*/}
+                                    <p className="cart-line-total">
+                                        {formatPrice((Math.round(Number(item.price) * 100) * item.cartQuantity) / 100)}
+                                    </p>
                                 </article>
                             ))}
                         </div>
 
                         <aside className="cart-summary">
                             <h2>Order Summary</h2>
+                            <div className="cart-summary-row">
+                                <span>Items</span>
+                                <span>{itemCount}</span>
+                            </div>
                             <div className="cart-summary-total">
                                 <span>Subtotal</span>
                                 <strong>{formatPrice(subtotal)}</strong>
@@ -299,6 +317,7 @@ export default function Cart() {
                             >
                                 Proceed to Checkout
                             </button>
+                            <a className="cart-continue" href="/shop">Continue shopping</a>
                             {missingItems.length > 0 && (
                                 <p className="cart-checkout-warning">
                                     Remove unavailable products before checking out.

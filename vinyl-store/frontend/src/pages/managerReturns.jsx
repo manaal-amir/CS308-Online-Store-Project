@@ -2,6 +2,7 @@
 // status. A pending one can be approved (the customer is refunded and the records go back
 // in stock) or rejected. Either decision is final, so it is confirmed first.
 import { useEffect, useRef, useState } from "react";
+import RetryButton from "../components/retryButton.jsx";
 import { ReturnBadge } from "../components/returns/returnRequestList.jsx";
 import { getReturnRequests, reviewReturnRequest } from "../services/returnsApi.js";
 import { expireAuthSession, getAuthSession } from "../utils/authSession.js";
@@ -276,7 +277,17 @@ export default function ManagerReturns() {
       {actionError && <p className="returns-action-error" role="alert">{actionError}</p>}
 
       {status === "loading" && <p className="orders-state" role="status">Loading return requests…</p>}
-      {status === "error" && <p className="orders-state" role="alert">{errorMessage}</p>}
+      {status === "error" && (
+        <>
+          <p className="orders-state" role="alert">{errorMessage}</p>
+          <RetryButton
+            onClick={() => {
+              setStatus("loading");
+              setReloadKey((key) => key + 1);
+            }}
+          />
+        </>
+      )}
       {/* Always on the page, so a screen reader announces it when the list changes. */}
       <p
         className={status === "ready" && requests.length === 0 ? "orders-state" : "returns-count"}

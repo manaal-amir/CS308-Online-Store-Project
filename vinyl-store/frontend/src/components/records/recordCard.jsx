@@ -1,4 +1,6 @@
 import CoverImage from "./coverImage.jsx";
+import VinylSleeve from "./vinylSleeve.jsx";
+import "../../styles/vinylSleeve.css";
 export default function RecordCard({ product }) {
   const artist =
     typeof product.artist === "object"
@@ -16,27 +18,29 @@ export default function RecordCard({ product }) {
       href={`/product/${product.id}`}
     >
       <div className="record-cover">
-        <CoverImage
-          src={product.imageUrl}
-          alt={`${product.name} album cover`}
-          loading="lazy"
-        >
-        <div className="missing-cover is-vinyl">
-          <span className="placeholder-record-disc" aria-hidden="true" />
-          <span className="placeholder-record-initial" aria-hidden="true">
-            {product.name.charAt(0)}
-          </span>
-          <span className="catalog-cover-title">{product.name}</span>
-        </div>
-        </CoverImage>
+        <VinylSleeve imageUrl={product.imageUrl}>
+          <CoverImage
+            src={product.imageUrl}
+            alt={`${product.name} album cover`}
+            loading="lazy"
+          >
+            <div className="missing-cover is-vinyl">
+              <span className="placeholder-record-disc" aria-hidden="true" />
+              <span className="placeholder-record-initial" aria-hidden="true">
+                {product.name.charAt(0)}
+              </span>
+              <span className="catalog-cover-title">{product.name}</span>
+            </div>
+          </CoverImage>
+        </VinylSleeve>
       </div>
 
       <span className="record-genre">
         {genre || "VINYL"}
       </span>
 
-      <h3>{artist || "Various Artists"}</h3>
-      <p>{product.name}</p>
+      <h3>{product.name}</h3>
+      <p>{artist || "Various Artists"}</p>
     </a>
   );
 }

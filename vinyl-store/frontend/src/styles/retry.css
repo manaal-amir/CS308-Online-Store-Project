@@ -1,0 +1,10 @@
+.retry-button {
+  margin: 12px 0 18px;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.invoice-card .retry-button {
+  margin-right: 12px;
+}

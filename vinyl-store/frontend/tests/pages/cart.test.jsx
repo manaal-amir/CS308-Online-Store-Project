@@ -98,7 +98,8 @@ describe("cart stock controls", () => {
 
     expect(await screen.findByRole("heading", { name: "Account Record" })).toBeTruthy();
     expect(screen.getByText("₺125,50")).toBeTruthy();
-    expect(screen.getByText("₺251,00")).toBeTruthy();
+    //two copies at ₺125,50: the line total and the subtotal are both ₺251,00
+    expect(screen.getAllByText("₺251,00")).toHaveLength(2);
     expect(callsFor("GET")[0]).toEqual(["/api/cart", expect.objectContaining({
       headers: { Authorization: "Bearer customer-token" },
     })]);
@@ -146,7 +147,8 @@ describe("cart stock controls", () => {
 
     render(<Cart />);
     expect(await screen.findByRole("heading", { name: "Persisted Account Record" })).toBeTruthy();
-    expect(screen.getAllByText("₺99,00")).toHaveLength(2);
+    //the price, the line total and the subtotal
+    expect(screen.getAllByText("₺99,00")).toHaveLength(3);
   });
 
   test("waits for login cart merging before loading the account cart", async () => {
@@ -327,4 +329,19 @@ describe("stock that dropped after items were added", () => {
     expect(screen.getByRole("button", { name: "Remove" }).disabled).toBe(false);
     expect(screen.getByRole("button", { name: "Proceed to Checkout" }).disabled).toBe(true);
   });
+});
+
+test("a signed-in customer can retry a failed cart load without reloading the page", async () => {
+  saveAuthSession({ token: "customer-token", user: { id: 8, role: "CUSTOMER" } });
+  let available = false;
+  vi.stubGlobal("fetch", vi.fn(async () => available
+    ? Response.json({ items: [], itemCount: 0, total: 0 })
+    : Response.json({ message: "Cart unavailable" }, { status: 503 })));
+  render(<Cart />);
+  const retry = await screen.findByRole("button", { name: "Retry" });
+  expect(screen.queryByText(/currently empty/i)).toBeNull();
+  available = true;
+  fireEvent.click(retry);
+  expect(await screen.findByText(/currently empty/i)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
 });

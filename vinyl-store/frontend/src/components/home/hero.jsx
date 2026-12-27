@@ -1,25 +1,23 @@
-import heroImage from "../../assets/hero/hero.png";
+import heroImage from "../../assets/hero/atelier-hero.webp";
 
 export default function Hero() {
   return (
-    <section className="vinyl-hero">
+    <section className="vinyl-hero" aria-labelledby="vinyl-hero-title">
       <img className="vinyl-hero-image" src={heroImage} alt="" />
       <div className="hero-content">
-        <h1>VINYL</h1>
-
-        <p className="hero-tagline">
-          Where Sound Has Soul.
-        </p>
-
+        <p className="hero-tagline">THE JOY OF ANALOG</p>
+        <h1 id="vinyl-hero-title">Discover music<br /><em>on vinyl.</em></h1>
         <p className="hero-description">
-          Good music deserves more than a playlist.
-          <br />
-          Discover new music and timeless classics.
+          Carefully selected records, enduring classics, and a little more soul in every spin.
         </p>
-
-        <a className="vinyl-button" href="/shop">
-          Shop Records <span aria-hidden="true">→</span>
-        </a>
+        <div className="atelier-hero-actions">
+          <a className="vinyl-button" href="/shop">
+            Shop the collection <span aria-hidden="true">↗</span>
+          </a>
+          <a className="atelier-button-outline" href="/genres">
+            Explore genres <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </section>
   );

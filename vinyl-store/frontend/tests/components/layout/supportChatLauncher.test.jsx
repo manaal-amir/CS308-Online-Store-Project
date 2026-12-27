@@ -233,7 +233,10 @@ test.each([null, 7])("agent confirms ending customer %s, handles failure and ref
   expect(screen.queryByText("Chat #12")).toBeNull();
 });
 
-test.each(["guest", "customer"])("a closed %s conversation rejects further uploads and messages until a new start", async (role) => {
+test.each([
+  ["guest", "socket"], ["customer", "socket"],
+  ["guest", "upload error"], ["customer", "message error"],
+])("a closed %s conversation disables sending and allows restart on %s", async (role, source) => {
   const customer = role === "customer";
   if (customer) saveAuthSession({ token: "jwt", user: { id: 7, role: "CUSTOMER" } });
   const first = makeSocket();
@@ -249,7 +252,16 @@ test.each(["guest", "customer"])("a closed %s conversation rejects further uploa
   openChat();
   await screen.findByText("Old history");
   first.dispatch("connect");
-  if (customer) {
+  if (source === "socket") {
+    const event = { conversationId, closedBy: "AGENT", closedAt: new Date().toISOString() };
+    first.dispatch("chat_closed", { ...event, conversationId: 99 });
+    expect(screen.getByText("Connected")).toBeVisible();
+    first.dispatch("chat_closed", event);
+    expect(screen.queryByText("Connected")).toBeNull();
+    expect(first.listenerCount()).toBe(0);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(first.emit.mock.calls).toEqual([["join_chat", { conversationId }]]);
+  } else if (customer) {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Hello" } });
     fireEvent.click(screen.getByText("Send"));
     first.dispatch("error", { message: "This chat is closed" });
@@ -257,6 +269,7 @@ test.each(["guest", "customer"])("a closed %s conversation rejects further uploa
     choose(new File(["%PDF-"], "order.pdf", { type: "application/pdf" }));
   }
   await screen.findByText("This conversation has ended.");
+  expect(screen.getByText("Send")).toBeDisabled();
   expect(screen.getByText("Attach")).toBeDisabled();
   expect(screen.getByRole("textbox")).toBeDisabled();
   expect(screen.getByText("Old history")).toBeVisible();

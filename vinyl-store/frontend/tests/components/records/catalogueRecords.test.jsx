@@ -18,7 +18,12 @@ test("uses live stock, rejects invalid quantities, and saves zero through the AP
 
   render(<CatalogueRecords token="manager-token" version={0} />);
   const stock = await screen.findByRole("spinbutton", { name: "Stock for Blue Train" });
-  const save = screen.getByRole("button", { name: "Save stock for Blue Train" });
+  const saveButton = () => screen.queryByRole("button", { name: "Save stock for Blue Train" });
+  expect(saveButton()).toBeNull();
+  fireEvent.change(stock, { target: { value: "7" } });
+  expect(saveButton()).toBeInTheDocument();
+  fireEvent.change(stock, { target: { value: "8" } });
+  expect(saveButton()).toBeNull();
   expect(stock).toHaveValue(8);
   fireEvent.change(stock, { target: { value: "-1" } });
   fireEvent.submit(stock.form);
@@ -26,7 +31,7 @@ test("uses live stock, rejects invalid quantities, and saves zero through the AP
   expect(fetchMock).toHaveBeenCalledTimes(1);
 
   fireEvent.change(stock, { target: { value: "0" } });
-  fireEvent.click(save);
+  fireEvent.click(saveButton());
   expect(await screen.findByRole("alert")).toHaveTextContent("Stock update unavailable");
   expect(stock).toHaveValue(0);
   expect(fetchMock).toHaveBeenNthCalledWith(2, expect.stringMatching(/\/api\/products\/17\/stock$/),
@@ -36,7 +41,7 @@ test("uses live stock, rejects invalid quantities, and saves zero through the AP
       body: JSON.stringify({ quantity: 0 }),
     }));
 
-  fireEvent.click(save);
+  fireEvent.click(saveButton());
   await screen.findByText("Updated stock for Blue Train.");
   expect(await screen.findByRole("spinbutton", { name: "Stock for Blue Train" })).toHaveValue(0);
 });

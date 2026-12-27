@@ -42,7 +42,7 @@ test("product managers can open Catalogue directly and load record options", asy
 
   const menu = within(screen.getByRole("navigation", { name: /staff menu/i }));
   expect(menu.getByRole("link", { name: /catalogue/i })).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("heading", { name: /add a record/i })).toBeVisible();
+  fireEvent.click(screen.getByText("Add a record"));
   expect(await screen.findByRole("option", { name: "Vinyl" })).toBeVisible();
   expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/products\/options$/),
     expect.objectContaining({ headers: { Authorization: "Bearer staff-token" } }));

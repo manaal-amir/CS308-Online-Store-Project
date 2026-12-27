@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getProducts } from "../services/api.js";
 import { updateManagerProductPrice } from "../services/managerPricesApi.js";
 import { getAuthSession } from "../utils/authSession.js";
+import RetryButton from "../components/retryButton.jsx";
 import "../styles/managerPrices.css";
 
 const formatPrice = (price) =>
@@ -25,6 +26,7 @@ export default function ManagerPrices() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isSalesManager) return;
@@ -49,7 +51,13 @@ export default function ManagerPrices() {
       });
 
     return () => controller.abort();
-  }, [isSalesManager]);
+  }, [isSalesManager, reloadKey]);
+
+  function retry() {
+    setError("");
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  }
 
   const validPrice =
     /^\d+(\.\d{1,2})?$/.test(draftPrice) &&
@@ -173,12 +181,15 @@ export default function ManagerPrices() {
         />
       </label>
 
-      {loading && <p>Loading products...</p>}
+      {loading && <p role="status">Loading products...</p>}
 
       {error && (
-        <p role="alert">
-          Could not load products: {error}
-        </p>
+        <>
+          <p role="alert">
+            Could not load products: {error}
+          </p>
+          <RetryButton onClick={retry} />
+        </>
       )}
 
       {!loading && !error && (

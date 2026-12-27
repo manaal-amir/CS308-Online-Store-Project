@@ -83,38 +83,41 @@ export default function ManageCatalogue() {
   return (
     <section>
       <h1>Catalogue</h1>
-      <h2>Add a record</h2>
-      {optionsError && (
-        <div role="alert">
-          <p>Could not load categories, artists, and genres. You can enter record details, but saving requires a category from the server.</p>
-          <button type="button" onClick={() => {
-            setOptionsError("");
-            setAttempt((value) => value + 1);
-          }}>Try again</button>
-        </div>
-      )}
-      {!options && !optionsError && <p role="status">Loading catalogue options…</p>}
-      <form onSubmit={submit} className="catalogue-form">
-        <fieldset disabled={saving}>
-          <legend>Record details</legend>
-          {textFields.map(([name, label]) => (
-            <label key={name}>{label}<input name={name} required /></label>
-          ))}
-          <OptionField name="categoryId" label="Category" options={options?.categories} required />
-          <OptionField name="artistId" label="Artist" options={options?.artists} />
-          <OptionField name="genreId" label="Genre" options={options?.genres} />
-          <label>Stock quantity<input name="quantity" type="number" min="0" max="2147483647" step="1" required /></label>
-          <label>Selling price<input name="price" type="number" min="0" max="99999999.99" step="0.01" required /></label>
-          <label>Cost price (optional)<input name="cost" type="number" min="0" max="99999999.99" step="0.01" /></label>
-          <label>Cover image URL (optional)<input name="imageUrl" type="url" /></label>
-          <label className="catalogue-form-description">
-            Description<textarea name="description" rows="4" required />
-          </label>
-          <button type="submit" disabled={!options || saving}>{saving ? "Adding record…" : "Add record"}</button>
-        </fieldset>
-        {error && <p role="alert">{error}</p>}
-        {success && <p role="status">{success}</p>}
-      </form>
+      <p>Manage stock, add new records, and remove items from the shop.</p>
+      <details className="catalogue-add">
+        <summary>Add a record</summary>
+        {optionsError && (
+          <div role="alert">
+            <p>Could not load categories, artists, and genres. You can enter record details, but saving requires a category from the server.</p>
+            <button type="button" onClick={() => {
+              setOptionsError("");
+              setAttempt((value) => value + 1);
+            }}>Try again</button>
+          </div>
+        )}
+        {!options && !optionsError && <p role="status">Loading catalogue options…</p>}
+        <form onSubmit={submit} className="catalogue-form">
+          <fieldset disabled={saving}>
+            <legend>Record details</legend>
+            {textFields.map(([name, label]) => (
+              <label key={name}>{label}<input name={name} required /></label>
+            ))}
+            <OptionField name="categoryId" label="Category" options={options?.categories} required />
+            <OptionField name="artistId" label="Artist" options={options?.artists} />
+            <OptionField name="genreId" label="Genre" options={options?.genres} />
+            <label>Stock quantity<input name="quantity" type="number" min="0" max="2147483647" step="1" required /></label>
+            <label>Selling price<input name="price" type="number" min="0" max="99999999.99" step="0.01" required /></label>
+            <label>Cost price (optional)<input name="cost" type="number" min="0" max="99999999.99" step="0.01" /></label>
+            <label>Cover image URL (optional)<input name="imageUrl" type="url" /></label>
+            <label className="catalogue-form-description">
+              Description<textarea name="description" rows="4" required />
+            </label>
+            <button type="submit" disabled={!options || saving}>{saving ? "Adding record…" : "Add record"}</button>
+          </fieldset>
+          {error && <p role="alert">{error}</p>}
+          {success && <p role="status">{success}</p>}
+        </form>
+      </details>
       <CatalogueRecords token={token} version={recordsVersion} />
     </section>
   );

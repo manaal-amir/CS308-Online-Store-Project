@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import useCart from "../../hooks/useCart.js";
+import VinylLogo from "./vinylLogo.jsx";
 
 export default function NavBar() {
   const { items: cartItems, canUseCart } = useCart();
@@ -12,6 +13,30 @@ export default function NavBar() {
 
   const [open, setOpen] = useState(false);
   const searchInput = useRef(null);
+  const menuButton = useRef(null);
+
+  // Escape closes the mobile menu and puts focus back on the button that opened it.
+  useEffect(() => {
+    if (!open) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
+
+  // Moves keyboard focus past the navbar to the page's own content.
+  function skipToContent(event) {
+    const main = document.querySelector("main");
+    if (!main) return;
+    event.preventDefault();
+    main.setAttribute("tabindex", "-1");
+    main.focus();
+  }
 
   const [query, setQuery] = useState(() =>
     new URLSearchParams(window.location.search).get("search") || ""
@@ -47,11 +72,17 @@ export default function NavBar() {
 
   return (
     <header className="vinyl-nav">
+      <a className="skip-link" href="#content" onClick={skipToContent}>
+        Skip to content
+      </a>
+
       <a className="vinyl-mark" href="/" aria-label="VINYL home">
-        <span />
+        <VinylLogo />
       </a>
 
       <button
+        ref={menuButton}
+        type="button"
         className="mobile-menu"
         onClick={() => setOpen(!open)}
         aria-label="Toggle navigation"
@@ -64,7 +95,7 @@ export default function NavBar() {
         <a href="/shop">Shop</a>
         <a href="/shop?sort=newest">New arrivals</a>
         <a href="/genres">Genres</a>
-        <a href="/#about" onClick={() => setOpen(false)}>About</a>
+        <a href="/about" onClick={() => setOpen(false)}>About</a>
         <a href="/#newsletter">Newsletter</a>
       </nav>
 
@@ -117,6 +148,14 @@ export default function NavBar() {
             <path d="M5 21v-2c0-4 14-4 14 0v2" />
           </svg>
         </a>
+
+        {canUseCart && (
+          <a href="/wishlist" aria-label="Your wishlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 5.3a5.3 5.3 0 0 0-7.5 0L12 6.6l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21.3l8.8-8.5a5.3 5.3 0 0 0 0-7.5Z" />
+            </svg>
+          </a>
+        )}
 
         {canUseCart && (
           <a

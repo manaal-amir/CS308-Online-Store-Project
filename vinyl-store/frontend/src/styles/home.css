@@ -52,33 +52,61 @@ button, input {
   color: var(--vinyl-cream);
 }
 
+/* the logo: a record mark and the VINYL wordmark, see vinylLogo.jsx */
 .vinyl-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--vinyl-cream);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
+  color: var(--vinyl-cream);
 }
 
-.vinyl-mark span {
-  width: 19px;
-  height: 19px;
-  background: var(--vinyl-accent);
-  border-radius: 50%;
-  position: relative;
+.vinyl-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
 }
 
-.vinyl-mark span::after {
-  content: "";
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  inset: 0;
-  margin: auto;
-  border-radius: 50%;
-  background: var(--vinyl-brown);
+.vinyl-logo-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  transition: transform .6s ease;
+}
+
+.vinyl-logo-word {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  /* letter spacing adds space after the last letter too, this evens it out */
+  margin-right: -.16em;
+}
+
+.vinyl-mark:hover .vinyl-logo-mark {
+  transform: rotate(180deg);
+}
+
+.vinyl-logo-large .vinyl-logo-mark {
+  width: 44px;
+  height: 44px;
+}
+
+.vinyl-logo-large .vinyl-logo-word {
+  font-size: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-logo-mark {
+    transition: none;
+  }
+}
+
+/* on small phones the navbar only has room for the record mark */
+@media (max-width: 600px) {
+  .vinyl-nav .vinyl-logo-word {
+    display: none;
+  }
 }
 
 .vinyl-nav nav {
@@ -283,7 +311,7 @@ button, input {
 }
 
 .vinyl-button:hover {
-  background: #5E091F;
+  background: var(--vinyl-burgundy-hover);
 }
 
 /* SHARED SECTION STYLES */
@@ -385,9 +413,8 @@ button, input {
 }
 
 .record-card h3 {
-  font-size: 21px;
-  margin: 4px 0;
-  text-transform: uppercase;
+  font-size: 22px;
+  margin: 4px 0 2px;
 }
 
 .record-card p {
@@ -679,20 +706,29 @@ button, input {
 /* FOOTER */
 
 .vinyl-footer {
-  min-height: 185px;
   margin: 0;
-  padding: 40px max(60px, calc((100% - 1320px) / 2));
+  /* the extra space at the bottom keeps the copyright clear of the support chat button */
+  padding: 56px max(60px, calc((100% - 1320px) / 2)) 88px;
   border-top: 1px solid var(--vinyl-accent);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   background: var(--vinyl-brown);
   color: var(--vinyl-cream);
 }
 
+.footer-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  max-width: 340px;
+}
+
 .footer-logo {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 44px;
+  display: inline-block;
+  color: var(--vinyl-cream);
+  margin-bottom: 14px;
 }
 
 .vinyl-footer p {
@@ -701,10 +737,56 @@ button, input {
   margin: 5px 0;
 }
 
-.vinyl-footer nav {
+.vinyl-footer .footer-blurb {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: .8;
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, auto));
+  gap: 48px;
+}
+
+.footer-links div {
   display: flex;
-  gap: 25px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.vinyl-footer .footer-links h2 {
+  margin: 0 0 6px;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--vinyl-accent);
+}
+
+.footer-links a,
+.footer-links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vinyl-cream);
   font-size: 15px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.footer-links button:hover {
+  color: var(--vinyl-accent);
+}
+
+.vinyl-footer .footer-bottom {
+  margin: 40px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid rgb(245 236 217 / 15%);
+  font-size: 13px;
+  opacity: .7;
 }
 
 /* RESPONSIVE */
@@ -859,14 +941,9 @@ button, input {
     font-size: clamp(17px, 5.2vw, 24px);
   }
 
-  .vinyl-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 30px;
-  }
-
-  .vinyl-footer nav {
-    flex-wrap: wrap;
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
   }
 }
 

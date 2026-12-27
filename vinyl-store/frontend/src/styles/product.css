@@ -215,10 +215,10 @@
   gap: 10px;
   padding: 10px 16px;
   margin-bottom: 16px;
-  border: 1px solid #8b1538;
+  border: 1px solid var(--vinyl-burgundy);
   border-radius: 7px;
   background: transparent;
-  color: #8b1538;
+  color: var(--vinyl-burgundy);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -229,11 +229,20 @@
 }
 
 .product-wishlist-button.is-saved {
-  background: #8b1538;
+  background: var(--vinyl-burgundy);
   color: #fff;
 }
 
 .product-wishlist-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* price, stock, quantity and Add to Cart read as one block, with the wish list below it */
+.product-buy {
+  margin-bottom: 14px;
+}
+
+.product-buy .product-price {
+  margin-bottom: 0;
 }

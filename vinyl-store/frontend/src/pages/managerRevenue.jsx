@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { getAuthSession } from "../utils/authSession.js";
 import { getManagerRevenueReport } from "../services/managerRevenueApi.js";
+import RetryButton from "../components/retryButton.jsx";
 import "../styles/managerRevenue.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -79,9 +80,9 @@ function validateRange(from, to) {
 }
 
 const chartSeries = [
-  { key: "revenue", label: "Revenue", color: "#4169b1" },
-  { key: "cost", label: "Costs", color: "#ca903c" },
-  { key: "profit", label: "Profit / loss", color: "#28765a" },
+  { key: "revenue", label: "Revenue", color: "#593047" },
+  { key: "cost", label: "Costs", color: "#bd8e8e" },
+  { key: "profit", label: "Profit / loss", color: "#6f8a5e" },
 ];
 
 function RevenueChart({ days }) {
@@ -164,7 +165,7 @@ function RevenueChart({ days }) {
               x2={right}
               y1={y(tick)}
               y2={y(tick)}
-              stroke="#dedede"
+              stroke="var(--vinyl-border)"
               strokeWidth="1"
             />
             <text
@@ -172,7 +173,7 @@ function RevenueChart({ days }) {
               y={y(tick) + 4}
               textAnchor="end"
               fontSize="12"
-              fill="#686868"
+              fill="var(--vinyl-muted)"
             >
               {formatCompact(tick)}
             </text>
@@ -184,7 +185,7 @@ function RevenueChart({ days }) {
           x2={right}
           y1={y(0)}
           y2={y(0)}
-          stroke="#777"
+          stroke="var(--vinyl-muted)"
           strokeWidth="1.5"
           strokeDasharray="5 4"
         />
@@ -218,7 +219,7 @@ function RevenueChart({ days }) {
             y={bottom + 28}
             fontSize="12"
             textAnchor="middle"
-            fill="#686868"
+            fill="var(--vinyl-muted)"
           >
             {days[index].date.slice(5)}
           </text>
@@ -363,9 +364,13 @@ export default function ManagerRevenue() {
       )}
 
       {error && !loading && (
-        <p role="alert" className="manager-revenue-error">
-          Could not load report: {error}
-        </p>
+        <>
+          <p role="alert" className="manager-revenue-error">
+            Could not load report: {error}
+          </p>
+          {/* a new object makes the same range load again */}
+          <RetryButton onClick={() => setRequestedRange({ ...requestedRange })} />
+        </>
       )}
 
       {report && !loading && (

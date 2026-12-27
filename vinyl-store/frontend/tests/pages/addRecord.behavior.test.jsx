@@ -14,6 +14,7 @@ function setup({ load = () => Response.json(options), save = () => new Response(
     return Response.json([]);
   }));
   render(<ManageCatalogue />);
+  fireEvent.click(screen.getByText("Add a record"));
   return submit;
 }
 

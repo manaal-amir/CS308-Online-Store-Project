@@ -78,7 +78,7 @@ export default function Genre({ genre = "Rock" }) {
   };
 
   return (
-    <div className="vinyl-site catalog-site">
+    <div className="vinyl-site catalog-site atelier-storefront">
       <NavBar />
       <main className="genre-page">
         <section
