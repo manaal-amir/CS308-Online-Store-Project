@@ -468,10 +468,19 @@ describe('role separation', () => {
     });
 
     it('guest can start a chat conversation (optionalAuth)', async () => {
+      //guest tokens are uuids, the same kind the server hands out
+      const res = await request(app)
+        .post('/api/chat')
+        .send({ guestToken: require('crypto').randomUUID() });
+      expect([200, 201]).toContain(res.status);
+    });
+
+    it('guest token that is not a uuid is rejected (SCRUM-89)', async () => {
       const res = await request(app)
         .post('/api/chat')
         .send({ guestToken: 'guest-test-123' });
-      expect([200, 201]).toContain(res.status);
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ error: 'guestToken must be a valid guest token' });
     });
   });
 });
