@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import Home from "./home.jsx";
 
@@ -39,7 +39,8 @@ test("genre arrows stop at the ends and use album art for newly added genres", a
   const previous = screen.getByRole("button", { name: "Previous genres" });
   expect(previous).toHaveTextContent("\u2190");
   expect(next).toBeVisible();
-  const link = screen.getByRole("link", { name: /R&B/ });
+  //the genre tiles section, the ribbon under the hero links to the same genres
+  const link = within(document.getElementById("genres")).getByRole("link", { name: /R&B/ });
   expect(link).toHaveAttribute("href", "/shop?genre=R%26B%20%2F%20Soul");
   expect(link.querySelector("img")).toHaveAttribute("src", "/cover-4.jpg");
   fireEvent.click(next);
@@ -58,4 +59,12 @@ test("retry restores both sections and an empty catalogue supplies no fabricated
   fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
   expect(await screen.findByText("No genres available yet.")).toBeVisible();
   expect(screen.getByText("No vinyl records available yet.")).toBeVisible();
+});
+
+test("the genre chips under the hero link to their genre", async () => {
+  const items = ["Jazz", "Rock"].map((name, i) => record(i, name));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(items)));
+  render(<Home />);
+  const ribbon = await screen.findByRole("region", { name: "Browse by genre" });
+  expect(await within(ribbon).findByRole("link", { name: "Rock" })).toHaveAttribute("href", "/shop?genre=Rock");
 });

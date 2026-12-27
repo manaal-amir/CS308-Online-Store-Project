@@ -311,7 +311,7 @@ button, input {
 }
 
 .vinyl-button:hover {
-  background: #5E091F;
+  background: var(--vinyl-burgundy-hover);
 }
 
 /* SHARED SECTION STYLES */

@@ -259,7 +259,7 @@ export default function Deliveries({ embedded = false }) {
   if (embedded) return content;
 
   return (
-    <div className="vinyl-site orders-site">
+    <div className="vinyl-site orders-site atelier-storefront">
       <NavBar />
       <main className="orders-page orders-page-wide">{content}</main>
       <Footer />

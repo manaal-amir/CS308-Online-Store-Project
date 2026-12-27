@@ -6,7 +6,7 @@ import "../styles/home.css";
 
 export default function About() {
   return (
-    <div className="vinyl-site">
+    <div className="vinyl-site atelier-storefront">
       <NavBar />
       <main className="story-page">
         <header className="section-inner story-intro">

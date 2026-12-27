@@ -165,7 +165,7 @@ export default function Cart() {
     const loading = cartLoading || (!isAuthenticated && productsLoading);
 
     return (
-        <div className="vinyl-site">
+        <div className="vinyl-site atelier-storefront">
             <NavBar />
 
             <main className="cart-page">

@@ -8,7 +8,7 @@ import "../styles/catalog.css";
 export default function Genres() {
   const { genres, status, retry } = useStorefrontCatalogue();
   return (
-    <div className="vinyl-site catalog-site">
+    <div className="vinyl-site catalog-site atelier-storefront">
       <NavBar />
       <main className="genres-browse-page">
         <div className="genres-browse-heading">

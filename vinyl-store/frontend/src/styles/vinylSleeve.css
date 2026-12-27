@@ -13,6 +13,11 @@
   position: absolute;
   inset: 0;
   display: block;
+  /* lets the sleeve and record measure the box, so the pair can be centred on hover */
+  container-type: size;
+  /* how far the sleeve and half-out record move left on hover so they sit in the middle of the box:
+     together they are 70% of the width plus half the record (34% of the height) */
+  --vinyl-centre-shift: calc((34cqh - 30cqw) / 2);
 }
 
 .vinyl-sleeve-cover {
@@ -89,12 +94,12 @@
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-cover {
-  transform: scale(.7);
+  transform: translateX(calc(-1 * var(--vinyl-centre-shift))) scale(.7);
   box-shadow: 0 6px 16px rgb(0 0 0 / 28%);
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-disc {
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateX(calc(-1 * var(--vinyl-centre-shift)));
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-spin {

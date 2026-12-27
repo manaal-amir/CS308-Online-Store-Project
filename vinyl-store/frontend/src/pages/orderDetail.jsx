@@ -206,7 +206,7 @@ export default function OrderDetail({ id }) {
   }, [session, id, reloadKey]);
 
   return (
-    <div className="vinyl-site orders-site">
+    <div className="vinyl-site orders-site atelier-storefront">
       <NavBar />
       <main className="orders-page">
         <a className="orders-back" href="/orders">← Back to my orders</a>

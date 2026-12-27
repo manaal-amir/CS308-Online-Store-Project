@@ -150,6 +150,14 @@ export default function NavBar() {
         </a>
 
         {canUseCart && (
+          <a href="/wishlist" aria-label="Your wishlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 5.3a5.3 5.3 0 0 0-7.5 0L12 6.6l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21.3l8.8-8.5a5.3 5.3 0 0 0 0-7.5Z" />
+            </svg>
+          </a>
+        )}
+
+        {canUseCart && (
           <a
             href="/cart"
             className="nav-cart-link"

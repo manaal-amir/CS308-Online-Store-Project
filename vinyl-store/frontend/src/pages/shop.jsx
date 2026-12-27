@@ -71,7 +71,7 @@ export default function Shop() {
   }
 
   return (
-    <div className="vinyl-site catalog-site">
+    <div className="vinyl-site catalog-site atelier-storefront">
       <NavBar />
       <main className="shop-page">
         <div className="catalog-heading">

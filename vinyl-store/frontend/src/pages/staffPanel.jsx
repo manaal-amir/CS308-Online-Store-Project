@@ -58,7 +58,7 @@ export default function StaffPanel({ path, children }) {
   const currentTab = panel?.tabs.find((tab) => tab.href === path);
 
   return (
-    <div className="vinyl-site orders-site">
+    <div className="vinyl-site orders-site atelier-storefront">
       <NavBar />
       <main className="orders-page orders-page-wide">
         {!session && (
