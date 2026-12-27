@@ -42,7 +42,14 @@ const checkoutRules = {
       pattern: /^\d{13,19}$/,
       patternMessage: 'cardNumber must be 13 to 19 digits with no spaces',
     },
-    cardHolder: { required: true, type: 'string', maxLength: 100 },
+    //same letters rule as names at sign-up, \p{L} covers turkish letters
+    cardHolder: {
+      required: true,
+      type: 'string',
+      maxLength: 100,
+      pattern: /^\p{L}[\p{L} '.-]*$/u,
+      patternMessage: 'cardHolder can only contain letters, spaces, apostrophes, hyphens and dots',
+    },
     expiryMonth: { required: true, type: 'integer', min: 1, max: 12 },
     expiryYear: { required: true, type: 'integer', min: 2000, max: 2100 },
     cvv: {

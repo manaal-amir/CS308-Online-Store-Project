@@ -92,6 +92,16 @@ function checkField(name, value, rules) {
     return `${name} is too long`;
   }
 
+  //extra checks that need their own message, e.g. a password needs a letter and a number
+  //each one is { pattern, message } and they run in order
+  if (rules.checks) {
+    for (const check of rules.checks) {
+      if (!check.pattern.test(value)) {
+        return check.message;
+      }
+    }
+  }
+
   //every rule passed
   return null;
 }

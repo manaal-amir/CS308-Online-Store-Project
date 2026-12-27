@@ -272,6 +272,7 @@ export default function Checkout() {
                                         value={form.cardHolder}
                                         onChange={handleChange}
                                         autoComplete="cc-name"
+                                        maxLength={100}
                                         placeholder="Name on card"
                                         required
                                     />

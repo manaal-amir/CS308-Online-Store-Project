@@ -5,6 +5,7 @@ const cartRoutes = require('./modules/cart/cart.routes');
 const productRoutes = require('./modules/products/product.routes');
 const discountRoutes = require('./modules/discounts/discount.routes');
 const errorHandler = require('./middlewares/errorHandler');
+const { securityHeaders, uploadHeaders } = require('./middlewares/securityHeaders');
 const notFound = require('./middlewares/notFound');
 const invoiceRoutes = require('./modules/invoices/invoice.routes');
 const orderRoutes = require('./modules/orders/orders.routes');
@@ -21,6 +22,10 @@ const reportRoutes = require('./modules/reports/report.routes');
 
 const app = express();
 
+//do not tell everyone the server runs express
+app.disable('x-powered-by');
+app.use(securityHeaders);
+
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
@@ -31,7 +36,15 @@ app.use(
 //json bodies over 100kb are refused with a 413 before any route sees them
 //(files go through multer on the chat upload route, not through here)
 app.use(express.json({ limit: '100kb' }));
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+//chat attachments, file names are random uuids and the headers stop them from running as pages
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, '../uploads'), {
+    dotfiles: 'deny',
+    index: false,
+    setHeaders: uploadHeaders,
+  })
+);
 
 app.use('/api/invoices', invoiceRoutes);
 
@@ -67,7 +80,6 @@ app.use('/api/returns', returnRoutes);
 app.use('/api/chat', chatRoutes);
 //revenue and profit reports, only for sales managers
 app.use('/api/reports', reportRoutes);
-
 
 //any request that didn't match a route above becomes a 404
 app.use(notFound);

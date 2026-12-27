@@ -126,3 +126,32 @@ describe('checkout route', () => {
     expect(res.body.error).toBe('Payment declined: Card declined');
   });
 });
+
+//SCRUM-279: the name on the card must be letters, like names at sign-up
+describe('cardholder name (SCRUM-279)', () => {
+  //test: digits and symbols in the cardholder name are rejected before the bank is called
+  it.each(['12345', 'Test <b>', '@@@'])('rejects the cardholder "%s"', async (cardHolder) => {
+    const res = await request(app)
+      .post('/api/orders')
+      .set('Authorization', customer)
+      .send({ ...body, cardHolder });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error: 'cardHolder can only contain letters, spaces, apostrophes, hyphens and dots',
+    });
+    expect(checkoutService.checkout).not.toHaveBeenCalled();
+  });
+
+  //test: turkish letters, initials and hyphens are normal on cards
+  it.each(['ÇAĞLA ÖZTÜRK', 'J. SMITH', 'Anne-Marie Lee'])(
+    'accepts the cardholder "%s"',
+    async (cardHolder) => {
+      checkoutService.checkout.mockResolvedValue({ id: 1 });
+      const res = await request(app)
+        .post('/api/orders')
+        .set('Authorization', customer)
+        .send({ ...body, cardHolder });
+      expect(res.status).toBe(201);
+    }
+  );
+});

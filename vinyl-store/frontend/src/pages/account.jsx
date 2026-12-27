@@ -32,9 +32,7 @@ import "../styles/home.css";
 import "../styles/account.css";
 import { getUserProfile } from "../services/userProfileApi.js";
 import { getSafeReturnTo, returnToNotice, signInPath, withReturnTo } from "../utils/returnTo.js";
-
-// Matches the backend's register rule (bcrypt only uses the first 72 bytes).
-const MAX_PASSWORD_BYTES = 72;
+import { passwordProblem, signUpProblem } from "../utils/signUpValidation.js";
 
 // "/sign-in/" and "/sign-in" are the same page.
 function currentPath() {
@@ -206,10 +204,10 @@ export default function Account() {
       return;
     }
 
-    // Same limit as the backend: bcrypt only reads the first 72 bytes, and
-    // letters such as "ğ" or emoji take more than one byte each.
-    if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
-      setNotice("Password is too long. Please use a shorter password.");
+    //same rules as the backend: length, no space at the start or end, a letter and a number
+    const passwordError = passwordProblem(password);
+    if (passwordError) {
+      setNotice(passwordError);
       return;
     }
 
@@ -224,16 +222,11 @@ export default function Account() {
       password,
     };
 
-    for (const [field, label] of [
-      ["name", "First name"],
-      ["lastname", "Last name"],
-      ["taxId", "Tax ID"],
-      ["homeAddress", "Home address"],
-    ]) {
-      if (!userData[field]) {
-        setNotice(`${label} is required.`);
-        return;
-      }
+    //required fields, letters only names, a 10 or 11 digit tax id and a real address
+    const fieldError = signUpProblem(userData);
+    if (fieldError) {
+      setNotice(fieldError);
+      return;
     }
 
     setIsSubmitting(true);
@@ -568,8 +561,9 @@ function AuthPage({
                   id="account-tax-id"
                   name="taxId"
                   type="text"
-                  placeholder="Your tax ID"
-                  maxLength={20}
+                  inputMode="numeric"
+                  placeholder="10 or 11 digits"
+                  maxLength={11}
                   required
                 />
 

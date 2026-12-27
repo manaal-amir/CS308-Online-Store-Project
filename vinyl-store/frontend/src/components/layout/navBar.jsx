@@ -115,6 +115,7 @@ export default function NavBar() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            maxLength={200}
             placeholder="Search records..."
           />
 

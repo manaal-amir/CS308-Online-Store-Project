@@ -261,3 +261,23 @@ describe('checkValue', () => {
     expect(checkValue('text', '  hi  ', { type: 'string' })).toEqual({ value: 'hi', error: null });
   });
 });
+
+describe('checks', () => {
+  //test 30: extra checks run in order and each one has its own message
+  it('returns the message of the first check that fails', () => {
+    const schema = {
+      body: {
+        code: {
+          type: 'string',
+          checks: [
+            { pattern: /\d/, message: 'code needs a number' },
+            { pattern: /[A-Z]/, message: 'code needs a capital letter' },
+          ],
+        },
+      },
+    };
+    expect(run(schema, { body: { code: 'abc' } }).message).toBe('code needs a number');
+    expect(run(schema, { body: { code: 'abc1' } }).message).toBe('code needs a capital letter');
+    expect(run(schema, { body: { code: 'Abc1' } })).toBeUndefined();
+  });
+});

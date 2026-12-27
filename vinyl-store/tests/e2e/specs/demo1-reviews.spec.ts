@@ -18,7 +18,7 @@ test('R5 rating/comment blocked: guest, never bought, not yet delivered, out of 
   check('R5 guest rating -> 401', r.status === 401, `status ${r.status}`);
   // processing order only (customer B buys lastUnit-like product but not delivered): use normal w/ fresh customer
   const fresh = `e2e.r5.${Date.now()}@test.local`;
-  await api('POST', '/auth/register', null, { name: 'Pat', lastname: 'T', email: fresh, password: 'Test1234!', taxId: '1', homeAddress: 'X' });
+  await api('POST', '/auth/register', null, { name: 'Pat', lastname: 'T', email: fresh, password: 'Test1234!', taxId: '12345678901', homeAddress: 'Test Street 1, Istanbul' });
   const t = await token(fresh);
   const o = await apiBuy(t, f.normal, 1);
   r = await api('POST', `/products/${f.normal}/ratings`, t, { value: 5 });
@@ -47,7 +47,7 @@ test('R5 delivered: rating shows immediately; comment hidden until approved; rej
   const f = fx();
   const stampU = Date.now().toString(36);
   const emailB = `e2e.r5b.${stampU}@test.local`, emailA = `e2e.r5a.${stampU}@test.local`;
-  for (const e of [emailA, emailB]) await api('POST', '/auth/register', null, { name: 'Rev', lastname: 'T', email: e, password: 'Test1234!', taxId: '1', homeAddress: 'X' });
+  for (const e of [emailA, emailB]) await api('POST', '/auth/register', null, { name: 'Rev', lastname: 'T', email: e, password: 'Test1234!', taxId: '12345678901', homeAddress: 'Test Street 1, Istanbul' });
   const b = await token(emailB);
   const pm = await token(STAFF.pm);
   await setStock(pm, f.normal, 50);

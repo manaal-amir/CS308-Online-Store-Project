@@ -48,6 +48,7 @@ In the same backend terminal, keep the database and mail settings above.
 ```powershell
 $env:PORT = '3100'
 $env:FRONTEND_URL = 'http://localhost:5180'
+$env:RATE_LIMIT = 'off'
 node src/server.js
 ```
 
