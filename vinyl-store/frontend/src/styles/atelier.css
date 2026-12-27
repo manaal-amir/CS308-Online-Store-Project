@@ -31,10 +31,11 @@
 
 /* A warm editorial header. Existing navigation, search and cart logic are intact. */
 .vinyl-site.atelier-storefront .vinyl-nav {
-  min-height: 122px;
+  min-height: 0;
   height: auto;
-  /* same left and right edges as the original header */
-  padding: 34px 36px 14px;
+  /* same left and right edges as the original header; below the 32px banner the logo row
+     has the same space above and below it */
+  padding: 50px 36px 18px;
   gap: clamp(12px, 1.8vw, 30px);
   background: #fcf9f4;
   border-bottom: 1px solid var(--vinyl-border);
@@ -510,7 +511,7 @@
   .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
 @media (max-width: 980px) {
-  .vinyl-site.atelier-storefront .vinyl-nav { min-height: 108px; padding: 34px 24px 10px; gap: 13px; }
+  .vinyl-site.atelier-storefront .vinyl-nav { min-height: 0; padding: 44px 24px 12px; gap: 13px; }
   .vinyl-site.atelier-storefront .vinyl-nav .mobile-menu { display: block; order: 3; color: #593047; }
   .vinyl-site.atelier-storefront .vinyl-nav nav {
     display: none;
