@@ -28,6 +28,15 @@ function SupportChatPanel({ token }) {
     if (open) closeButton.current?.focus();
   }, [open]);
 
+  //other parts of the page, like the footer's help links, can open the chat with this event
+  useEffect(() => {
+    function openFromPage() {
+      setOpen(true);
+    }
+    window.addEventListener("support-chat:open", openFromPage);
+    return () => window.removeEventListener("support-chat:open", openFromPage);
+  }, []);
+
   function closePanel() {
     setOpen(false);
     launcher.current?.focus();

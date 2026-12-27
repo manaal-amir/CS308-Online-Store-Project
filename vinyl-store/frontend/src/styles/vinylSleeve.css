@@ -1,5 +1,14 @@
 /* a record that slides out of its sleeve and spins when the card is hovered or focused */
 
+/* the box around a vinyl cover is invisible, it only sets how much space the sleeve and record can use */
+:is(.record-cover, .catalog-cover, .product-cover):has(.vinyl-sleeve) {
+  background: transparent;
+  box-shadow: none;
+  /* nothing is clipped, so the sleeve's shadow shows in full and the record can reach a few pixels
+     past the box's right edge, which the gap between cards hides */
+  overflow: visible;
+}
+
 .vinyl-sleeve {
   position: absolute;
   inset: 0;
@@ -11,6 +20,10 @@
   inset: 0;
   z-index: 1;
   display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  /* the sleeve has its own shadow, since the box behind it is invisible */
+  box-shadow: var(--vinyl-cover-shadow);
   transform-origin: left center;
   transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s ease;
 }
@@ -22,14 +35,18 @@
   object-fit: cover;
 }
 
-/* the record sits hidden behind the sleeve until the card is hovered */
+/* the record sits hidden behind the sleeve until the card is hovered
+   it is just shorter than the shrunk sleeve (68% next to 70%) and centred with it, so it never
+   sticks out above or below. its left edge starts at the shrunk sleeve's right edge (70%),
+   and on hover it moves back by half its width, so exactly half the record and its centre label show */
 .vinyl-sleeve-disc {
   position: absolute;
-  top: 13%;
-  left: 2%;
-  height: 74%;
+  top: 16%;
+  left: 70%;
+  height: 68%;
   aspect-ratio: 1;
   display: block;
+  transform: translateX(-95%);
   transition: transform .45s cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -72,12 +89,12 @@
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-cover {
-  transform: scale(.78);
-  box-shadow: 4px 0 14px rgb(0 0 0 / 30%);
+  transform: scale(.7);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 28%);
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-disc {
-  transform: translateX(30%);
+  transform: translateX(-50%);
 }
 
 :is(.catalog-record, .record-card, .product-cover):is(:hover, :focus-within) .vinyl-sleeve-spin {

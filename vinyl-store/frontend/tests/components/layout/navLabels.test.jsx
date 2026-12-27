@@ -16,7 +16,7 @@ test("the navbar's About link opens the Our Story page", () => {
 
 test("the footer's About link opens the Our Story page", () => {
   render(<Footer />);
-  expect(screen.getByRole("link", { name: "ABOUT" })).toHaveAttribute("href", "/about");
+  expect(screen.getByRole("link", { name: "About us" })).toHaveAttribute("href", "/about");
 });
 
 test("the newsletter section is called Newsletter, not Magazine", () => {
