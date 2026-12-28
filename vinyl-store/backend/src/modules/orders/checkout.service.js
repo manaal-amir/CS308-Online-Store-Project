@@ -3,6 +3,7 @@ const { chargeCard } = require('./mockBank');
 const { buildInvoice } = require('../invoices/invoice.service');
 const { generatePdf } = require('../invoices/invoice.pdf');
 const { sendInvoiceEmail } = require('../invoices/invoice.email');
+const { scrubEmails } = require('../../utils/scrubLog');
 
 //how long the checkout transaction may run before prisma cancels it (default is 5 seconds)
 //when many customers buy the same record, each one waits for the previous to finish
@@ -62,7 +63,7 @@ async function issueInvoice(order, userId) {
   try {
     invoice = await buildInvoice(order.id, { id: userId, role: 'CUSTOMER' });
   } catch (err) {
-    console.error(`[checkout] invoice for order ${order.id} failed: ${err.message}`);
+    console.error(`[checkout] invoice for order ${order.id} failed: ${scrubEmails(err.message)}`);
     return null;
   }
 
@@ -77,7 +78,9 @@ async function issueInvoice(order, userId) {
     }
   } catch (err) {
     //emailedAt stays empty, so the team can see which invoices were never emailed
-    console.error(`[checkout] invoice email for order ${order.id} failed: ${err.message}`);
+    console.error(
+    `[checkout] invoice email for order ${order.id} failed: ${scrubEmails(err.message)}`
+  );
   }
   return invoice.invoiceNumber;
 }

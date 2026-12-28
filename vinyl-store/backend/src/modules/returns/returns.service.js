@@ -1,5 +1,6 @@
 const prisma = require('../../config/prisma');
 const { sendRefundEmail } = require('./refund.email');
+const { scrubEmails } = require('../../utils/scrubLog');
 
 //a customer has 30 days from the purchase to ask for a return (requirement 16)
 const RETURN_WINDOW_DAYS = 30;
@@ -319,7 +320,9 @@ async function notifyRefund(refund) {
     const result = await sendRefundEmail(refund);
     return result.sent;
   } catch (err) {
-    console.error(`[returns] refund email for request ${refund.id} failed: ${err.message}`);
+    console.error(
+      `[returns] refund email for request ${refund.id} failed: ${scrubEmails(err.message)}`
+    );
     return false;
   }
 }
