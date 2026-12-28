@@ -5,7 +5,7 @@ const cartRoutes = require('./modules/cart/cart.routes');
 const productRoutes = require('./modules/products/product.routes');
 const discountRoutes = require('./modules/discounts/discount.routes');
 const errorHandler = require('./middlewares/errorHandler');
-const { securityHeaders, uploadHeaders } = require('./middlewares/securityHeaders');
+const { securityHeaders } = require('./middlewares/securityHeaders');
 const notFound = require('./middlewares/notFound');
 const invoiceRoutes = require('./modules/invoices/invoice.routes');
 const orderRoutes = require('./modules/orders/orders.routes');
@@ -16,7 +16,7 @@ const userRoutes = require('./modules/users/user.routes');
 const wishlistRoutes = require('./modules/wishlist/wishlist.routes');
 const genreRoutes = require('./modules/genres/genre.routes');
 const chatRoutes = require('./modules/chat/chat.routes');
-const path = require('path');
+const chatAttachmentRoutes = require('./modules/chat/chatAttachments.routes');
 const returnRoutes = require('./modules/returns/returns.routes');
 const reportRoutes = require('./modules/reports/report.routes');
 
@@ -36,15 +36,10 @@ app.use(
 //json bodies over 100kb are refused with a 413 before any route sees them
 //(files go through multer on the chat upload route, not through here)
 app.use(express.json({ limit: '100kb' }));
-//chat attachments, file names are random uuids and the headers stop them from running as pages
-app.use(
-  '/uploads',
-  express.static(path.join(__dirname, '../uploads'), {
-    dotfiles: 'deny',
-    index: false,
-    setHeaders: uploadHeaders,
-  })
-);
+
+//chat attachments: served only to the people allowed to see that conversation
+//(customer who owns it, the agent who claimed it, or a guest with the matching token)
+app.use('/uploads', chatAttachmentRoutes);
 
 app.use('/api/invoices', invoiceRoutes);
 
