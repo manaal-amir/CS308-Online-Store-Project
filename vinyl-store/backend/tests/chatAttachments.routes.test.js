@@ -19,7 +19,9 @@ function tokenFor(role, id) {
   return jwt.sign({ id, role }, SECRET, { expiresIn: '1h' });
 }
 
-const uploadsDir = path.join(__dirname, '../uploads/test-attachment');
+// the file lives in uploads/<conversationId>/<file>, so the URL must carry the same numeric id
+const CONV_ID = 1;
+const uploadsDir = path.join(__dirname, '../uploads', String(CONV_ID));
 const testFile = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.pdf';
 const testPath = path.join(uploadsDir, testFile);
 
@@ -34,7 +36,7 @@ afterAll(() => {
 const guestToken = '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
 
 function conv(overrides = {}) {
-  return { id: 1, customerId: 7, agentId: null, guestToken: null, ...overrides };
+  return { id: CONV_ID, customerId: 7, agentId: null, guestToken: null, ...overrides };
 }
 
 beforeEach(() => jest.resetAllMocks());
@@ -43,7 +45,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('serves the file to the customer who owns the conversation', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7 }));
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('Authorization', `Bearer ${tokenFor('CUSTOMER', 7)}`);
     expect(res.status).toBe(200);
     expect(res.headers['content-disposition']).toBe('attachment'); // pdf
@@ -52,7 +54,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('refuses another customer with 404', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7 }));
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('Authorization', `Bearer ${tokenFor('CUSTOMER', 99)}`);
     expect(res.status).toBe(404);
   });
@@ -60,7 +62,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('serves the file to the agent who claimed the conversation', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7, agentId: 3 }));
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('Authorization', `Bearer ${tokenFor('SUPPORT_AGENT', 3)}`);
     expect(res.status).toBe(200);
   });
@@ -68,7 +70,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('refuses a different agent (not the one who claimed it)', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7, agentId: 3 }));
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('Authorization', `Bearer ${tokenFor('SUPPORT_AGENT', 5)}`);
     expect(res.status).toBe(404);
   });
@@ -76,7 +78,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('refuses an agent on an unclaimed conversation', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7, agentId: null }));
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('Authorization', `Bearer ${tokenFor('SUPPORT_AGENT', 3)}`);
     expect(res.status).toBe(404);
   });
@@ -86,7 +88,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
       conv({ customerId: null, guestToken })
     );
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('x-guest-token', guestToken);
     expect(res.status).toBe(200);
   });
@@ -96,7 +98,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
       conv({ customerId: null, guestToken })
     );
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('x-guest-token', 'wrong-token');
     expect(res.status).toBe(404);
   });
@@ -104,7 +106,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('returns 404 for a missing conversation', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(null);
     const res = await request(app)
-      .get(`/uploads/test-attachment/${testFile}`)
+      .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('Authorization', `Bearer ${tokenFor('CUSTOMER', 7)}`);
     expect(res.status).toBe(404);
   });
@@ -112,21 +114,34 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   it('returns 404 for a missing file', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7 }));
     const res = await request(app)
-      .get('/uploads/test-attachment/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.pdf')
+      .get(`/uploads/${CONV_ID}/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.pdf`)
       .set('Authorization', `Bearer ${tokenFor('CUSTOMER', 7)}`);
     expect(res.status).toBe(404);
   });
 
   it('rejects a path traversal attempt with 400', async () => {
     const res = await request(app)
-      .get('/uploads/test-attachment/..%2F..%2F.env')
+      .get(`/uploads/${CONV_ID}/..%2F..%2F.env`)
       .set('Authorization', `Bearer ${tokenFor('CUSTOMER', 7)}`);
     expect(res.status).toBe(400);
   });
 
   it('rejects an unauthenticated guest with no x-guest-token', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7 }));
-    const res = await request(app).get(`/uploads/test-attachment/${testFile}`);
+    const res = await request(app).get(`/uploads/${CONV_ID}/${testFile}`);
     expect(res.status).toBe(404);
+  });
+
+  it('sandboxes non-pdf attachments', async () => {
+    const pngFile = 'cccccccc-cccc-cccc-cccc-cccccccccccc.png';
+    fs.writeFileSync(path.join(uploadsDir, pngFile), 'PNG');
+    prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: 7 }));
+    const res = await request(app)
+      .get(`/uploads/${CONV_ID}/${pngFile}`)
+      .set('Authorization', `Bearer ${tokenFor('CUSTOMER', 7)}`);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-security-policy']).toContain('sandbox');
+    expect(res.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
   });
 });
