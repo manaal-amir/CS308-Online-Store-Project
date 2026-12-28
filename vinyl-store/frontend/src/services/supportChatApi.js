@@ -63,6 +63,16 @@ export async function startSupportChat(token) {
   return starting.get(key);
 }
 
+export async function fetchChatAttachment({ token, guestToken }, path, signal) {
+  if (!token && !guestToken) throw new Error("Attachment unavailable");
+  const headers = token ? { Authorization: "Bearer " + token } : { "x-guest-token": guestToken };
+  const options = { headers, signal, cache: "no-store", redirect: "error" };
+  const url = API_BASE_URL + path;
+  const response = token ? await authenticatedFetch(url, token, options) : await fetch(url, options);
+  if (response.status !== 200) throw new Error("Attachment unavailable");
+  return response.blob();
+}
+
 export async function uploadChatAttachment({ token, guestToken }, id, file, signal) {
   const body = new FormData();
   body.append("file", file);

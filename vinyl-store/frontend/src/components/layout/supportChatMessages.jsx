@@ -241,7 +241,9 @@ export default function SupportChatMessages({ token, claimedChat, active = true,
               <li key={message.id} className={message.senderType === senderType ? "chat-own" : undefined}>
                 <strong>{message.senderType === senderType ? "You" : claimedChat ? "Customer" : "Support"}</strong>
                 <p>{message.content}</p>
-                <ChatAttachment message={message} />
+                {active && session && session.auth.token === token && (
+                  <ChatAttachment message={message} session={session} />
+                )}
               </li>
             ))}
           </ol>

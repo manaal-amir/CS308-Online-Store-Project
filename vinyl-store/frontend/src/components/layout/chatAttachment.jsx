@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { API_BASE_URL } from "../../services/api.js";
-import { uploadChatAttachment } from "../../services/supportChatApi.js";
+import { fetchChatAttachment, uploadChatAttachment } from "../../services/supportChatApi.js";
 
 const limits = {
   "image/jpeg": 5, "image/png": 5, "image/gif": 5, "image/webp": 5,
@@ -62,45 +61,50 @@ export function AttachButton({ auth, conversationId, disabled, onSent, onClosed 
   );
 }
 
-export function ChatAttachment({ message }) {
-  const [failed, setFailed] = useState(false);
+export function ChatAttachment({ message, session }) {
   const { attachmentType: type, attachmentUrl: path, conversationId } = message;
   if (!path) return null;
-  if (!Object.hasOwn(limits, type) || !path.startsWith(`/uploads/${conversationId}/`)
+  if (conversationId !== session.conversationId || !Object.hasOwn(limits, type)
+    || typeof path !== "string" || !path.startsWith(`/uploads/${conversationId}/`)
     || !/^\/uploads\/\d+\/[\w-]+\.(jpg|jpeg|png|gif|webp|pdf|mp4|webm)$/i.test(path)) {
     return <p>Attachment unavailable</p>;
   }
-  const url = API_BASE_URL + path;
+  return <AttachmentFile key={path} path={path} type={type} auth={session.auth} />;
+}
+
+function AttachmentFile({ path, type, auth }) {
+  const [file, setFile] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let url;
+    fetchChatAttachment(auth, path, controller.signal).then((blob) => {
+      if (controller.signal.aborted) return;
+      // Keep a blob opened in a new tab restricted to the allowed attachment type.
+      url = URL.createObjectURL(blob.type === type ? blob : blob.slice(0, blob.size, type));
+      setFile({ auth, url });
+    }).catch(() => {
+      if (!controller.signal.aborted) setFile({ auth, url: null });
+    });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [auth, path, type]);
+
+  if (file?.auth !== auth) return <p>Loading attachment&hellip;</p>;
+  if (!file.url) return <p>Attachment unavailable</p>;
   if (type.startsWith("image/")) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer">
-        <img src={url} alt="Chat attachment" />
+      <a href={file.url} target="_blank" rel="noopener noreferrer">
+        <img src={file.url} alt="Chat attachment" />
       </a>
     );
   }
 
-  // Browsers ignore the download attribute on cross-origin links.
-  async function download(event) {
-    if (event.currentTarget.origin === window.location.origin) return;
-    event.preventDefault();
-    setFailed(false);
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error();
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(await response.blob());
-      link.download = path.split("/").pop();
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch {
-      setFailed(true);
-    }
-  }
-
   return (
-    <>
-      <a href={url} download onClick={download}>{type === "application/pdf" ? "Download PDF" : "Download video"}</a>
-      {failed && <p role="alert">Download failed. Please try again.</p>}
-    </>
+    <a href={file.url} download={path.split("/").pop()}>
+      {type === "application/pdf" ? "Download PDF" : "Download video"}
+    </a>
   );
 }
