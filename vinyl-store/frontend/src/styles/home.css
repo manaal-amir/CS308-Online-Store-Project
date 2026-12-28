@@ -465,12 +465,13 @@ button, input {
 
 .genre-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 22px;
   margin-top: 42px;
 }
 
 .genre-tile {
+  container-type: inline-size;
   border-radius: 5px;
   aspect-ratio: 1;
   position: relative;
@@ -856,7 +857,6 @@ button, input {
   }
 
   .genre-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
 

@@ -28,8 +28,40 @@ test("On Repeat uses the first four vinyl releases in the server's popularity or
   expect(screen.getAllByRole("heading", { name: "Rock" })).toHaveLength(1);
 });
 
+test.each([5, 6])("desktop shows five of %i genres and only offers available navigation", async (count) => {
+  const items = ["Rock", "Pop", "Jazz", "Classical", "Hip-Hop/Rap", "Electronic"]
+    .slice(0, count).map((name, i) => record(i, name));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(items)));
+  render(<Home />);
+  const tiles = within(document.getElementById("genres"));
+  expect(await tiles.findByRole("link", { name: /Hip-Hop/ })).toHaveAttribute("href", "/shop?genre=Hip-Hop%2FRap");
+  expect(tiles.getAllByRole("link")).toHaveLength(5);
+  expect(tiles.queryByRole("button", { name: "Previous genres" })).toBeNull();
+  if (count === 6) {
+    fireEvent.click(tiles.getByRole("button", { name: "Next genres" }));
+    expect(tiles.getByRole("heading", { name: "Electronic" })).toBeVisible();
+    expect(tiles.getByRole("button", { name: "Previous genres" })).toBeVisible();
+  }
+  expect(tiles.queryByRole("button", { name: "Next genres" })).toBeNull();
+});
+
+test("resizing from the last mobile page restores all five desktop tiles", async () => {
+  vi.stubGlobal("innerWidth", 390);
+  const items = ["Rock", "Jazz", "Pop", "Blues", "Soul"].map((name, i) => record(i, name));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(items)));
+  render(<Home />);
+  const tiles = within(document.getElementById("genres"));
+  fireEvent.click(await tiles.findByRole("button", { name: "Next genres" }));
+  expect(tiles.getAllByRole("link")).toHaveLength(4);
+  expect(tiles.getByRole("heading", { name: "Soul" })).toBeVisible();
+  vi.stubGlobal("innerWidth", 900);
+  fireEvent.resize(window);
+  expect(tiles.getAllByRole("link")).toHaveLength(5);
+  expect(tiles.queryByRole("button")).toBeNull();
+});
+
 test("genre arrows stop at the ends and use album art for newly added genres", async () => {
-  const items = ["Jazz", "Rock", "Pop", "Classical", "R&B / Soul", "Blues", "Jazz"].map((name, i) => record(i, name));
+  const items = ["Jazz", "Rock", "Pop", "Classical", "Hip-Hop/Rap", "R&B / Soul", "Blues", "Jazz"].map((name, i) => record(i, name));
   vi.stubGlobal("fetch", vi.fn(async () => Response.json(items)));
   render(<Home />);
   const next = await screen.findByRole("button", { name: "Next genres" });
@@ -42,7 +74,7 @@ test("genre arrows stop at the ends and use album art for newly added genres", a
   //the genre tiles section, the ribbon under the hero links to the same genres
   const link = within(document.getElementById("genres")).getByRole("link", { name: /R&B/ });
   expect(link).toHaveAttribute("href", "/shop?genre=R%26B%20%2F%20Soul");
-  expect(link.querySelector("img")).toHaveAttribute("src", "/cover-4.jpg");
+  expect(link.querySelector("img")).toHaveAttribute("src", "/cover-5.jpg");
   fireEvent.click(next);
   expect(screen.queryByRole("button", { name: "Next genres" })).toBeNull();
   expect(screen.getByRole("heading", { name: "Blues" })).toBeVisible();
