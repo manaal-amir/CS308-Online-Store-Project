@@ -1,5 +1,6 @@
 const prisma = require('../../config/prisma');
 const { sendStoreMail } = require('../invoices/invoice.email');
+const { scrubEmails } = require('../../utils/scrubLog');
 
 //how many percent cheaper the record is now, with at most one decimal (e.g. 12.5)
 function discountPercent(product) {
@@ -57,10 +58,10 @@ async function notifyWishListDiscount(productIds) {
   const result = { sent: 0, captured: 0, failed: 0 };
 
   let recipients;
-  try {
+ try {
     recipients = await findRecipients(productIds);
   } catch (err) {
-    console.error(`[discount-email] could not look up wish lists: ${err.message}`);
+    console.error(`[discount-email] could not look up wish lists: ${scrubEmails(err.message)}`);
     return result;
   }
 
@@ -84,7 +85,7 @@ async function notifyWishListDiscount(productIds) {
       }
     } catch (err) {
       result.failed += 1;
-      console.error(`[discount-email] email to user ${user.id} failed: ${err.message}`);
+      console.error(`[discount-email] email to user ${user.id} failed: ${scrubEmails(err.message)}`);
     }
   }
 

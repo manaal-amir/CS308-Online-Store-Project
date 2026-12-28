@@ -314,3 +314,4 @@ describe('checkout with hidden records', () => {
     expect(tx.order.create).not.toHaveBeenCalled();
   });
 });
+
