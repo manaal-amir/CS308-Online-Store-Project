@@ -227,7 +227,7 @@ test.each([null, 7])("agent confirms ending customer %s, handles failure and ref
     method: "PATCH", headers: { Authorization: "Bearer agent-token" },
   }));
   expect(screen.queryByRole("complementary")).toBeNull();
-  expect(socket.disconnect).toHaveBeenCalledOnce();
+  await waitFor(() => expect(socket.disconnect).toHaveBeenCalledOnce());
   fireEvent.click(screen.getByText("Refresh queue"));
   await screen.findByText("No waiting chats.");
   expect(screen.queryByText("Chat #12")).toBeNull();
