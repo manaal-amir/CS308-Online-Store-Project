@@ -11,7 +11,7 @@ test("announces the newsletter as coming soon without collecting emails", () => 
   expect(screen.queryByRole("textbox")).toBeNull();
 });
 
-test("keeps the #newsletter anchor used by the nav and footer links", () => {
+test("keeps the #newsletter anchor for direct links", () => {
   const { container } = render(<NewsLetter />);
 
   expect(container.querySelector("#newsletter")).not.toBeNull();
