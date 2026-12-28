@@ -6,9 +6,7 @@
  */
 
 /* the logo's label takes the theme's plum */
-.vinyl-logo-label {
-  fill: #77475c;
-}
+.vinyl-logo-label { fill: #77475c; }
 
 .vinyl-site.atelier-storefront {
   color: var(--vinyl-ink);
@@ -35,6 +33,8 @@
 .vinyl-site.atelier-storefront .vinyl-nav {
   min-height: 0;
   height: auto;
+  /* same left and right edges as the original header; below the 32px banner the logo row
+     has the same space above and below it */
   padding: 48px 36px 16px;
   gap: 12px;
   align-items: center;
@@ -43,7 +43,6 @@
   color: var(--vinyl-ink);
   box-shadow: 0 2px 20px rgb(61 30 48 / 3%);
 }
-
 .vinyl-site.atelier-storefront .vinyl-nav::before {
   content: "THE JOY OF ANALOG  ·  DISCOVER THE ART OF LISTENING";
   position: absolute;
@@ -60,7 +59,6 @@
   font-weight: 700;
   letter-spacing: .16em;
 }
-
 .vinyl-site.atelier-storefront .vinyl-mark {
   display: flex;
   align-items: center;
@@ -72,7 +70,6 @@
   border-radius: 0;
   color: var(--vinyl-ink);
 }
-
 .vinyl-site.atelier-storefront .vinyl-logo-word {
   line-height: 1;
   transform: translateY(1px);
@@ -85,17 +82,14 @@
   font-weight: 600;
   color: #6c6067;
 }
-
 .vinyl-site.atelier-storefront .vinyl-nav nav a {
   padding: 9px 0 7px;
   border-bottom: 2px solid transparent;
 }
-
 .vinyl-site.atelier-storefront .vinyl-nav nav a:hover {
   color: var(--vinyl-burgundy);
   border-color: #c39aa8;
 }
-
 .vinyl-site.atelier-storefront .nav-search-form {
   flex: 0 1 255px;
   min-width: 145px;
@@ -105,48 +99,25 @@
   background: #f7f2ed;
   box-shadow: none;
 }
-
 .vinyl-site.atelier-storefront .nav-search-form:focus-within {
   border-color: #865c71;
   outline: 2px solid #865c71;
   outline-offset: 0;
 }
-
 .vinyl-site.atelier-storefront .nav-search-form input:focus-visible {
   outline: none;
 }
-
-.vinyl-site.atelier-storefront .nav-search-form input {
-  height: 41px;
-  font-size: 12px;
-}
-
-.vinyl-site.atelier-storefront .nav-actions {
-  gap: 4px;
-}
-
+.vinyl-site.atelier-storefront .nav-search-form input { height: 41px; font-size: 12px; }
+.vinyl-site.atelier-storefront .nav-actions { gap: 4px; }
 .vinyl-site.atelier-storefront .nav-actions a {
   width: 38px;
   height: 40px;
   border-radius: 50%;
 }
-
-.vinyl-site.atelier-storefront .nav-actions a:hover {
-  background: #f1e7e4;
-}
-
-.vinyl-site.atelier-storefront .nav-actions svg {
-  stroke: #593047;
-}
-
-.vinyl-site.atelier-storefront .cart-count-badge {
-  background: #593047;
-  color: #fff;
-}
-
-.vinyl-site.atelier-storefront .vinyl-nav .skip-link {
-  top: 33px;
-}
+.vinyl-site.atelier-storefront .nav-actions a:hover { background: #f1e7e4; }
+.vinyl-site.atelier-storefront .nav-actions svg { stroke: #593047; }
+.vinyl-site.atelier-storefront .cart-count-badge { background: #593047; color: #fff; }
+.vinyl-site.atelier-storefront .vinyl-nav .skip-link { top: 33px; }
 
 @media (min-width: 981px) {
   .vinyl-site.atelier-storefront .nav-actions {
@@ -166,57 +137,48 @@
   border: 1px solid #deded0;
   isolation: isolate;
 }
-
 .vinyl-site.atelier-storefront .vinyl-hero::after {
-  background: linear-gradient(90deg, #dce0cc 0%, #dce0cc 29%, rgba(220, 224, 204, .94) 39%, rgba(220, 224, 204, .23) 66%, transparent 80%);
+  background: linear-gradient(90deg, #dce0cc 0%, #dce0cc 29%, rgba(220,224,204,.94) 39%, rgba(220,224,204,.23) 66%, transparent 80%);
   z-index: 0;
 }
-
 .vinyl-site.atelier-storefront .vinyl-hero-image {
   left: auto;
   width: 68%;
   object-fit: cover;
   object-position: center;
 }
-
 .vinyl-site.atelier-storefront .hero-content {
   width: min(58%, 750px);
   padding: 45px 20px 45px clamp(36px, 4vw, 75px);
 }
-
 .vinyl-site.atelier-storefront .vinyl-hero .hero-tagline {
   margin: 0 0 14px;
   color: #683b54;
   font: 700 12px/1.4 "Inter", sans-serif;
   letter-spacing: .22em;
 }
-
 .vinyl-site.atelier-storefront .vinyl-hero h1 {
   margin: 0 0 18px;
   color: #3d1e30;
   font: 400 clamp(48px, 5.3vw, 83px)/.99 "Iowan Old Style", "Cormorant Garamond", Georgia, serif;
   letter-spacing: -.055em;
 }
-
 .vinyl-site.atelier-storefront .vinyl-hero h1 em {
   color: #77475c;
   font-weight: 400;
 }
-
 .vinyl-site.atelier-storefront .vinyl-hero .hero-description {
   margin: 0 0 24px;
   max-width: 415px;
   color: #665967;
   font: 400 15px/1.65 "Inter", sans-serif;
 }
-
 .vinyl-site.atelier-storefront .atelier-hero-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
 }
-
 .vinyl-site.atelier-storefront .vinyl-button,
 .vinyl-site.atelier-storefront .atelier-button-outline,
 .vinyl-site.atelier-storefront .catalog-add-button,
@@ -229,7 +191,6 @@
   font-size: 13px;
   font-weight: 700;
 }
-
 .vinyl-site.atelier-storefront .vinyl-button,
 .vinyl-site.atelier-storefront .atelier-button-outline {
   display: inline-flex;
@@ -239,33 +200,17 @@
   gap: 14px;
   padding: 12px 19px;
 }
-
-.vinyl-site.atelier-storefront .vinyl-button {
-  background: #593047;
-  color: #fff;
-}
-
-.vinyl-site.atelier-storefront .vinyl-button:hover {
-  background: #45243a;
-}
-
+.vinyl-site.atelier-storefront .vinyl-button { background: #593047; color: #fff; }
+.vinyl-site.atelier-storefront .vinyl-button:hover { background: #45243a; }
 .vinyl-site.atelier-storefront .atelier-button-outline {
   background: #fcf7f1;
   border-color: #f0e7df;
   color: #4b2a3d;
 }
-
-.vinyl-site.atelier-storefront .atelier-button-outline:hover {
-  background: #fff;
-  border-color: #ae8f9c;
-}
+.vinyl-site.atelier-storefront .atelier-button-outline:hover { background: #fff; border-color: #ae8f9c; }
 
 /* The little editorial details below the hero use only real genres from the catalogue. */
-.vinyl-site.atelier-storefront .section-inner {
-  max-width: 1440px;
-  padding-inline: clamp(24px, 4.5vw, 60px);
-}
-
+.vinyl-site.atelier-storefront .section-inner { max-width: 1440px; padding-inline: clamp(24px, 4.5vw, 60px); }
 .vinyl-site.atelier-storefront .atelier-benefits {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -274,8 +219,7 @@
   padding-block: 18px;
   border-block: 1px solid #e6d9d6;
 }
-
-.vinyl-site.atelier-storefront .atelier-benefits>div {
+.vinyl-site.atelier-storefront .atelier-benefits > div {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -284,54 +228,29 @@
   padding: 5px 18px;
   border-right: 1px solid #e6d9d6;
 }
-
-.vinyl-site.atelier-storefront .atelier-benefits>div:first-child {
-  padding-left: 0;
-}
-
-.vinyl-site.atelier-storefront .atelier-benefits>div:last-child {
-  border-right: 0;
-}
-
+.vinyl-site.atelier-storefront .atelier-benefits > div:first-child { padding-left: 0; }
+.vinyl-site.atelier-storefront .atelier-benefits > div:last-child { border-right: 0; }
 .vinyl-site.atelier-storefront .atelier-benefits span {
   grid-row: 1/3;
   align-self: center;
   color: #694058;
   font-size: 24px;
 }
-
-.vinyl-site.atelier-storefront .atelier-benefits strong {
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.vinyl-site.atelier-storefront .atelier-benefits small {
-  font-size: 12px;
-  color: #85787f;
-  line-height: 1.55;
-}
-
+.vinyl-site.atelier-storefront .atelier-benefits strong { font-size: 12px; line-height: 1.45; }
+.vinyl-site.atelier-storefront .atelier-benefits small { font-size: 12px; color: #85787f; line-height: 1.55; }
 .vinyl-site.atelier-storefront .atelier-genre-ribbon {
   display: flex;
   align-items: center;
   gap: 28px;
   padding-block: 35px 6px;
 }
-
 .vinyl-site.atelier-storefront .atelier-genre-ribbon h2 {
   flex: 0 0 auto;
   margin: 0;
   font-size: clamp(21px, 2.2vw, 31px);
   line-height: 1.2;
 }
-
-.vinyl-site.atelier-storefront .atelier-genre-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
+.vinyl-site.atelier-storefront .atelier-genre-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .vinyl-site.atelier-storefront .atelier-genre-pills :is(a, .atelier-genre-chip) {
   display: inline-flex;
   align-items: center;
@@ -346,16 +265,8 @@
   font-weight: 650;
   transition: background-color .18s, border-color .18s;
 }
-
-.vinyl-site.atelier-storefront .atelier-genre-pills a:hover {
-  background: #e8dfe0;
-  border-color: #baa3ae;
-}
-
-.vinyl-site.atelier-storefront .atelier-genre-pills .atelier-all-genres {
-  border-color: transparent;
-  background: none;
-}
+.vinyl-site.atelier-storefront .atelier-genre-pills a:hover { background: #e8dfe0; border-color: #baa3ae; }
+.vinyl-site.atelier-storefront .atelier-genre-pills .atelier-all-genres { border-color: transparent; background: none; }
 
 /* Curated record cards */
 .vinyl-site.atelier-storefront .featured-section {
@@ -363,7 +274,6 @@
   padding: 45px 0 68px;
   background: transparent;
 }
-
 .vinyl-site.atelier-storefront .eyebrow,
 .vinyl-site.atelier-storefront .record-genre {
   font-size: 12px;
@@ -372,34 +282,17 @@
   color: #80556a;
   text-transform: uppercase;
 }
-
-.vinyl-site.atelier-storefront .section-inner>h2,
+.vinyl-site.atelier-storefront .section-inner > h2,
 .vinyl-site.atelier-storefront .about-copy h2,
 .vinyl-site.atelier-storefront .genre-collection-copy h1 {
   font-weight: 500;
   font-size: clamp(32px, 4vw, 56px);
   letter-spacing: -.045em;
 }
-
-.vinyl-site.atelier-storefront .section-subtitle {
-  margin: 0 0 25px;
-  font-size: 14px;
-}
-
-.vinyl-site.atelier-storefront .record-grid {
-  gap: clamp(18px, 2.5vw, 36px);
-}
-
-.vinyl-site.atelier-storefront .record-cover {
-  border-radius: 9px;
-  background: #ece3e1;
-  box-shadow: 0 14px 28px #59304713;
-}
-
-.vinyl-site.atelier-storefront .record-card .record-genre {
-  margin: 16px 0 5px;
-}
-
+.vinyl-site.atelier-storefront .section-subtitle { margin: 0 0 25px; font-size: 14px; }
+.vinyl-site.atelier-storefront .record-grid { gap: clamp(18px, 2.5vw, 36px); }
+.vinyl-site.atelier-storefront .record-cover { border-radius: 9px; background: #ece3e1; box-shadow: 0 14px 28px #59304713; }
+.vinyl-site.atelier-storefront .record-card .record-genre { margin: 16px 0 5px; }
 .vinyl-site.atelier-storefront .record-card h3 {
   margin: 3px 0;
   color: #3d1e30;
@@ -407,16 +300,8 @@
   font-size: 22px;
   line-height: 1.18;
 }
-
-.vinyl-site.atelier-storefront .record-card p {
-  color: #78686f;
-  font-size: 13px;
-}
-
-.vinyl-site.atelier-storefront .vinyl-sleeve-cover {
-  border-radius: 7px;
-  overflow: hidden;
-}
+.vinyl-site.atelier-storefront .record-card p { color: #78686f; font-size: 13px; }
+.vinyl-site.atelier-storefront .vinyl-sleeve-cover { border-radius: 7px; overflow: hidden; }
 
 /* Genre gallery and editorial about sections */
 .vinyl-site.atelier-storefront .genres-section {
@@ -424,143 +309,53 @@
   background: #f1e9e5;
   border-block: 1px solid #eadcd8;
 }
-
-.vinyl-site.atelier-storefront .genre-grid {
-  gap: 20px;
-  margin-top: 27px;
-}
-
-.vinyl-site.atelier-storefront .genre-tile {
-  border-radius: 12px;
-}
-
-.vinyl-site.atelier-storefront .genre-tile::after {
-  width: 28px;
-  height: 3px;
-  background: #ebc5bf;
-}
-
-.vinyl-site.atelier-storefront .genre-label {
-  padding: min(8cqi, 20px);
-}
-
+.vinyl-site.atelier-storefront .genre-grid { gap: 20px; margin-top: 27px; }
+.vinyl-site.atelier-storefront .genre-tile { border-radius: 12px; }
+.vinyl-site.atelier-storefront .genre-tile::after { width: 28px; height: 3px; background: #ebc5bf; }
+.vinyl-site.atelier-storefront .genre-label { padding: min(8cqi, 20px); }
 .vinyl-site.atelier-storefront .genre-label h3 {
   font: 500 clamp(16px, 13cqi, 38px)/1.05 "Iowan Old Style", Georgia, serif;
   text-transform: none;
   color: #fff9f4;
 }
-
-.vinyl-site.atelier-storefront .about-section {
-  padding: 80px 0;
-  background: transparent;
-}
-
-.vinyl-site.atelier-storefront .about-grid {
-  gap: clamp(25px, 5vw, 75px);
-}
-
-.vinyl-site.atelier-storefront .about-photo {
-  height: clamp(300px, 32vw, 445px);
-  border-radius: 14px;
-}
-
-.vinyl-site.atelier-storefront .about-copy>p {
-  font-size: 16px;
-  line-height: 1.8;
-}
-
-.vinyl-site.atelier-storefront .text-link {
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: .06em;
-}
-
+.vinyl-site.atelier-storefront .about-section { padding: 80px 0; background: transparent; }
+.vinyl-site.atelier-storefront .about-grid { gap: clamp(25px, 5vw, 75px); }
+.vinyl-site.atelier-storefront .about-photo { height: clamp(300px, 32vw, 445px); border-radius: 14px; }
+.vinyl-site.atelier-storefront .about-copy > p { font-size: 16px; line-height: 1.8; }
+.vinyl-site.atelier-storefront .text-link { font-weight: 700; font-size: 13px; letter-spacing: .06em; }
 .vinyl-site.atelier-storefront .newsletter-section {
   padding-block: 42px;
   background: #dce0cc;
   border-block: 1px solid #ced5c0;
 }
-
-.vinyl-site.atelier-storefront .newsletter-status {
-  font-size: 12px;
-  letter-spacing: .16em;
-}
-
-.vinyl-site.atelier-storefront .newsletter-section h2 {
-  font-size: clamp(30px, 3.4vw, 46px);
-}
-
-.vinyl-site.atelier-storefront .newsletter-section p {
-  color: #5e5b57;
-}
-
-.vinyl-site.atelier-storefront .story-values {
-  background: #f1e9e5;
-}
-
-.vinyl-site.atelier-storefront .story-photo {
-  border-radius: 14px;
-}
+.vinyl-site.atelier-storefront .newsletter-status { font-size: 12px; letter-spacing: .16em; }
+.vinyl-site.atelier-storefront .newsletter-section h2 { font-size: clamp(30px, 3.4vw, 46px); }
+.vinyl-site.atelier-storefront .newsletter-section p { color: #5e5b57; }
+.vinyl-site.atelier-storefront .story-values { background: #f1e9e5; }
+.vinyl-site.atelier-storefront .story-photo { border-radius: 14px; }
 
 /* Shop layout, live filtering, record cards */
-.vinyl-site.atelier-storefront .shop-page {
-  padding-top: 53px;
-  max-width: 1460px;
-}
-
-.vinyl-site.atelier-storefront .catalog-heading {
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--vinyl-border);
-}
-
-.vinyl-site.atelier-storefront .catalog-heading h1 {
-  font-size: clamp(42px, 4.4vw, 67px);
-  font-weight: 500;
-}
-
-.vinyl-site.atelier-storefront .catalog-layout {
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 32px;
-}
-
+.vinyl-site.atelier-storefront .shop-page { padding-top: 53px; max-width: 1460px; }
+.vinyl-site.atelier-storefront .catalog-heading { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--vinyl-border); }
+.vinyl-site.atelier-storefront .catalog-heading h1 { font-size: clamp(42px, 4.4vw, 67px); font-weight: 500; }
+.vinyl-site.atelier-storefront .catalog-layout { grid-template-columns: 230px minmax(0, 1fr); gap: 32px; }
 .vinyl-site.atelier-storefront .catalog-sidebar {
   padding: 25px 22px;
   background: #f5efe9;
   border: 1px solid #e5d9d4;
   border-radius: 15px;
 }
-
-.vinyl-site.atelier-storefront .filter-group {
-  padding-bottom: 17px;
-  margin-bottom: 17px;
-}
-
-.vinyl-site.atelier-storefront .filter-heading {
-  font-size: 14px;
-}
-
-.vinyl-site.atelier-storefront .genre-filter-list {
-  gap: 12px;
-}
-
-.vinyl-site.atelier-storefront .genre-filter-list input {
-  width: 16px;
-  height: 16px;
-}
-
+.vinyl-site.atelier-storefront .filter-group { padding-bottom: 17px; margin-bottom: 17px; }
+.vinyl-site.atelier-storefront .filter-heading { font-size: 14px; }
+.vinyl-site.atelier-storefront .genre-filter-list { gap: 12px; }
+.vinyl-site.atelier-storefront .genre-filter-list input { width: 16px; height: 16px; }
 .vinyl-site.atelier-storefront .catalog-tools select {
   min-height: 43px;
   border-radius: 999px;
   background: #f5efe9;
   padding-inline: 15px;
 }
-
-.vinyl-site.atelier-storefront .catalog-records {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px 20px;
-}
-
+.vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 30px 20px; }
 /* white record cards, a little wider than the cover on the left and right,
    so the half-out record and its shadow fit inside the card on hover.
    the cover stays about the size it always was and sits in the middle of the card */
@@ -572,17 +367,11 @@
   box-shadow: 0 6px 25px rgb(61 30 48 / 4%);
   transition: border-color .2s, box-shadow .2s;
 }
-
 .vinyl-site.atelier-storefront .catalog-record:hover {
   border-color: #d2b9c0;
   box-shadow: 0 12px 32px rgb(61 30 48 / 10%);
 }
-
-.vinyl-site.atelier-storefront .catalog-cover {
-  border-radius: 9px;
-  background: #ede4df;
-}
-
+.vinyl-site.atelier-storefront .catalog-cover { border-radius: 9px; background: #ede4df; }
 /* plum circle with a cream heart, so it shows on light and dark covers alike */
 .vinyl-site.atelier-storefront .save-record {
   width: 36px;
@@ -593,31 +382,11 @@
   color: var(--vinyl-cream);
   box-shadow: 0 3px 12px rgb(61 30 48 / 25%);
 }
-
-.vinyl-site.atelier-storefront .save-record.is-saved {
-  background: var(--vinyl-burgundy);
-  color: #f0c4cf;
-}
-
-.vinyl-site.atelier-storefront .shop-page .catalog-record-info {
-  margin: 14px 0 11px;
-}
-
-.vinyl-site.atelier-storefront .shop-page .catalog-record-info h2 {
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.vinyl-site.atelier-storefront .catalog-record-info .catalog-record-category {
-  font-size: 12px;
-  color: #84576f;
-}
-
-.vinyl-site.atelier-storefront .catalog-record-info .catalog-record-price {
-  font-size: 17px;
-  font-weight: 750;
-}
-
+.vinyl-site.atelier-storefront .save-record.is-saved { background: var(--vinyl-burgundy); color: #f0c4cf; }
+.vinyl-site.atelier-storefront .shop-page .catalog-record-info { margin: 14px 0 11px; }
+.vinyl-site.atelier-storefront .shop-page .catalog-record-info h2 { font-size: 22px; font-weight: 600; }
+.vinyl-site.atelier-storefront .catalog-record-info .catalog-record-category { font-size: 12px; color: #84576f; }
+.vinyl-site.atelier-storefront .catalog-record-info .catalog-record-price { font-size: 17px; font-weight: 750; }
 .vinyl-site.atelier-storefront .shop-page .catalog-add-button {
   min-height: 42px;
   width: 100%;
@@ -626,36 +395,20 @@
   color: #fff;
   font-size: 12px;
 }
-
-.vinyl-site.atelier-storefront .shop-page .catalog-add-button:hover:not(:disabled) {
-  background: #47243a;
-}
-
+.vinyl-site.atelier-storefront .shop-page .catalog-add-button:hover:not(:disabled) { background: #47243a; }
 .vinyl-site.atelier-storefront .clear-filters,
 .vinyl-site.atelier-storefront .filter-toggle {
   border-radius: 999px;
   background: #fff9f3;
   padding: 10px 16px;
 }
-
-.vinyl-site.atelier-storefront .genres-browse-card {
-  border-radius: 14px;
-}
-
+.vinyl-site.atelier-storefront .genres-browse-card { border-radius: 14px; }
 .vinyl-site.atelier-storefront .genres-browse-heading h1,
-.vinyl-site.atelier-storefront .genre-collection-copy h1 {
-  font-size: clamp(42px, 4vw, 66px);
-}
+.vinyl-site.atelier-storefront .genre-collection-copy h1 { font-size: clamp(42px, 4vw, 66px); }
 
 /* Product detail: airy artwork panel and a boutique purchase card */
-.vinyl-site.atelier-storefront .product-page {
-  padding-top: 55px;
-}
-
-.vinyl-site.atelier-storefront .product-detail {
-  gap: clamp(26px, 5vw, 72px);
-}
-
+.vinyl-site.atelier-storefront .product-page { padding-top: 55px; }
+.vinyl-site.atelier-storefront .product-detail { gap: clamp(26px, 5vw, 72px); }
 .vinyl-site.atelier-storefront .product-cover {
   padding: 12px;
   border: 1px solid #eaded7;
@@ -663,53 +416,18 @@
   background: #f0e7e2;
   box-shadow: 0 20px 45px #3d1e3012;
 }
-
-.vinyl-site.atelier-storefront .product-info h1 {
-  font-size: clamp(40px, 4vw, 60px);
-}
-
-.vinyl-site.atelier-storefront .product-price {
-  font-size: 30px;
-  font-weight: 700;
-}
-
-.vinyl-site.atelier-storefront .product-meta {
-  margin-block: 15px;
-}
-
-.vinyl-site.atelier-storefront .product-quantity-control button {
-  border-radius: 50%;
-  background: #f4eee7;
-}
-
-.vinyl-site.atelier-storefront .product-add-button {
-  min-height: 48px;
-  padding-inline: 27px;
-}
-
-.vinyl-site.atelier-storefront .product-description {
-  font-size: 15px;
-}
-
-.vinyl-site.atelier-storefront .product-wishlist-button {
-  border-color: #ccb5c0;
-  border-radius: 999px;
-}
+.vinyl-site.atelier-storefront .product-info h1 { font-size: clamp(40px, 4vw, 60px); }
+.vinyl-site.atelier-storefront .product-price { font-size: 30px; font-weight: 700; }
+.vinyl-site.atelier-storefront .product-meta { margin-block: 15px; }
+.vinyl-site.atelier-storefront .product-quantity-control button { border-radius: 50%; background: #f4eee7; }
+.vinyl-site.atelier-storefront .product-add-button { min-height: 48px; padding-inline: 27px; }
+.vinyl-site.atelier-storefront .product-description { font-size: 15px; }
+.vinyl-site.atelier-storefront .product-wishlist-button { border-color: #ccb5c0; border-radius: 999px; }
 
 /* Cart, checkout and account: surface-only refresh, preserving validation / behavior */
-.vinyl-site.atelier-storefront .cart-page {
-  padding-top: 65px;
-}
-
-.vinyl-site.atelier-storefront .cart-item {
-  padding: 25px 0;
-}
-
-.vinyl-site.atelier-storefront .cart-artwork {
-  border-radius: 9px;
-  overflow: hidden;
-}
-
+.vinyl-site.atelier-storefront .cart-page { padding-top: 65px; }
+.vinyl-site.atelier-storefront .cart-item { padding: 25px 0; }
+.vinyl-site.atelier-storefront .cart-artwork { border-radius: 9px; overflow: hidden; }
 .vinyl-site.atelier-storefront .cart-summary {
   background: #f5eee8;
   padding: 30px;
@@ -717,35 +435,18 @@
   border-color: #e6d9d6;
   box-shadow: 0 16px 35px #3d1e300a;
 }
-
-.vinyl-site.atelier-storefront .cart-controls button {
-  border-radius: 999px;
-  min-width: 35px;
-}
-
+.vinyl-site.atelier-storefront .cart-controls button { border-radius: 999px; min-width: 35px; }
 .vinyl-site.atelier-storefront .cart-checkout-button,
-.vinyl-site.atelier-storefront .checkout-submit {
-  background: #593047;
-  color: #fff;
-}
-
+.vinyl-site.atelier-storefront .checkout-submit { background: #593047; color: #fff; }
 .vinyl-site.atelier-storefront .cart-checkout-button:hover:not(:disabled),
-.vinyl-site.atelier-storefront .checkout-submit:hover:not(:disabled) {
-  background: #45243a;
-}
-
-.vinyl-site.atelier-storefront .checkout-page {
-  background: #faf6ef;
-  color: #3d1e30;
-}
-
+.vinyl-site.atelier-storefront .checkout-submit:hover:not(:disabled) { background: #45243a; }
+.vinyl-site.atelier-storefront .checkout-page { background: #faf6ef; color: #3d1e30; }
 .vinyl-site.atelier-storefront .checkout-card {
   background: #fffdfa;
   border: 1px solid #e6d9d6;
   border-radius: 18px;
   box-shadow: 0 8px 30px #3d1e3009;
 }
-
 .vinyl-site.atelier-storefront .checkout-field input,
 .vinyl-site.atelier-storefront .checkout-field textarea {
   background: #fcf8f4;
@@ -753,25 +454,12 @@
   border-radius: 11px;
   color: #3d1e30;
 }
-
-.vinyl-site.atelier-storefront .checkout-heading h1 {
-  color: #3d1e30;
-}
-
-.vinyl-site.atelier-storefront .checkout-eyebrow {
-  color: #80556a;
-}
-
+.vinyl-site.atelier-storefront .checkout-heading h1 { color: #3d1e30; }
+.vinyl-site.atelier-storefront .checkout-eyebrow { color: #80556a; }
 .vinyl-site.atelier-storefront .checkout-summary-items,
-.vinyl-site.atelier-storefront .checkout-summary-line {
-  border-color: #e6d9d6;
-}
-
+.vinyl-site.atelier-storefront .checkout-summary-line { border-color: #e6d9d6; }
 .vinyl-site.atelier-storefront .account-site,
-.vinyl-site.atelier-storefront .account-page {
-  background: #faf6ef;
-}
-
+.vinyl-site.atelier-storefront .account-page { background: #faf6ef; }
 .vinyl-site.atelier-storefront .account-panel,
 .vinyl-site.atelier-storefront .account-stat-card,
 .vinyl-site.atelier-storefront .wishlist-card,
@@ -780,11 +468,7 @@
   border-color: #e6d9d6;
   background: #fffdfa;
 }
-
-.vinyl-site.atelier-storefront .account-primary-button {
-  background: #593047;
-  color: #fff;
-}
+.vinyl-site.atelier-storefront .account-primary-button { background: #593047; color: #fff; }
 
 /* The footer is parchment, not an unrelated dark block. */
 .vinyl-site.atelier-storefront .vinyl-footer {
@@ -793,85 +477,39 @@
   background: #f1e9e4;
   color: #3d1e30;
 }
-
-.vinyl-site.atelier-storefront .footer-logo {
-  color: var(--vinyl-ink);
-}
-
-.vinyl-site.atelier-storefront .vinyl-footer p {
-  color: #6c5f66;
-  font-size: 13px;
-}
-
+.vinyl-site.atelier-storefront .footer-logo { color: var(--vinyl-ink); }
+.vinyl-site.atelier-storefront .vinyl-footer p { color: #6c5f66; font-size: 13px; }
 .vinyl-site.atelier-storefront .vinyl-footer .footer-links h2 {
   font-family: "Inter", sans-serif;
   letter-spacing: .14em;
   color: #80556a;
 }
-
 .vinyl-site.atelier-storefront .vinyl-footer :is(.footer-links a, .footer-links button) {
   color: var(--vinyl-ink);
   font-size: 14px;
   font-weight: 500;
 }
-
-.vinyl-site.atelier-storefront .vinyl-footer :is(.footer-links a, .footer-links button):hover {
-  color: #8a566d;
-}
-
-.vinyl-site.atelier-storefront .vinyl-footer .footer-bottom {
-  border-top-color: #e2d5d1;
-  color: #6c5f66;
-  opacity: 1;
-}
-
-.vinyl-site.atelier-storefront .vinyl-footer :focus-visible {
-  outline-color: #865c71;
-}
+.vinyl-site.atelier-storefront .vinyl-footer :is(.footer-links a, .footer-links button):hover { color: #8a566d; }
+.vinyl-site.atelier-storefront .vinyl-footer .footer-bottom { border-top-color: #e2d5d1; color: #6c5f66; opacity: 1; }
+.vinyl-site.atelier-storefront .vinyl-footer :focus-visible { outline-color: #865c71; }
 
 /* staff pages sit on a slightly deeper cream, so their cream cards, tables and inputs stand out */
-.vinyl-site.atelier-storefront:has(.staff-panel-tabs) {
-  background: #f2e9e3;
-}
-
-.vinyl-site.atelier-storefront:has(.staff-panel-tabs) main :is(input, select, textarea) {
-  background: #fffdfa;
-}
-
+.vinyl-site.atelier-storefront:has(.staff-panel-tabs) { background: #f2e9e3; }
+.vinyl-site.atelier-storefront:has(.staff-panel-tabs) main :is(input, select, textarea) { background: #fffdfa; }
 /* the staff overview banner uses the theme's dusty pink with plum text */
 .vinyl-site.atelier-storefront .manager-dashboard-hero {
   background: #e8cfcb;
   border: 1px solid #ddbdb8;
   color: var(--vinyl-ink);
 }
-
-.vinyl-site.atelier-storefront .manager-dashboard-hero :is(h1, h2) {
-  color: var(--vinyl-ink);
-}
-
-.vinyl-site.atelier-storefront .manager-dashboard-eyebrow {
-  color: #80556a;
-  opacity: 1;
-}
+.vinyl-site.atelier-storefront .manager-dashboard-hero :is(h1, h2) { color: var(--vinyl-ink); }
+.vinyl-site.atelier-storefront .manager-dashboard-eyebrow { color: #80556a; opacity: 1; }
 
 /* staff tabs use the pale pink of the announcement bar, so they stand out from the page */
-.vinyl-site.atelier-storefront .staff-panel-tabs {
-  background: #f0dcd8;
-  border-color: #e6c9c6;
-}
-
-.vinyl-site.atelier-storefront .staff-panel-tabs a {
-  color: #593047;
-}
-
-.vinyl-site.atelier-storefront .staff-panel-tabs a:hover {
-  background: #e8cbc8;
-}
-
-.vinyl-site.atelier-storefront .staff-panel-tabs a[aria-current="page"] {
-  background: var(--vinyl-burgundy);
-  color: #fff;
-}
+.vinyl-site.atelier-storefront .staff-panel-tabs { background: #f0dcd8; border-color: #e6c9c6; }
+.vinyl-site.atelier-storefront .staff-panel-tabs a { color: #593047; }
+.vinyl-site.atelier-storefront .staff-panel-tabs a:hover { background: #e8cbc8; }
+.vinyl-site.atelier-storefront .staff-panel-tabs a[aria-current="page"] { background: var(--vinyl-burgundy); color: #fff; }
 
 /* vinyl covers keep their invisible box, own shadow and half-out record (vinylSleeve.css),
    these rules win over the card styles above for vinyl only */
@@ -884,41 +522,15 @@
 }
 
 @media (max-width: 1180px) {
-  .vinyl-site.atelier-storefront .vinyl-nav {
-    padding-inline: 24px;
-    gap: 12px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-nav nav {
-    gap: 14px;
-  }
-
-  .vinyl-site.atelier-storefront .nav-search-form {
-    flex-basis: 195px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-hero {
-    margin-inline: 24px;
-  }
-
-  .vinyl-site.atelier-storefront .catalog-records {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .vinyl-site.atelier-storefront .vinyl-nav { padding-inline: 24px; gap: 12px; }
+    .vinyl-site.atelier-storefront .vinyl-nav nav { gap: 14px; }
+  .vinyl-site.atelier-storefront .nav-search-form { flex-basis: 195px; }
+  .vinyl-site.atelier-storefront .vinyl-hero { margin-inline: 24px; }
+  .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
-
 @media (max-width: 980px) {
-  .vinyl-site.atelier-storefront .vinyl-nav {
-    min-height: 0;
-    padding: 44px 24px 12px;
-    gap: 13px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-nav .mobile-menu {
-    display: block;
-    order: 3;
-    color: #593047;
-  }
-
+  .vinyl-site.atelier-storefront .vinyl-nav { min-height: 0; padding: 44px 24px 12px; gap: 13px; }
+  .vinyl-site.atelier-storefront .vinyl-nav .mobile-menu { display: block; order: 3; color: #593047; }
   .vinyl-site.atelier-storefront .vinyl-nav nav {
     display: none;
     position: absolute;
@@ -932,35 +544,13 @@
     border-bottom: 1px solid #e6d9d6;
     box-shadow: 0 12px 20px #3d1e3015;
   }
-
-  .vinyl-site.atelier-storefront .vinyl-nav nav.open {
-    display: flex;
-  }
-
-  .vinyl-site.atelier-storefront .nav-search-form {
-    margin-left: auto;
-    flex-basis: 230px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits {
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: 16px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits>div:nth-child(2) {
-    border-right: 0;
-  }
-
-  .vinyl-site.atelier-storefront .catalog-layout {
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .vinyl-site.atelier-storefront .catalog-records {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .vinyl-site.atelier-storefront .vinyl-nav nav.open { display: flex; }
+  .vinyl-site.atelier-storefront .nav-search-form { margin-left: auto; flex-basis: 230px; }
+  .vinyl-site.atelier-storefront .atelier-benefits { grid-template-columns: repeat(2,1fr); row-gap: 16px; }
+  .vinyl-site.atelier-storefront .atelier-benefits > div:nth-child(2) { border-right: 0; }
+  .vinyl-site.atelier-storefront .catalog-layout { grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
+  .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-
 @media (max-width: 700px) {
   .vinyl-site.atelier-storefront .vinyl-hero {
     min-height: 565px;
@@ -969,7 +559,6 @@
     align-items: flex-start;
     border-radius: 16px;
   }
-
   .vinyl-site.atelier-storefront .vinyl-hero-image {
     width: 100%;
     height: 48%;
@@ -977,177 +566,52 @@
     bottom: 0;
     object-position: center;
   }
-
   .vinyl-site.atelier-storefront .vinyl-hero::after {
-    background: linear-gradient(180deg, #dce0cc 0%, #dce0cc 49%, rgba(220, 224, 204, .95) 56%, transparent 83%);
+    background: linear-gradient(180deg, #dce0cc 0%, #dce0cc 49%, rgba(220,224,204,.95) 56%, transparent 83%);
   }
-
-  .vinyl-site.atelier-storefront .hero-content {
-    width: 100%;
-    padding: 28px 26px 235px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-hero h1 {
-    font-size: clamp(43px, 10vw, 64px);
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-hero .hero-description {
-    font-size: 13px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits {
-    margin: 10px auto 0;
-    padding-block: 12px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits>div {
-    padding: 9px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits span {
-    font-size: 20px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits strong {
-    font-size: 12px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-genre-ribbon {
-    display: block;
-    padding-top: 28px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-genre-ribbon h2 {
-    margin-bottom: 15px;
-  }
-
-  .vinyl-site.atelier-storefront .record-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .vinyl-site.atelier-storefront .record-card h3 {
-    font-size: 18px;
-  }
-
-  .vinyl-site.atelier-storefront .catalog-layout {
-    display: block;
-  }
-
-  .vinyl-site.atelier-storefront .catalog-sidebar {
-    padding: 15px 18px;
-    margin-bottom: 22px;
-  }
-
-  .vinyl-site.atelier-storefront .catalog-records {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
+  .vinyl-site.atelier-storefront .hero-content { width: 100%; padding: 28px 26px 235px; }
+  .vinyl-site.atelier-storefront .vinyl-hero h1 { font-size: clamp(43px, 10vw, 64px); }
+  .vinyl-site.atelier-storefront .vinyl-hero .hero-description { font-size: 13px; }
+  .vinyl-site.atelier-storefront .atelier-benefits { margin: 10px auto 0; padding-block: 12px; }
+  .vinyl-site.atelier-storefront .atelier-benefits > div { padding: 9px; }
+  .vinyl-site.atelier-storefront .atelier-benefits span { font-size: 20px; }
+  .vinyl-site.atelier-storefront .atelier-benefits strong { font-size: 12px; }
+  .vinyl-site.atelier-storefront .atelier-genre-ribbon { display: block; padding-top: 28px; }
+  .vinyl-site.atelier-storefront .atelier-genre-ribbon h2 { margin-bottom: 15px; }
+  .vinyl-site.atelier-storefront .record-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .vinyl-site.atelier-storefront .record-card h3 { font-size: 18px; }
+  .vinyl-site.atelier-storefront .catalog-layout { display: block; }
+  .vinyl-site.atelier-storefront .catalog-sidebar { padding: 15px 18px; margin-bottom: 22px; }
+  .vinyl-site.atelier-storefront .catalog-records { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
   /* phones have no hover, so the cards only need a slim edge there */
-  .vinyl-site.atelier-storefront .catalog-record {
-    padding: 8px;
-    border-radius: 12px;
-  }
-
-  .vinyl-site.atelier-storefront .shop-page {
-    padding-inline: 12px;
-  }
-
-  .vinyl-site.atelier-storefront .shop-page .catalog-record-info h2 {
-    font-size: 17px;
-  }
-
-  .vinyl-site.atelier-storefront .about-section {
-    padding-block: 45px;
-  }
+  .vinyl-site.atelier-storefront .catalog-record { padding: 8px; border-radius: 12px; }
+  .vinyl-site.atelier-storefront .shop-page { padding-inline: 12px; }
+  .vinyl-site.atelier-storefront .shop-page .catalog-record-info h2 { font-size: 17px; }
+  .vinyl-site.atelier-storefront .about-section { padding-block: 45px; }
 }
-
 @media (max-width: 600px) {
-  .vinyl-site.atelier-storefront .vinyl-nav::before {
-    content: "THE JOY OF ANALOG";
-  }
+  .vinyl-site.atelier-storefront .vinyl-nav::before { content: "THE JOY OF ANALOG"; }
 }
-
 @media (max-width: 480px) {
-  .vinyl-site.atelier-storefront .vinyl-nav {
-    padding-inline: 12px;
-    gap: 8px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-mark {
-    gap: 7px;
-  }
-
-  .vinyl-site.atelier-storefront .nav-search-form {
-    min-width: 0;
-    flex: 1 1 110px;
-  }
-
-  .vinyl-site.atelier-storefront .nav-search-form input {
-    font-size: 12px;
-    height: 38px;
-  }
-
-  .vinyl-site.atelier-storefront .nav-search-form button {
-    flex-basis: 30px;
-  }
-
-  .vinyl-site.atelier-storefront .nav-actions {
-    gap: 0;
-  }
-
-  .vinyl-site.atelier-storefront .nav-actions a {
-    width: 29px;
-  }
-
-  .vinyl-site.atelier-storefront .nav-actions svg {
-    width: 19px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits small {
-    display: none;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits>div {
-    grid-template-rows: auto;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-benefits span {
-    grid-row: 1;
-  }
-
-  .vinyl-site.atelier-storefront .hero-content {
-    padding: 26px 19px 215px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-hero {
-    min-height: 540px;
-  }
-
-  .vinyl-site.atelier-storefront .vinyl-hero h1 {
-    font-size: 44px;
-  }
-
-  .vinyl-site.atelier-storefront .atelier-hero-actions {
-    gap: 8px;
-  }
-
+  .vinyl-site.atelier-storefront .vinyl-nav { padding-inline: 12px; gap: 8px; }
+  .vinyl-site.atelier-storefront .vinyl-mark { gap: 7px; }
+        .vinyl-site.atelier-storefront .nav-search-form { min-width: 0; flex: 1 1 110px; }
+  .vinyl-site.atelier-storefront .nav-search-form input { font-size: 12px; height: 38px; }
+  .vinyl-site.atelier-storefront .nav-search-form button { flex-basis: 30px; }
+  .vinyl-site.atelier-storefront .nav-actions { gap: 0; }
+  .vinyl-site.atelier-storefront .nav-actions a { width: 29px; }
+  .vinyl-site.atelier-storefront .nav-actions svg { width: 19px; }
+  .vinyl-site.atelier-storefront .atelier-benefits { grid-template-columns: 1fr 1fr; }
+  .vinyl-site.atelier-storefront .atelier-benefits small { display: none; }
+  .vinyl-site.atelier-storefront .atelier-benefits > div { grid-template-rows: auto; }
+  .vinyl-site.atelier-storefront .atelier-benefits span { grid-row: 1; }
+  .vinyl-site.atelier-storefront .hero-content { padding: 26px 19px 215px; }
+  .vinyl-site.atelier-storefront .vinyl-hero { min-height: 540px; }
+  .vinyl-site.atelier-storefront .vinyl-hero h1 { font-size: 44px; }
+  .vinyl-site.atelier-storefront .atelier-hero-actions { gap: 8px; }
   .vinyl-site.atelier-storefront .vinyl-button,
-  .vinyl-site.atelier-storefront .atelier-button-outline {
-    min-height: 40px;
-    padding: 9px 13px;
-    font-size: 12px;
-  }
+  .vinyl-site.atelier-storefront .atelier-button-outline { min-height: 40px; padding: 9px 13px; font-size: 12px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .vinyl-site.atelier-storefront :is(.catalog-cover img, .vinyl-nav nav a) {
-    transition: none;
-    transform: none;
-  }
+  .vinyl-site.atelier-storefront :is(.catalog-cover img, .vinyl-nav nav a) { transition: none; transform: none; }
 }
