@@ -217,6 +217,7 @@ test.each([
   waiting.messages.push(first);
   socket.dispatch("chat_activity", { conversationId, message: first });
   expect(await screen.findByRole("button", { name: "Claim chat #12" })).toBeEnabled();
+  expect(fetch.mock.calls.some(([url]) => url.startsWith("/uploads/"))).toBe(false);
   socket.dispatch("chat_activity", { conversationId, message: first });
   await waitFor(() => expect(screen.getAllByRole("button", { name: /Claim chat/ })).toHaveLength(1));
 });
@@ -372,6 +373,7 @@ function openQueue(customers) {
 }
 
 test("counts simultaneous background text and files once per room and clears only the opened chat", async () => {
+  mockAttachmentUrls();
   const claim = openQueue([7, null, 8]);
   const customer = await claim(12);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "Unsent answer" } });
@@ -396,14 +398,17 @@ test("counts simultaneous background text and files once per room and clears onl
   expect(button(12)).toHaveAccessibleDescription("2 unread messages");
   expect(button(13)).toHaveAccessibleDescription("1 unread message");
   expect(button(14)).not.toHaveAccessibleDescription();
+  expect(fetch.mock.calls.some(([url]) => url.startsWith("/uploads/"))).toBe(false);
+  fetch.mockImplementation(async () => fileResponse());
   fireEvent.click(button(12));
   expect(button(12)).not.toHaveAccessibleDescription();
   expect(button(13)).toHaveAccessibleDescription("1 unread message");
   expect(screen.getByRole("textbox")).toHaveValue("Unsent answer");
   expect(within(screen.getByRole("log")).getAllByText("Customer question")).toHaveLength(1);
-  expect(screen.getAllByRole("img")).toHaveLength(1);
+  expect(await screen.findAllByRole("img")).toHaveLength(1);
   fireEvent.click(button(13));
-  expect(screen.getByRole("link", { name: "Download PDF" })).toBeVisible();
+  expect(await screen.findByRole("link", { name: "Download PDF" })).toBeVisible();
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:attachment-1");
   customer.dispatch("new_message", file);
   expect(button(12)).not.toHaveAccessibleDescription();
   customer.dispatch("new_message", message(10, "Follow-up", "CUSTOMER"));
@@ -543,11 +548,13 @@ test("a silent context lookup failure can be retried without disconnecting the c
 test("restores active history, joins the room and merges live messages across queue refreshes", async () => {
   const socket = makeSocket();
   io.mockReturnValueOnce(makeSocket()).mockReturnValueOnce(socket).mockImplementation(() => makeSocket());
+  mockAttachmentUrls();
   const first = message(1, "Earlier question", "CUSTOMER");
   const pdf = attachment(2, "application/pdf", "order.pdf", "CUSTOMER");
   const chat = { id: 12, agentId: 3, customerId: 7, status: "ACTIVE", messages: [first, pdf] };
   const request = vi.fn(async (url) => {
     if (url === "/api/chat/queue") return Response.json([waitingChat(12), waitingChat(13)]);
+    if (url === pdf.attachmentUrl) return fileResponse();
     if (url === "/api/chat/active") return Response.json([chat, chat]);
     throw new Error("Unexpected request");
   });
@@ -791,6 +798,18 @@ test("shows an error instead of opening a guest conversation for a signed-in cus
   expect(io).not.toHaveBeenCalled();
 });
 
+function mockAttachmentUrls() {
+  let id = 0;
+  vi.stubGlobal("URL", class extends URL {
+    static createObjectURL = vi.fn(() => `blob:attachment-${++id}`);
+    static revokeObjectURL = vi.fn();
+  });
+}
+
+function fileResponse() {
+  return new Response("file bytes");
+}
+
 function attachment(id, type, filename, sender) {
   return { ...message(id, null, sender), attachmentType: type, attachmentUrl: `/uploads/12/${filename}` };
 }
@@ -807,13 +826,15 @@ function openPicker() {
 }
 
 test("guest startup, socket and multipart upload use the same guest token without account credentials", async () => {
+  mockAttachmentUrls();
   sessionStorage.clear();
   const socket = makeSocket();
   io.mockReturnValue(socket);
   const uploaded = attachment(2, "application/pdf", "order.pdf", "GUEST");
   const request = vi.fn().mockImplementationOnce(async (_, options) => Response.json({
     id: conversationId, customerId: null, ...JSON.parse(options.body), status: "WAITING", messages: [],
-  }, { status: 201 })).mockResolvedValueOnce(Response.json({ message: uploaded }, { status: 201 }));
+  }, { status: 201 })).mockResolvedValueOnce(Response.json({ message: uploaded }, { status: 201 }))
+    .mockResolvedValueOnce(fileResponse());
   vi.stubGlobal("fetch", request);
   openChat();
   await waitFor(() => expect(socket.connect).toHaveBeenCalled());
@@ -827,6 +848,9 @@ test("guest startup, socket and multipart upload use the same guest token withou
   await screen.findByText("Download PDF");
   const auth = JSON.parse(request.mock.calls[0][1].body);
   expect(auth.guestToken).toBeTruthy();
+  expect(request.mock.calls[2][0]).toBe(uploaded.attachmentUrl);
+  expect(request.mock.calls[2][1].headers).toEqual({ "x-guest-token": auth.guestToken });
+  expect(screen.getByText("Download PDF")).toHaveAttribute("download", "order.pdf");
   expect(io).toHaveBeenCalledWith(undefined, { auth, autoConnect: false });
   const [url, options] = request.mock.calls[1];
   expect(url).toBe("/api/chat/12/attachments");
@@ -845,9 +869,10 @@ test("guest startup, socket and multipart upload use the same guest token withou
 });
 
 async function openConnectedChat(role, history = []) {
+  mockAttachmentUrls();
   const socket = makeSocket();
   io.mockReturnValue(socket);
-  const request = vi.fn();
+  const request = vi.fn(async () => fileResponse());
   vi.stubGlobal("fetch", request);
   if (role === "AGENT") {
     const claimedChat = {
@@ -863,6 +888,12 @@ async function openConnectedChat(role, history = []) {
   expect(screen.getByText("Attach")).toBeDisabled();
   socket.dispatch("connect");
   expect(socket.emit).toHaveBeenCalledWith("join_chat", { conversationId });
+  if (history.length) {
+    await screen.findByRole("img");
+    expect(request).toHaveBeenCalledWith(history[0].attachmentUrl, expect.objectContaining({
+      headers: { Authorization: "Bearer token" },
+    }));
+  }
   request.mockClear();
   return { socket, request };
 }
@@ -874,7 +905,7 @@ function choose(file) {
 test.each(["CUSTOMER", "AGENT"])("%s receives history and live files and uploads once", async (role) => {
   const other = role === "AGENT" ? "GUEST" : "AGENT";
   const { socket, request } = await openConnectedChat(role, [attachment(1, "image/png", "cover.png", other)]);
-  expect(screen.getByRole("img")).toHaveAttribute("src", "/uploads/12/cover.png");
+  expect(screen.getByRole("img")).toHaveAttribute("src", "blob:attachment-1");
   const draft = screen.getByRole("textbox");
   fireEvent.change(draft, { target: { value: "Please check this" } });
   const sent = attachment(2, "application/pdf", "receipt.pdf", role);
@@ -894,15 +925,19 @@ test.each(["CUSTOMER", "AGENT"])("%s receives history and live files and uploads
   if (role === "AGENT") socket.dispatch("new_message", sent);
   confirm(Response.json({ message: sent }, { status: 201 }));
   await screen.findByText("Attach");
-  expect(screen.getByText("Download PDF")).toHaveAttribute("download");
+  expect(await screen.findByText("Download PDF")).toHaveAttribute("download", "receipt.pdf");
   socket.dispatch("new_message", sent);
-  expect(screen.getByText("Download PDF")).toHaveAttribute("href", sent.attachmentUrl);
+  expect(screen.getByText("Download PDF")).toHaveAttribute("href", "blob:attachment-2");
   expect(draft).toHaveValue("Please check this");
   const video = attachment(3, "video/mp4", "clip.mp4", other);
   socket.dispatch("new_message", video);
   socket.dispatch("new_message", video);
-  expect(screen.getByText("Download video")).toHaveAttribute("download");
-  expect(screen.getByText("Download video")).toHaveAttribute("href", video.attachmentUrl);
+  expect(await screen.findByText("Download video")).toHaveAttribute("download", "clip.mp4");
+  expect(screen.getByText("Download video")).toHaveAttribute("href", "blob:attachment-3");
+  expect(request.mock.calls.slice(1).map(([url, options]) => [url, options.headers])).toEqual([
+    [sent.attachmentUrl, { Authorization: "Bearer token" }],
+    [video.attachmentUrl, { Authorization: "Bearer token" }],
+  ]);
   fireEvent.click(screen.getByText("Send"));
   expect(socket.emit).toHaveBeenCalledWith("send_message", { conversationId, content: "Please check this" });
   socket.dispatch("new_message", message(4, "Please check this", role));
@@ -934,6 +969,113 @@ test("reports server and network failures and allows retrying the same file", as
   expect(await screen.findByRole("alert")).toHaveTextContent("Upload interrupted");
   expect(screen.queryByRole("img")).toBeNull();
   choose(file);
-  expect(await screen.findByRole("img")).toHaveAttribute("src", "/uploads/12/a.gif");
+  expect(await screen.findByRole("img")).toHaveAttribute("src", "blob:attachment-1");
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("guest attachment history stays available after closing and is released on restart", async () => {
+  mockAttachmentUrls();
+  const socket = makeSocket();
+  io.mockReturnValueOnce(socket).mockReturnValueOnce(makeSocket());
+  const files = [attachment(1, "image/png", "abc.png"), attachment(2, "application/pdf", "def.pdf")];
+  const request = vi.fn().mockResolvedValueOnce(conversation(files))
+    .mockResolvedValueOnce(fileResponse()).mockResolvedValueOnce(fileResponse())
+    .mockImplementationOnce(async (_, options) => Response.json({
+      id: 15, messages: [], ...JSON.parse(options.body),
+    }));
+  vi.stubGlobal("fetch", request);
+  openChat();
+  const image = await screen.findByRole("img");
+  const pdf = await screen.findByRole("link", { name: "Download PDF" });
+  expect(image.src).toMatch(/^blob:/);
+  expect(image.closest("a").href).toBe(image.src);
+  expect(pdf.href).toMatch(/^blob:/);
+  expect(pdf.download).toBe("def.pdf");
+  expect(pdf).not.toHaveAttribute("target");
+  for (const file of files) {
+    expect(request).toHaveBeenCalledWith(file.attachmentUrl, expect.objectContaining({
+      headers: { "x-guest-token": guestToken },
+    }));
+  }
+  socket.dispatch("connect");
+  socket.dispatch("chat_closed", { conversationId });
+  expect(screen.getByText("This conversation has ended.")).toBeVisible();
+  expect(image).toBeVisible();
+  expect(pdf).toBeVisible();
+  expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Start new chat"));
+  await waitFor(() => expect(io).toHaveBeenCalledTimes(2));
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith(image.src);
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith(pdf.href);
+  expect(screen.queryByRole("img")).toBeNull();
+});
+
+test.each([400, 404, 206, "network"])("attachment error %s hides server details and skips blob conversion", async (status) => {
+  const { socket, request } = await openConnectedChat("CUSTOMER");
+  const blob = vi.fn();
+  if (status === "network") request.mockRejectedValueOnce(new TypeError("private detail"));
+  else request.mockResolvedValueOnce({ status, blob, statusText: "private detail" });
+  socket.dispatch("new_message", attachment(1, "image/png", "abc.png"));
+  expect(await screen.findByText("Attachment unavailable")).toBeVisible();
+  expect(screen.queryByText(/private detail/)).toBeNull();
+  expect(blob).not.toHaveBeenCalled();
+  expect(URL.createObjectURL).not.toHaveBeenCalled();
+  expect(screen.queryByRole("img")).toBeNull();
+});
+
+test("switching customers aborts pending files and logout revokes the new customer's preview", async () => {
+  const { socket, request } = await openConnectedChat("CUSTOMER");
+  let finish;
+  request.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  const file = attachment(1, "image/png", "abc.png");
+  socket.dispatch("new_message", file);
+  expect(screen.getByText("Loading attachment…")).toBeVisible();
+  const signal = request.mock.calls[0][1].signal;
+  act(() => saveAuthSession({ token: "second", user: { id: 8, role: "CUSTOMER" } }));
+  expect(signal.aborted).toBe(true);
+  request.mockResolvedValueOnce(conversation([file], 8));
+  fireEvent.click(screen.getByRole("button", { name: "Support chat" }));
+  const preview = await screen.findByRole("img");
+  expect(request.mock.calls.at(-1)[1].headers).toEqual({ Authorization: "Bearer second" });
+  await act(async () => { finish(fileResponse()); });
+  expect(URL.createObjectURL).toHaveBeenCalledOnce();
+  expect(preview.src).toBe("blob:attachment-1");
+  act(() => clearAuthSession());
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith(preview.src);
+});
+
+test("rejects mismatched conversation history and unsafe paths before requesting a file", async () => {
+  mockAttachmentUrls();
+  io.mockReturnValue(makeSocket());
+  const file = attachment(1, "image/png", "abc.png");
+  const request = vi.fn().mockResolvedValueOnce(conversation([
+    { ...file, conversationId: 13, attachmentUrl: "/uploads/13/abc.png" },
+    { ...file, id: 2, attachmentUrl: "/uploads/12/../13/abc.png" },
+  ]));
+  vi.stubGlobal("fetch", request);
+  openChat();
+  expect(await screen.findAllByText("Attachment unavailable")).toHaveLength(2);
+  expect(request).toHaveBeenCalledOnce();
+});
+
+test("leaving an assigned room while its blob is pending discards the late result", async () => {
+  mockAttachmentUrls();
+  const claim = openQueue([null, null]);
+  const first = await claim(12);
+  await claim(13);
+  first.dispatch("new_message", attachment(1, "image/png", "abc.png", "GUEST"));
+  let finish;
+  const blob = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+  fetch.mockResolvedValueOnce({ status: 200, blob });
+  fireEvent.click(screen.getByRole("button", { name: "Chat #12" }));
+  await waitFor(() => expect(blob).toHaveBeenCalledOnce());
+  const [path, options] = fetch.mock.calls.at(-1);
+  expect(path).toBe("/uploads/12/abc.png");
+  expect(options.headers).toEqual({ Authorization: "Bearer agent-token" });
+  fireEvent.click(screen.getByRole("button", { name: "Chat #13" }));
+  expect(options.signal.aborted).toBe(true);
+  await act(async () => { finish(new Blob(["late"], { type: "image/png" })); });
+  expect(URL.createObjectURL).not.toHaveBeenCalled();
+  expect(screen.queryByRole("img")).toBeNull();
 });
