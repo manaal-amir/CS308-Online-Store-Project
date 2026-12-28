@@ -1,5 +1,5 @@
 // Tests for the navigation labels and links (SCRUM-216).
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import App from "../../../src/App.jsx";
 import Footer from "../../../src/components/layout/footer.jsx";
@@ -19,9 +19,11 @@ test("the footer's About link opens the Our Story page", () => {
   expect(screen.getByRole("link", { name: "About us" })).toHaveAttribute("href", "/about");
 });
 
-test("the newsletter section is called Newsletter, not Magazine", () => {
+test("desktop and expanded mobile navigation omit Newsletter and Magazine", () => {
   render(<NavBar />);
-  expect(screen.getByRole("link", { name: "Newsletter" })).toHaveAttribute("href", "/#newsletter");
+  expect(screen.queryByRole("link", { name: /newsletter/i })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Toggle navigation" }));
+  expect(screen.queryByRole("link", { name: /newsletter/i })).toBeNull();
   expect(screen.queryByRole("link", { name: /magazine/i })).toBeNull();
 });
 
