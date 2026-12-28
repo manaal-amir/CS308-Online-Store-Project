@@ -1,10 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CoverImage from "../records/coverImage.jsx";
 
-const visibleCount = 4;
+function genreCapacity() {
+  return window.innerWidth <= 760 ? 4 : 5;
+}
 
 export default function ShopByGenre({ genres, status }) {
-  const [start, setStart] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(genreCapacity);
+  const [offset, setOffset] = useState(0);
+  const start = Math.min(offset, Math.max(0, genres.length - visibleCount));
+
+  useEffect(() => {
+    function resize() {
+      setVisibleCount(genreCapacity());
+    }
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+
   const visible = genres.slice(start, start + visibleCount);
 
   if (status === "error") return null;
@@ -17,10 +30,10 @@ export default function ShopByGenre({ genres, status }) {
           {genres.length > visibleCount && (
             <div className="genre-arrows">
               {start > 0 && (
-                <button type="button" aria-label="Previous genres" onClick={() => setStart(start - 1)}>&larr;</button>
+                <button type="button" aria-label="Previous genres" onClick={() => setOffset(start - 1)}>&larr;</button>
               )}
               {start + visibleCount < genres.length && (
-                <button type="button" aria-label="Next genres" onClick={() => setStart(start + 1)}>&rarr;</button>
+                <button type="button" aria-label="Next genres" onClick={() => setOffset(start + 1)}>&rarr;</button>
               )}
             </div>
           )}
