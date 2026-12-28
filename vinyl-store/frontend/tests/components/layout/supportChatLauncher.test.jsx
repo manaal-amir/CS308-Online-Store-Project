@@ -141,6 +141,34 @@ test("slow polls never overlap, cannot resurrect a lost claim and stop on logout
   expect(request).toHaveBeenCalledTimes(5);
 });
 
+test("the launcher keeps its accessible name when the mobile layout hides the text", () => {
+  render(<SupportChatLauncher />);
+  const button = screen.getByRole("button", { name: "Support chat" });
+  expect(button).toHaveAttribute("aria-label", "Support chat");
+  expect(button).toHaveTextContent("Support chat");
+  expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+});
+
+test.each(["cart-page", "checkout-page"])("the mobile launcher clears controls on %s", (page) => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  render(<>
+    <main className={page}><button>Continue</button></main>
+    <SupportChatLauncher />
+  </>);
+  const button = screen.getByRole("button", { name: "Support chat" });
+  const purchase = screen.getByRole("button", { name: "Continue" });
+  vi.spyOn(button.parentElement, "getBoundingClientRect").mockReturnValue({
+    left: 8, right: 52, bottom: 792, height: 44,
+  });
+  const bounds = vi.spyOn(purchase, "getBoundingClientRect");
+  bounds.mockReturnValue({ left: 24, right: 360, top: 760, bottom: 804 });
+  fireEvent.scroll(window);
+  expect(button.style.translate).toBe("0px -40px");
+  bounds.mockReturnValue({ left: 24, right: 360, top: 600, bottom: 644 });
+  fireEvent.scroll(window);
+  expect(button.style.translate).toBe("");
+});
+
 test("guest chat never polls the conversation creation endpoint for status", async () => {
   vi.useFakeTimers();
   const socket = makeSocket();
