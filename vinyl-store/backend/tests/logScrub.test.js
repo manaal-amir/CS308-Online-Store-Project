@@ -3,9 +3,7 @@ const { scrubEmails } = require('../src/utils/scrubLog');
 
 describe('scrubEmails', () => {
   it('replaces a plain email address with [email]', () => {
-    expect(scrubEmails('Mailbox not found: user@example.com')).toBe(
-      'Mailbox not found: [email]'
-    );
+    expect(scrubEmails('Mailbox not found: user@example.com')).toBe('Mailbox not found: [email]');
   });
 
   it('replaces every email in a message', () => {

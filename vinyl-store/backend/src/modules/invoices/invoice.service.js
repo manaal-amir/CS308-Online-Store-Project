@@ -112,8 +112,12 @@ async function getInvoiceForRead(orderId, user) {
 //turns a from/to query value into a Date, invalid text gives a 400 instead of a 500
 function parseDate(value, name) {
   const d = new Date(value);
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
-      Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number.isNaN(d.getTime()) ||
+    d.toISOString().slice(0, 10) !== value
+  ) {
     const err = new Error(`${name} must be a valid date (YYYY-MM-DD)`);
     err.status = 400;
     throw err;

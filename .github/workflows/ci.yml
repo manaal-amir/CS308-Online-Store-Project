@@ -24,6 +24,9 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: vinyl-store/backend
+      # backend code must follow the shared prettier style (.prettierrc), run npm run format to fix it
+      - run: npm run format:check
+        working-directory: vinyl-store/backend
       - run: npx prisma@5 migrate deploy
         working-directory: vinyl-store/backend
         env:
@@ -48,6 +51,9 @@ jobs:
         with:
           node-version: 22.22.2
       - run: npm ci
+        working-directory: vinyl-store/frontend
+      # lint errors fail the build, warnings are only shown
+      - run: npm run lint
         working-directory: vinyl-store/frontend
       - run: npm test
         working-directory: vinyl-store/frontend

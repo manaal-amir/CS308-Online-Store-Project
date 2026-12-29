@@ -16,7 +16,10 @@ describe('discount email failure log', () => {
       {
         wishList: { user: { id: 7, name: 'Test', email: 'customer@vinylstore.test' } },
         product: {
-          name: 'L.A. Woman', model: 'LP', price: '100', originalPrice: '200',
+          name: 'L.A. Woman',
+          model: 'LP',
+          price: '100',
+          originalPrice: '200',
           artist: { name: 'The Doors' },
         },
       },

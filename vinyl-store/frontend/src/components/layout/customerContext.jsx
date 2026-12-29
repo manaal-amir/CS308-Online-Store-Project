@@ -46,13 +46,16 @@ export default function CustomerContext({ customerId, context, status, onRetry }
   const [timedOut, setTimedOut] = useState(false);
   const waiting = customerId != null && !context && status === "connected";
 
+  //when the wait ends the timeout is cleared while rendering, so the next wait starts fresh
+  const [wasWaiting, setWasWaiting] = useState(waiting);
+  if (wasWaiting !== waiting) {
+    setWasWaiting(waiting);
+    if (!waiting) setTimedOut(false);
+  }
+
   useEffect(() => {
-    if (!waiting) {
-      setTimedOut(false);
-      return;
-    }
     // The server logs context lookup failures without emitting an error.
-    if (timedOut) return;
+    if (!waiting || timedOut) return;
     const timer = setTimeout(() => setTimedOut(true), 10000);
     return () => clearTimeout(timer);
   }, [waiting, timedOut]);

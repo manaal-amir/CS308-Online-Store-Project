@@ -47,7 +47,10 @@ describe('listOrders', () => {
 
   //test 3: at most three covers are sent, the count still includes every record
   it('sends three covers at most', async () => {
-    const items = [1, 2, 3, 4].map((n) => ({ quantity: 1, product: { name: `R${n}`, imageUrl: null } }));
+    const items = [1, 2, 3, 4].map((n) => ({
+      quantity: 1,
+      product: { name: `R${n}`, imageUrl: null },
+    }));
     prisma.order.findMany.mockResolvedValue([
       { id: 5, status: 'DELIVERED', totalPrice: '100.00', createdAt: new Date(), items },
     ]);
