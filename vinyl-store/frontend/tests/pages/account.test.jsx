@@ -613,113 +613,86 @@ describe("account wishlist", () => {
 });
 
 
-describe("account settings profile data", () => {
-  test("loads the actual profile when the login session contains only basic identity", async () => {
+describe("SCRUM-278 account settings removal", () => {
+  const profile = {
+    ...authenticated.user,
+    name: "Nora",
+    lastname: "Yilmaz",
+    homeAddress: "Test Street",
+  };
+
+  test("redirects old account-settings bookmarks to the working profile overview", async () => {
     saveAuthSession(authenticated);
-    const profile = {
-      ...authenticated.user,
-      name: "Nora",
-      lastname: "Yilmaz",
-      homeAddress: "Test Street",
-    };
     const fetchMock = vi.fn(async () => response(profile));
     vi.stubGlobal("fetch", fetchMock);
+    window.history.pushState({}, "", "/account-settings");
 
+    render(<Account />);
+
+    expect(window.location.pathname).toBe("/profile");
+    expect(await screen.findByText("Nora")).toBeTruthy();
+    expect(screen.getByText("Test Street")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Profile overview" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Account Settings" })).toBeNull();
+    expect(screen.queryByText("View settings →")).toBeNull();
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/users/me")).toBe(true);
+  });
+
+  test("redirects signed-out visitors to profile without showing removed settings", () => {
     window.history.pushState({}, "", "/account-settings");
     render(<Account />);
 
-    expect(screen.getByText("Loading your profile...")).toBeTruthy();
-    expect(screen.queryByLabelText("First name")).toBeNull();
-    expect((await screen.findByLabelText("First name")).value).toBe("Nora");
-    expect(screen.getByLabelText("Last name").value).toBe("Yilmaz");
-    expect(screen.getByLabelText("Email address").value).toBe("member@example.com");
-    expect(screen.getByLabelText("Home address").value).toBe("Test Street");
-
-    expect(fetchMock).toHaveBeenCalledWith("/api/users/me", expect.objectContaining({
-      headers: { Authorization: "Bearer jwt-test-token" },
-    }));
+    expect(window.location.pathname).toBe("/profile");
+    expect(screen.getByRole("heading", { name: "Please sign in" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Account Settings" })).toBeNull();
   });
 
-  test("shows a profile error without displaying placeholder details", async () => {
+  test("keeps profile errors and Retry available after redirect", async () => {
     saveAuthSession(authenticated);
     vi.stubGlobal("fetch", vi.fn(async () => response({ error: "Profile unavailable" }, false, 503)));
     window.history.pushState({}, "", "/account-settings");
-
     render(<Account />);
 
-    expect((await screen.findByRole("alert")).textContent).toContain("Profile unavailable");
-    expect(screen.queryByLabelText("First name")).toBeNull();
+    expect(window.location.pathname).toBe("/profile");
+    expect(await screen.findByText("Could not load your profile: Profile unavailable")).toBeTruthy();
+    const profilePanel = screen.getByRole("heading", { name: "Account information" }).closest("section");
+    expect(within(profilePanel).getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
-  test("does not show account settings when signed out", () => {
-    window.history.pushState({}, "", "/account-settings");
-    render(<Account />);
+  test.each(["PRODUCT_MANAGER", "SALES_MANAGER", "SUPPORT_AGENT"])(
+    "hides account settings and help box for %s while retaining the profile and staff panel",
+    async (role) => {
+      const staff = { ...profile, role };
+      saveAuthSession({ ...authenticated, user: staff });
+      vi.stubGlobal("fetch", vi.fn(async () => response(staff)));
+      window.history.pushState({}, "", "/profile");
+      render(<Account />);
 
-    expect(
-      screen.getByRole("heading", { name: "Please sign in" })
-    ).toBeTruthy();
+      const nav = within(screen.getByRole("navigation", { name: "Account navigation" }));
+      expect(nav.getByRole("link", { name: "Staff panel" })).toBeTruthy();
+      expect(nav.queryByRole("link", { name: "Account Settings" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Contact our team →" })).toBeNull();
+      expect(screen.queryByText("Need a hand?")).toBeNull();
+      expect(await screen.findByText("Nora")).toBeTruthy();
+    },
+  );
 
-    expect(screen.queryByLabelText("First name")).toBeNull();
-    expect(screen.queryByLabelText("Email address")).toBeNull();
-  });
-
-
-  test("SCRUM-211 shows coming soon instead of pretending settings were saved", async () => {
+  test("customer contact button opens the existing support chat event", () => {
     saveAuthSession(authenticated);
+    vi.stubGlobal("fetch", vi.fn(async () => response(profile)));
+    window.history.pushState({}, "", "/profile");
+    const handler = vi.fn();
+    window.addEventListener("support-chat:open", handler);
 
-    const profile = {
-      ...authenticated.user,
-      name: "Nora",
-      lastname: "Yilmaz",
-      homeAddress: "Test Street",
-    };
-
-    const fetchMock = vi.fn(async () => response(profile));
-    vi.stubGlobal("fetch", fetchMock);
-
-    window.history.pushState({}, "", "/account-settings");
-    render(<Account />);
-
-    const firstName = await screen.findByLabelText("First name");
-    expect(firstName.value).toBe("Nora");
-    expect(firstName.readOnly).toBe(true);
-
-    expect(screen.getByLabelText("Last name").readOnly).toBe(true);
-    expect(screen.getByLabelText("Email address").readOnly).toBe(true);
-    expect(screen.getByLabelText("Home address").readOnly).toBe(true);
-
-    const switches = screen.getAllByRole("switch");
-    expect(switches).toHaveLength(3);
-
-    switches.forEach((toggle) => {
-      expect(toggle.disabled).toBe(true);
-    });
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Save Changes (Coming soon)",
-      })
-    );
-
-    expect(
-      screen.getByText(
-        "Coming soon — account settings cannot be saved yet."
-      )
-    ).toBeTruthy();
-
-    expect(
-      screen.queryByText(
-        "Your changes have been saved in this preview."
-      )
-    ).toBeNull();
-
-    expect(
-      fetchMock.mock.calls.some(
-        ([, options]) =>
-          ["POST", "PUT", "PATCH", "DELETE"].includes(
-            options?.method
-          )
-      )
-    ).toBe(false);
+    try {
+      render(<Account />);
+      const contact = screen.getByRole("button", { name: "Contact our team →" });
+      expect(screen.queryByRole("link", { name: "Account Settings" })).toBeNull();
+      expect(screen.queryByRole("link", { name: /Contact our team/ })).toBeNull();
+      fireEvent.click(contact);
+      expect(handler).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener("support-chat:open", handler);
+    }
   });
 });
