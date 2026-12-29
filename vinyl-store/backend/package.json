@@ -16,8 +16,8 @@
     "start": "node src/server.js",
     "encrypt:existing": "node prisma/encrypt-existing.js",
     "test": "jest --passWithNoTests",
-    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
-    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\""
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" \"prisma/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" \"prisma/*.js\""
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

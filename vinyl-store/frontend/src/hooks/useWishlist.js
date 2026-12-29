@@ -13,22 +13,17 @@ export default function useWishlist() {
   const userId = session?.user?.id;
 
   const [savedIds, setSavedIds] = useState([]);
-  const [loading, setLoading] = useState(Boolean(token));
+  //the session is read once, so the effect below runs once and these starting values are final
+  //until it finishes: a signed out user has nothing to load
+  const canLoad = Boolean(token) && userId != null;
+  const [loading, setLoading] = useState(canLoad);
   const [savingId, setSavingId] = useState(null);
   const [error, setError] = useState("");
   const busyRef = useRef(false);
 
   useEffect(() => {
+    if (!canLoad) return;
     const controller = new AbortController();
-
-    if (!token || userId == null) {
-      setSavedIds([]);
-      setLoading(false);
-      return () => controller.abort();
-    }
-
-    setLoading(true);
-    setError("");
 
     getWishlist(token, controller.signal)
       .then((items) => {
@@ -48,7 +43,7 @@ export default function useWishlist() {
       });
 
     return () => controller.abort();
-  }, [token, userId]);
+  }, [canLoad, token]);
 
   async function toggleWishlist(productId) {
     if (!token || userId == null) {

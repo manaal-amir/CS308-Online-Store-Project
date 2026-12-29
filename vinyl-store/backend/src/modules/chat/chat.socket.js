@@ -21,7 +21,8 @@ module.exports = function initChatSocket(io) {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       socket.user = { id: decoded.id, role: decoded.role };
       next();
-    } catch (err) {
+    } catch {
+      //an invalid or expired token connects as a guest instead of failing
       socket.user = { id: null, role: 'GUEST' };
       next();
     }
@@ -93,7 +94,9 @@ module.exports = function initChatSocket(io) {
 
           socket.emit('customer_context', {
             customer: conversation.customer,
-            cart: cart ? cart.items.map((i) => ({ name: i.product.name, quantity: i.quantity })) : [],
+            cart: cart
+              ? cart.items.map((i) => ({ name: i.product.name, quantity: i.quantity }))
+              : [],
             orders,
             wishlist: wishlist ? wishlist.items.map((i) => ({ name: i.product.name })) : [],
           });
@@ -129,8 +132,8 @@ module.exports = function initChatSocket(io) {
               socket.user.role === 'GUEST'
                 ? 'GUEST'
                 : socket.user.role === 'CUSTOMER'
-                ? 'CUSTOMER'
-                : 'AGENT',
+                  ? 'CUSTOMER'
+                  : 'AGENT',
             senderId: socket.user.id,
             content,
           },

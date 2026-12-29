@@ -66,12 +66,7 @@ async function authorizeAttachment(req, res, next) {
       return res.status(404).json({ error: 'Not found' });
     }
 
-    req.attachmentPath = path.join(
-      __dirname,
-      '../../../uploads',
-      String(conversationId),
-      fileName
-    );
+    req.attachmentPath = path.join(__dirname, '../../../uploads', String(conversationId), fileName);
     next();
   } catch (err) {
     next(err);

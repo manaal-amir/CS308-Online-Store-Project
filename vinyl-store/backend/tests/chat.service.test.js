@@ -206,12 +206,8 @@ describe('getActiveByAgent', () => {
 // ---------------------------------------------------------------------------
 describe('closeConversation', () => {
   it('an agent can close any conversation', async () => {
-    prisma.chatConversation.findUnique.mockResolvedValue(
-      conversation({ id: 1, customerId: 7 })
-    );
-    prisma.chatConversation.update.mockResolvedValue(
-      conversation({ id: 1, status: 'CLOSED' })
-    );
+    prisma.chatConversation.findUnique.mockResolvedValue(conversation({ id: 1, customerId: 7 }));
+    prisma.chatConversation.update.mockResolvedValue(conversation({ id: 1, status: 'CLOSED' }));
 
     await chatService.closeConversation(1, 3, 'SUPPORT_AGENT');
 
@@ -222,12 +218,8 @@ describe('closeConversation', () => {
   });
 
   it('a customer can close their own conversation', async () => {
-    prisma.chatConversation.findUnique.mockResolvedValue(
-      conversation({ id: 1, customerId: 7 })
-    );
-    prisma.chatConversation.update.mockResolvedValue(
-      conversation({ id: 1, status: 'CLOSED' })
-    );
+    prisma.chatConversation.findUnique.mockResolvedValue(conversation({ id: 1, customerId: 7 }));
+    prisma.chatConversation.update.mockResolvedValue(conversation({ id: 1, status: 'CLOSED' }));
 
     await chatService.closeConversation(1, 7, 'CUSTOMER');
 
@@ -235,22 +227,20 @@ describe('closeConversation', () => {
   });
 
   it('a customer cannot close another customer conversation', async () => {
-    prisma.chatConversation.findUnique.mockResolvedValue(
-      conversation({ id: 1, customerId: 99 })
-    );
+    prisma.chatConversation.findUnique.mockResolvedValue(conversation({ id: 1, customerId: 99 }));
 
-    await expect(
-      chatService.closeConversation(1, 7, 'CUSTOMER')
-    ).rejects.toMatchObject({ status: 403 });
+    await expect(chatService.closeConversation(1, 7, 'CUSTOMER')).rejects.toMatchObject({
+      status: 403,
+    });
     expect(prisma.chatConversation.update).not.toHaveBeenCalled();
   });
 
   it('returns 404 for a missing conversation', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(null);
 
-    await expect(
-      chatService.closeConversation(999, 7, 'CUSTOMER')
-    ).rejects.toMatchObject({ status: 404 });
+    await expect(chatService.closeConversation(999, 7, 'CUSTOMER')).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });
 
@@ -300,9 +290,10 @@ describe('saveAttachment', () => {
       conversation({ id: 4, customerId: 7, status: 'CLOSED' })
     );
 
-    await expect(
-      chatService.saveAttachment(4, 7, 'CUSTOMER', attachment)
-    ).rejects.toMatchObject({ status: 409, message: 'This chat is closed' });
+    await expect(chatService.saveAttachment(4, 7, 'CUSTOMER', attachment)).rejects.toMatchObject({
+      status: 409,
+      message: 'This chat is closed',
+    });
     expect(fs.writeFileSync).not.toHaveBeenCalled();
   });
 
@@ -311,9 +302,9 @@ describe('saveAttachment', () => {
       conversation({ id: 4, customerId: 99, status: 'ACTIVE' })
     );
 
-    await expect(
-      chatService.saveAttachment(4, 7, 'CUSTOMER', attachment)
-    ).rejects.toMatchObject({ status: 403 });
+    await expect(chatService.saveAttachment(4, 7, 'CUSTOMER', attachment)).rejects.toMatchObject({
+      status: 403,
+    });
   });
 
   it('refuses a GUEST when the conversation has no guestToken', async () => {
@@ -321,17 +312,17 @@ describe('saveAttachment', () => {
       conversation({ id: 4, customerId: null, guestToken: null, status: 'ACTIVE' })
     );
 
-    await expect(
-      chatService.saveAttachment(4, null, 'GUEST', attachment)
-    ).rejects.toMatchObject({ status: 403 });
+    await expect(chatService.saveAttachment(4, null, 'GUEST', attachment)).rejects.toMatchObject({
+      status: 403,
+    });
   });
 
   it('returns 404 for a missing conversation', async () => {
     prisma.chatConversation.findUnique.mockResolvedValue(null);
 
-    await expect(
-      chatService.saveAttachment(999, 7, 'CUSTOMER', attachment)
-    ).rejects.toMatchObject({ status: 404 });
+    await expect(chatService.saveAttachment(999, 7, 'CUSTOMER', attachment)).rejects.toMatchObject({
+      status: 404,
+    });
   });
 
   it('returns 400 when the file has no buffer', async () => {

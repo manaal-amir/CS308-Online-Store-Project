@@ -23,7 +23,7 @@ The store domain is **vinyl records and accessories**: genres as categories, lim
 - **Cart & Checkout**: Guest cart merging on login, mock bank payment, PDF invoice emailed via SMTP.
 - **Orders**: Order history with status tracking (Processing, In Transit, Delivered).
 - **Reviews**: Rate (1–5 stars, instant) and comment (requires manager approval) on delivered records.
-- **Account**: Profile overview (`GET /api/users/me`), wishlist management, account settings.
+- **Account**: Profile overview (`GET /api/users/me`) and wishlist management.
 - **Live Chat**: Real-time support chat with attachments and agent communication.
 
 ### Staff / Admin
@@ -90,8 +90,9 @@ vinyl-store/
 │   │   ├── components/     # UI components (records, reviews, chat, layout)
 │   │   ├── pages/          # Catalog, Profile, Cart, Checkout, Admin
 │   │   ├── services/       # API clients (authenticatedFetch)
-│   │   ├── hooks/          # useCart, useWishlist, useChat
+│   │   ├── hooks/          # useCart, useWishlist, useOrderReturns, catalogue
 │   │   └── utils/          # Auth session, guest cart, formatting
+│   ├── tests/              # Vitest + React Testing Library tests
 │   └── package.json
 ├── docker-compose.yml
 └── .github/
@@ -137,6 +138,21 @@ npm run dev
 
 Backend runs at: `http://localhost:3000`  
 Frontend runs at: `http://localhost:5173`
+
+### 5. Checks before a pull request
+
+CI runs the same checks on every push and pull request.
+
+```bash
+cd backend
+npm test               # Jest tests
+npm run format:check   # Prettier style, run npm run format to fix it
+
+cd ../frontend
+npm run lint           # oxlint, errors fail CI
+npm test               # Vitest tests
+npm run build
+```
 
 > **Important:** Always run Prisma with `@5` — `npx prisma@5 migrate dev`, `npx prisma@5 db seed`. Bare `npx prisma` downloads the Prisma 8 RC and breaks these commands.
 

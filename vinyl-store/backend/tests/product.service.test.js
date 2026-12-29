@@ -284,8 +284,22 @@ describe('product service', () => {
       const products = await productService.getProducts();
 
       expect(products).toEqual([
-        { id: 1, name: 'Rated', price: 100, originalPrice: null, averageRating: 4.3, ratingCount: 3 },
-        { id: 2, name: 'Not rated', price: 100, originalPrice: null, averageRating: null, ratingCount: 0 },
+        {
+          id: 1,
+          name: 'Rated',
+          price: 100,
+          originalPrice: null,
+          averageRating: 4.3,
+          ratingCount: 3,
+        },
+        {
+          id: 2,
+          name: 'Not rated',
+          price: 100,
+          originalPrice: null,
+          averageRating: null,
+          ratingCount: 0,
+        },
       ]);
     });
 

@@ -6,12 +6,8 @@ import RetryButton from "../retryButton.jsx";
 import { getMyReview, rateProduct } from "../../services/reviewsApi.js";
 import { getAuthSession } from "../../utils/authSession.js";
 import { signInPath } from "../../utils/returnTo.js";
+import { ratingSummaryText } from "../../utils/ratingSummary.js";
 import "../../styles/reviews.css";
-
-export function ratingSummaryText({ averageRating, ratingCount }) {
-  if (averageRating == null || !ratingCount) return "No ratings yet.";
-  return `Average ${averageRating} out of 5 from ${ratingCount} ${ratingCount === 1 ? "rating" : "ratings"}.`;
-}
 
 // onRated(summary) tells the page the new { averageRating, ratingCount } as soon as a rating
 // is saved, so the average shown at the top of the page does not go stale.

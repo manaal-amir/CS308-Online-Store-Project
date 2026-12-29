@@ -248,11 +248,8 @@ export default function ManagerRevenue() {
   useEffect(() => {
     if (!isSalesManager) return;
 
+    //the first load starts from the initial state, later loads are reset in loadRange
     const controller = new AbortController();
-
-    setLoading(true);
-    setError("");
-    setReport(null);
 
     getManagerRevenueReport(
       session.token,
@@ -279,12 +276,20 @@ export default function ManagerRevenue() {
     return () => controller.abort();
   }, [isSalesManager, session?.token, requestedRange]);
 
+  //a new range or a retry shows the loading state again before the effect fetches it
+  function loadRange(range) {
+    setLoading(true);
+    setError("");
+    setReport(null);
+    setRequestedRange(range);
+  }
+
   function submitRange(event) {
     event.preventDefault();
 
     if (dateError) return;
 
-    setRequestedRange({
+    loadRange({
       from: dates.from,
       to: dates.to,
     });
@@ -369,7 +374,7 @@ export default function ManagerRevenue() {
             Could not load report: {error}
           </p>
           {/* a new object makes the same range load again */}
-          <RetryButton onClick={() => setRequestedRange({ ...requestedRange })} />
+          <RetryButton onClick={() => loadRange({ ...requestedRange })} />
         </>
       )}
 

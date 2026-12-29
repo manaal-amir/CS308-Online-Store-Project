@@ -2,9 +2,14 @@ jest.mock('nodemailer', () => ({
   createTransport: jest.fn(),
 }));
 
-const invoice = { invoiceNumber: 'INV-1', totalAmount: 100, customer: {
-  email: 'customer@example.test', name: 'Customer',
-} };
+const invoice = {
+  invoiceNumber: 'INV-1',
+  totalAmount: 100,
+  customer: {
+    email: 'customer@example.test',
+    name: 'Customer',
+  },
+};
 const pdf = Buffer.from('%PDF');
 const originalEnv = process.env;
 
@@ -34,13 +39,17 @@ test.each(['smtp', 'capture'])('attaches the invoice PDF in %s mode', async (mod
   const { sendInvoiceEmail } = require('../src/modules/invoices/invoice.email');
 
   await expect(sendInvoiceEmail(invoice, pdf)).resolves.toMatchObject({ sent: mode === 'smtp' });
-  expect(nodemailer.createTransport).toHaveBeenCalledWith(mode === 'smtp'
-    ? expect.objectContaining({ host: process.env.SMTP_HOST, port: 587 })
-    : { jsonTransport: true });
-  expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({
-    to: invoice.customer.email,
-    attachments: [{ filename: 'INV-1.pdf', content: pdf }],
-  }));
+  expect(nodemailer.createTransport).toHaveBeenCalledWith(
+    mode === 'smtp'
+      ? expect.objectContaining({ host: process.env.SMTP_HOST, port: 587 })
+      : { jsonTransport: true }
+  );
+  expect(sendMail).toHaveBeenCalledWith(
+    expect.objectContaining({
+      to: invoice.customer.email,
+      attachments: [{ filename: 'INV-1.pdf', content: pdf }],
+    })
+  );
 });
 
 test('sends other store emails with the same sender and smtp setup', async () => {

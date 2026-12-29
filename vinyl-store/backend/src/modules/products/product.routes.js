@@ -79,14 +79,18 @@ router.get(
   productController.getProductOptions
 );
 
-router.get('/:id', (req, res, next) => {
-  const id = Number(req.params.id);
-  if (!/^\d+$/.test(req.params.id) || id < 1 || id > MAX_INT) {
-    return res.status(404).json({ error: 'Product not found' });
-  }
-  req.params.id = id;
-  next();
-}, productController.getProductById);
+router.get(
+  '/:id',
+  (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!/^\d+$/.test(req.params.id) || id < 1 || id > MAX_INT) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    req.params.id = id;
+    next();
+  },
+  productController.getProductById
+);
 
 //only product managers can add records, the auth is on this route only so the catalog stays public
 router.post(

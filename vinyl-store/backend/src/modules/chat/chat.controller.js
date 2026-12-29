@@ -31,10 +31,7 @@ async function active(req, res, next) {
 
 async function claim(req, res, next) {
   try {
-    const conversation = await chatService.claimConversation(
-      Number(req.params.id),
-      req.user.id
-    );
+    const conversation = await chatService.claimConversation(Number(req.params.id), req.user.id);
     res.status(200).json(conversation);
   } catch (err) {
     next(err);
@@ -95,11 +92,7 @@ async function uploadAttachment(req, res, next) {
     const message = await prisma.chatMessage.create({
       data: {
         conversationId,
-        senderType: req.user
-          ? req.user.role === 'CUSTOMER'
-            ? 'CUSTOMER'
-            : 'AGENT'
-          : 'GUEST',
+        senderType: req.user ? (req.user.role === 'CUSTOMER' ? 'CUSTOMER' : 'AGENT') : 'GUEST',
         senderId: req.user?.id ?? null,
         attachmentUrl: url,
         attachmentType: req.attachment.mimeType,

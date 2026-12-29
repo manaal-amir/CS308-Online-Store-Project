@@ -79,8 +79,8 @@ async function issueInvoice(order, userId) {
   } catch (err) {
     //emailedAt stays empty, so the team can see which invoices were never emailed
     console.error(
-    `[checkout] invoice email for order ${order.id} failed: ${scrubEmails(err.message)}`
-  );
+      `[checkout] invoice email for order ${order.id} failed: ${scrubEmails(err.message)}`
+    );
   }
   return invoice.invoiceNumber;
 }

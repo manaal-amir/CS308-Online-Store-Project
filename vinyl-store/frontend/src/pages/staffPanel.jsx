@@ -3,51 +3,9 @@ import NavBar from "../components/layout/navBar.jsx";
 import Footer from "../components/layout/footer.jsx";
 import AgentChat from "../components/layout/agentChat.jsx";
 import { getAuthSession, subscribeToAuthSession } from "../utils/authSession.js";
+import { overviewTab, staffRoles, supportTab } from "../utils/staffTabs.js";
 import "../styles/orders.css";
 import "../styles/staffPanel.css";
-
-const overviewTab = { href: "/manager", label: "Overview" };
-const invoicesTab = { href: "/manager/invoices", label: "Invoices" };
-
-const pricesTab = { href: "/manager/prices", label: "Prices" };
-const returnsTab = { href: "/manager/returns", label: "Returns" };
-const supportTab = { href: "/manager/support", label: "Support chats" };
-const discountsTab = { href: "/manager/discounts", label: "Discounts" };
-const revenueTab = { href: "/manager/revenue", label: "Revenue & Profit" };
-
-const staffRoles = {
-  PRODUCT_MANAGER: {
-    title: "Product management",
-    tabs: [
-      { href: "/manager/deliveries", label: "Deliveries" },
-      { href: "/manager/catalogue", label: "Catalogue" },
-      { href: "/manager/comments", label: "Comments" },
-      invoicesTab,
-      { href: "/manager/genres", label: "Genres" },
-    ],
-  },
-
-  SALES_MANAGER: {
-    title: "Sales management",
-    tabs: [
-      overviewTab,
-      pricesTab,
-      discountsTab,
-      revenueTab,
-      invoicesTab,
-      returnsTab,
-    ],
-  },
-
-  SUPPORT_AGENT: {
-    title: "Customer support",
-    tabs: [supportTab],
-  },
-};
-
-export function getStaffLandingPath(role) {
-  return Object.hasOwn(staffRoles, role) ? staffRoles[role].tabs[0]?.href : undefined;
-}
 
 export default function StaffPanel({ path, children }) {
   const [session, setSession] = useState(getAuthSession);

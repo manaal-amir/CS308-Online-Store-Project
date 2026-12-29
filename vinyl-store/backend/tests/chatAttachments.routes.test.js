@@ -84,9 +84,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   });
 
   it('serves the file to a guest with the matching x-guest-token', async () => {
-    prisma.chatConversation.findUnique.mockResolvedValue(
-      conv({ customerId: null, guestToken })
-    );
+    prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: null, guestToken }));
     const res = await request(app)
       .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('x-guest-token', guestToken);
@@ -94,9 +92,7 @@ describe('GET /uploads/:conversationId/:fileName', () => {
   });
 
   it('refuses a guest with the wrong token', async () => {
-    prisma.chatConversation.findUnique.mockResolvedValue(
-      conv({ customerId: null, guestToken })
-    );
+    prisma.chatConversation.findUnique.mockResolvedValue(conv({ customerId: null, guestToken }));
     const res = await request(app)
       .get(`/uploads/${CONV_ID}/${testFile}`)
       .set('x-guest-token', 'wrong-token');

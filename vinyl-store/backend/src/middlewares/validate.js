@@ -7,7 +7,9 @@ const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
 //characters that are never real text: control characters other than tab and line breaks
 //(a null byte even makes postgres fail with a 500) and the direction overrides that can make
 //a comment or a name show different text than what is really stored
+//the control characters are matched on purpose, so the no-control-regex lint rule is off here
 const FORBIDDEN_CHARACTERS =
+  //oxlint-disable-next-line no-control-regex
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
 
 //line breaks are only allowed in fields marked multiline, like addresses and comments

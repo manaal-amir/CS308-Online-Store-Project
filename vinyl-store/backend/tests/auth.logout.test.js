@@ -28,11 +28,9 @@ test('logout rejects the signed-out token and leaves another login active', asyn
   prisma.revokedToken.upsert.mockImplementation(({ where }) => where.digest);
   prisma.$transaction.mockImplementation(async ([, digest]) => revoked.add(digest));
 
-  const token = (jwtid) => 'Bearer ' + jwt.sign(
-    { id: 7, role: 'CUSTOMER' },
-    process.env.JWT_SECRET,
-    { jwtid, expiresIn: '1h' }
-  );
+  const token = (jwtid) =>
+    'Bearer ' +
+    jwt.sign({ id: 7, role: 'CUSTOMER' }, process.env.JWT_SECRET, { jwtid, expiresIn: '1h' });
   const first = token('first-login');
   const second = token('second-login');
 

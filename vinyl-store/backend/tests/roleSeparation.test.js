@@ -244,9 +244,7 @@ describe('role separation', () => {
 
   describe('sales manager', () => {
     it('unauthenticated request to PATCH /api/products/:id/price returns 401', async () => {
-      const res = await request(app)
-        .patch('/api/products/1/price')
-        .send({ price: 100 });
+      const res = await request(app).patch('/api/products/1/price').send({ price: 100 });
       expect(res.status).toBe(401);
     });
 
@@ -305,9 +303,7 @@ describe('role separation', () => {
     });
 
     it('unauthenticated request to revenue report returns 401', async () => {
-      const res = await request(app).get(
-        '/api/reports/revenue?from=2026-12-01&to=2026-12-07'
-      );
+      const res = await request(app).get('/api/reports/revenue?from=2026-12-01&to=2026-12-07');
       expect(res.status).toBe(401);
     });
   });
@@ -476,9 +472,7 @@ describe('role separation', () => {
     });
 
     it('guest token that is not a uuid is rejected (SCRUM-89)', async () => {
-      const res = await request(app)
-        .post('/api/chat')
-        .send({ guestToken: 'guest-test-123' });
+      const res = await request(app).post('/api/chat').send({ guestToken: 'guest-test-123' });
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ error: 'guestToken must be a valid guest token' });
     });

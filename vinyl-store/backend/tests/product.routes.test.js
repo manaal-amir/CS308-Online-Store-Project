@@ -68,7 +68,8 @@ describe('product routes', () => {
   });
 
   it('rejects overlong product names before writing to the database', async () => {
-    const response = await request(app).post('/api/products')
+    const response = await request(app)
+      .post('/api/products')
       .set('Authorization', productManager)
       .send({
         name: 'A'.repeat(201),

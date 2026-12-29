@@ -1,16 +1,22 @@
-# React + Vite
+# Vinyl Store frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite storefront and staff panel for the CS 308 vinyl store. Setup, environment and team notes are in the main README at the repository root.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev        # http://localhost:5173, the backend must run on http://localhost:3000
+npm run lint       # oxlint, rules in .oxlintrc.json
+npm test           # Vitest + React Testing Library
+npm run build      # production build in dist/
+```
 
-## React Compiler
+## Layout
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- `src/pages/`: one file per page, including the staff panel pages
+- `src/components/`: shared parts such as the header, chat, records and reviews
+- `src/services/`: API calls to the backend
+- `src/hooks/` and `src/utils/`: shared state and helpers
+- `src/styles/`: CSS, one file per area
+- `tests/`: tests, in the same folders as the code they cover
