@@ -35,8 +35,9 @@
   height: auto;
   /* same left and right edges as the original header; below the 32px banner the logo row
      has the same space above and below it */
-  padding: 50px 36px 18px;
-  gap: clamp(12px, 1.8vw, 30px);
+  padding: 48px 36px 16px;
+  gap: 12px;
+  align-items: center;
   background: #fcf9f4;
   border-bottom: 1px solid var(--vinyl-border);
   color: var(--vinyl-ink);
@@ -46,7 +47,8 @@
   content: "THE JOY OF ANALOG  ·  DISCOVER THE ART OF LISTENING";
   position: absolute;
   inset: 0 0 auto;
-  min-height: 32px;
+  height: 32px;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   padding: 5px 12px;
@@ -68,14 +70,20 @@
   border-radius: 0;
   color: var(--vinyl-ink);
 }
+.vinyl-site.atelier-storefront .vinyl-logo-word {
+  line-height: 1;
+  transform: translateY(1px);
+}
+
 .vinyl-site.atelier-storefront .vinyl-nav nav {
+  margin-left: 18px;
   gap: clamp(12px, 1.5vw, 26px);
   font-size: 13px;
   font-weight: 600;
   color: #6c6067;
 }
 .vinyl-site.atelier-storefront .vinyl-nav nav a {
-  padding: 8px 0;
+  padding: 9px 0 7px;
   border-bottom: 2px solid transparent;
 }
 .vinyl-site.atelier-storefront .vinyl-nav nav a:hover {
@@ -118,6 +126,12 @@
 .vinyl-site.atelier-storefront .nav-actions svg { stroke: #593047; }
 .vinyl-site.atelier-storefront .cart-count-badge { background: #593047; color: #fff; }
 .vinyl-site.atelier-storefront .vinyl-nav .skip-link { top: 33px; }
+
+@media (min-width: 981px) {
+  .vinyl-site.atelier-storefront .nav-actions {
+    margin-right: -8px;
+  }
+}
 
 /* Editorial cover story */
 .vinyl-site.atelier-storefront .vinyl-hero {
@@ -516,7 +530,7 @@
 }
 
 @media (max-width: 1180px) {
-  .vinyl-site.atelier-storefront .vinyl-nav { padding-inline: 24px; gap: 18px; }
+  .vinyl-site.atelier-storefront .vinyl-nav { padding-inline: 24px; gap: 12px; }
     .vinyl-site.atelier-storefront .vinyl-nav nav { gap: 14px; }
   .vinyl-site.atelier-storefront .nav-search-form { flex-basis: 195px; }
   .vinyl-site.atelier-storefront .vinyl-hero { margin-inline: 24px; }
