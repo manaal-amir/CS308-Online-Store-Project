@@ -76,7 +76,7 @@
 }
 
 .vinyl-site.atelier-storefront .vinyl-nav nav {
-  margin-left: auto;
+  margin-left: 18px;
   gap: clamp(12px, 1.5vw, 26px);
   font-size: 13px;
   font-weight: 600;
