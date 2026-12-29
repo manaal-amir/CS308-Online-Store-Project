@@ -75,3 +75,27 @@ test.each(["/missing-page", "/product/abc", "/manager/missing"])(
     expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("/");
   },
 );
+
+
+test("SCRUM-278 directs the old account settings route to profile", () => {
+  window.history.replaceState({}, "", "/account-settings");
+  render(<App />);
+
+  expect(window.location.pathname).toBe("/profile");
+  expect(screen.getByRole("heading", { name: "Please sign in" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Account Settings" })).toBeNull();
+});
+
+test("SCRUM-278 customer Contact our team opens the existing chat panel", () => {
+  saveAuthSession({ token: "vitest-customer", user: { id: 8, email: "member@example.com", role: "CUSTOMER" } });
+  window.history.replaceState({}, "", "/profile");
+  render(<App />);
+
+  const contact = screen.getByRole("button", { name: "Contact our team →" });
+  const launcher = screen.getByRole("button", { name: "Support chat" });
+  expect(launcher.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(contact);
+  expect(launcher.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("region", { name: "Support chat" })).toBeTruthy();
+});

@@ -48,8 +48,7 @@
 }
 
 .account-breadcrumb a:hover,
-.account-panel-heading > a:hover,
-.security-row a:hover {
+.account-panel-heading > a:hover {
   color: var(--vinyl-burgundy);
 }
 
@@ -138,16 +137,25 @@
 }
 
 .sidebar-help p,
-.sidebar-help a {
+.sidebar-help button {
   color: var(--vinyl-muted);
   font-size: 14px;
   line-height: 1.5;
 }
 
-.sidebar-help a {
+.sidebar-help button {
   display: inline-block;
   margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--vinyl-burgundy);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-help button:hover {
+  text-decoration: underline;
 }
 
 .account-content {
@@ -187,8 +195,7 @@
 }
 
 .account-stat-card,
-.account-panel,
-.settings-panel {
+.account-panel {
   border: 1px solid var(--vinyl-border);
   background: var(--vinyl-surface);
 }
@@ -237,8 +244,7 @@
   gap: 14px;
 }
 
-.account-panel-heading h2,
-.settings-panel h2 {
+.account-panel-heading h2 {
   margin: 4px 0 0;
   color: var(--vinyl-ink);
   font: 500 20px/1.15 "Cormorant Garamond", Georgia, serif;
@@ -611,46 +617,7 @@
   font-size: 14px;
 }
 
-.settings-form {
-  display: grid;
-  gap: 14px;
-}
 
-.settings-panel {
-  padding: 18px;
-}
-
-.settings-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 17px;
-}
-
-.account-avatar.small {
-  width: 35px;
-  height: 35px;
-  flex: 0 0 35px;
-  font-size: 12px;
-}
-
-.settings-section-heading h2 {
-  margin: 0;
-}
-
-.settings-section-heading p {
-  margin-top: 3px;
-  color: var(--vinyl-muted);
-  font-size: 14px;
-}
-
-.settings-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 11px 14px;
-}
-
-.settings-fields label,
 .auth-form-panel form > label {
   display: grid;
   gap: 5px;
@@ -658,8 +625,6 @@
   font-size: 12px;
 }
 
-.settings-fields input,
-.settings-fields textarea,
 .auth-form-panel input:not([type="checkbox"]) {
   width: 100%;
   min-width: 0;
@@ -673,120 +638,9 @@
   font-size: 14px;
 }
 
-.settings-fields textarea {
-  resize: vertical;
-  line-height: 1.45;
-}
-
-.settings-fields input:focus,
-.settings-fields textarea:focus,
 .auth-form-panel input:focus {
   box-shadow: 0 0 0 2px var(--accent-bg);
   border-color: var(--vinyl-burgundy);
-}
-
-.settings-bio {
-  grid-column: 1 / -1;
-}
-
-.preferences-panel > div:first-child {
-  margin-bottom: 8px;
-}
-
-.preference-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  min-height: 49px;
-  border-top: 1px solid var(--vinyl-border);
-  cursor: pointer;
-}
-
-.preference-row span,
-.preference-row small {
-  display: block;
-}
-
-.preference-row strong,
-.security-row strong {
-  color: var(--vinyl-ink);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.preference-row small,
-.security-row p {
-  margin-top: 2px;
-  color: var(--vinyl-muted);
-  font-size: 12px;
-}
-
-/* A description, not a label, so it uses the body size. */
-.security-row p {
-  font-size: 14px;
-}
-
-.preference-row input {
-  appearance: none;
-  width: 25px;
-  height: 14px;
-  flex: 0 0 25px;
-  margin: 0;
-  border: 1px solid var(--vinyl-border);
-  border-radius: 99px;
-  background: var(--vinyl-surface);
-  cursor: pointer;
-  transition: background .15s;
-}
-
-.preference-row input::before {
-  content: "";
-  display: block;
-  width: 10px;
-  height: 10px;
-  margin: 1px;
-  border-radius: 50%;
-  background: var(--vinyl-cream);
-  transition: transform .15s;
-}
-
-.preference-row input:checked {
-  background: var(--vinyl-burgundy);
-}
-
-.preference-row input:checked::before {
-  transform: translateX(11px);
-  background: var(--vinyl-cream);
-}
-
-.security-panel > div:first-child {
-  margin-bottom: 8px;
-}
-
-.security-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: center;
-  min-height: 48px;
-  border-top: 1px solid var(--vinyl-border);
-}
-
-.security-row a,
-.security-row button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--vinyl-burgundy);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.settings-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .account-secondary-button {
@@ -800,21 +654,11 @@
   font-size: 14px;
 }
 
-.settings-actions > span {
-  margin-left: auto;
-  color: var(--vinyl-muted);
-  font-size: 12px;
-}
-
 .account-notice {
   margin: 10px 0 0;
   color: var(--vinyl-burgundy);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.settings-notice {
-  margin-top: 0;
 }
 
 .auth-page {
@@ -1028,27 +872,11 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .settings-fields {
-    grid-template-columns: 1fr;
-  }
-
-  .settings-bio {
-    grid-column: auto;
-  }
-
   .wishlist-heading {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .settings-actions {
-    flex-wrap: wrap;
-  }
-
-  .settings-actions > span {
-    width: 100%;
-    margin: 4px 0 0;
-  }
 }
 
 .wishlist-cover-image {
@@ -1060,10 +888,8 @@
   border-radius: inherit;
 }
 
-/* these fields remove the outline, so keyboard users get it back */
-.auth-form-panel input:focus-visible,
-.settings-fields input:focus-visible,
-.settings-fields textarea:focus-visible {
+/* Restore visible keyboard focus for the authentication fields. */
+.auth-form-panel input:focus-visible {
   outline: 2px solid var(--vinyl-burgundy);
   outline-offset: 2px;
 }

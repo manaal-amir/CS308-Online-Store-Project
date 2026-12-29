@@ -36,18 +36,14 @@ import { passwordProblem, signUpProblem } from "../utils/signUpValidation.js";
 
 // "/sign-in/" and "/sign-in" are the same page.
 function currentPath() {
-  return window.location.pathname.replace(/(.)\/+$/, "$1");
+  const path = window.location.pathname.replace(/(.)\/+$/, "$1");
+  return path === "/account-settings" ? "/profile" : path;
 }
 
 const profileSections = [
   { href: "/profile", label: "Profile overview", icon: "◉" },
   { href: "/orders", label: "My Orders", icon: "▤", customerOnly: true },
   { href: "/wishlist", label: "Wishlist", icon: "♡", customerOnly: true },
-  {
-    href: "/account-settings",
-    label: "Account Settings",
-    icon: "⚙",
-  },
 ];
 
 
@@ -102,9 +98,14 @@ export default function Account() {
 
   useEffect(() => {
     function handleNavigation() {
+      // Keep old bookmarks working without rendering the removed Settings page.
+      if (window.location.pathname.replace(/(.)\/+$/, "$1") === "/account-settings") {
+        window.history.replaceState(window.history.state, "", "/profile");
+      }
       setPath(currentPath());
     }
 
+    handleNavigation();
     window.addEventListener("popstate", handleNavigation);
 
     return () => {
@@ -391,23 +392,6 @@ export default function Account() {
             onRetry={() => setWishlistLoadAttempt((attempt) => attempt + 1)}
             onRemove={handleRemoveWishlist}
             removingId={removingWishlistId}
-          />
-        </AccountShell>
-      );
-    }
-
-    if (path === "/account-settings") {
-      return (
-        <AccountShell
-          activePath={path}
-          user={session.user}
-          onLogout={handleLogout}
-        >
-          <SettingsPage
-            key={session.token}
-            token={session.token}
-            notice={notice}
-            setNotice={setNotice}
           />
         </AccountShell>
       );
@@ -773,9 +757,14 @@ function AccountShell({
               We're here to help with your orders
               and account.
             </p>
-            <a href="mailto:hello@vinyl.example">
-              Contact our team →
-            </a>
+            {!isStaff && (
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("support-chat:open"))}
+              >
+                Contact our team →
+              </button>
+            )}
           </div>
         </aside>
 
@@ -983,7 +972,6 @@ function OverviewPage({
               </span>
               <h2>Account information</h2>
             </div>
-            <a href="/account-settings">View settings →</a>
           </div>
 
 
@@ -1250,262 +1238,6 @@ function WishlistCard({ record, onRemove, removing = false }) {
         View Product
       </a>
     </article>
-  );
-}
-
-function SettingsPage({ token, notice, setNotice }) {
-  const { profile, profileLoading, profileError, retryProfile } = useAccountProfile(token);
-  if (profileLoading) return <p role="status">Loading your profile...</p>;
-  if (profileError) {
-    return (
-      <>
-        <p role="alert">Could not load your profile: {profileError}</p>
-        <RetryButton onClick={retryProfile} />
-      </>
-    );
-  }
-  return <SettingsForm user={profile} notice={notice} setNotice={setNotice} />;
-}
-
-function SettingsForm({ user, notice, setNotice }) {
-  const initials =
-    [user?.name?.[0], user?.lastname?.[0]]
-      .filter(Boolean)
-      .join("")
-      .toUpperCase() ||
-    user?.email?.charAt(0).toUpperCase() ||
-    "?";
-  const [preferences, setPreferences] = useState({
-    updates: true,
-    offers: true,
-    recommendations: false,
-  });
-
-
-  function saveSettings(event) {
-    event.preventDefault();
-    setNotice(
-      "Coming soon — account settings cannot be saved yet."
-    );
-  }
-
-
-  function togglePreference(key) {
-    setPreferences((current) => ({
-      ...current,
-      [key]: !current[key],
-    }));
-    setNotice("");
-  }
-
-  return (
-    <>
-      <header className="account-heading">
-        <span className="account-eyebrow">
-          MY ACCOUNT / ACCOUNT SETTINGS
-        </span>
-        <h1>Account Settings</h1>
-        <p>
-          View your account information. Editing and
-          preferences are coming soon.
-        </p>
-      </header>
-
-      <form
-        className="settings-form"
-        onSubmit={saveSettings}
-      >
-        <section className="settings-panel">
-          <div className="settings-section-heading">
-            <span className="account-avatar small">
-              {initials}
-            </span>
-            <div>
-              <h2>Personal information</h2>
-              <p>
-                Your details help us make your
-                experience more personal.
-              </p>
-            </div>
-          </div>
-
-          <div className="settings-fields">
-            <label>
-              First name
-              <input
-                name="firstName"
-                defaultValue={user?.name ?? ""}
-                readOnly
-              />
-            </label>
-
-            <label>
-              Last name
-              <input
-                name="lastName"
-                defaultValue={user?.lastname ?? ""}
-                readOnly
-              />
-            </label>
-
-            <label>
-              Email address
-              <input
-                name="email"
-                type="email"
-                defaultValue={user?.email ?? ""}
-                readOnly
-              />
-            </label>
-
-            <label>
-              Home address
-              <input
-                name="homeAddress"
-                defaultValue={user?.homeAddress ?? ""}
-                readOnly
-              />
-            </label>
-
-            <label className="settings-bio">
-              A little about you
-              <textarea
-                disabled
-                name="bio"
-                defaultValue=""
-                rows="3"
-                placeholder="Coming soon"
-              />
-            </label>
-          </div>
-        </section>
-
-        <section className="settings-panel preferences-panel">
-          <div>
-            <span className="account-eyebrow">
-              STAY IN THE GROOVE
-            </span>
-            <h2>Your preferences</h2>
-            <p>
-              Coming soon — notification preferences
-              cannot be changed yet.
-            </p>
-          </div>
-
-          <PreferenceToggle
-            title="Wishlist updates"
-            description="Get updates when records on your wishlist are back in stock."
-            checked={preferences.updates}
-            onChange={() =>
-              togglePreference("updates")
-            }
-          />
-
-          <PreferenceToggle
-            title="Special offers"
-            description="Hear about new releases, member perks, and special offers."
-            checked={preferences.offers}
-            onChange={() =>
-              togglePreference("offers")
-            }
-          />
-
-          <PreferenceToggle
-            title="Personal recommendations"
-            description="Receive picks based on the records and genres you love."
-            checked={preferences.recommendations}
-            onChange={() =>
-              togglePreference("recommendations")
-            }
-          />
-        </section>
-
-        <section className="settings-panel security-panel">
-          <div>
-            <span className="account-eyebrow">
-              KEEP YOUR ACCOUNT SAFE
-            </span>
-            <h2>Password &amp; security</h2>
-          </div>
-
-          <div className="security-row">
-            <div>
-              <strong>Password</strong>
-              <p>Password management is coming soon.</p>
-            </div>
-            <span>Coming soon</span>
-          </div>
-
-          <div className="security-row">
-            <div>
-              <strong>
-                Two-step verification
-              </strong>
-              <p>
-                Add an extra layer of security
-                to your account.
-              </p>
-            </div>
-
-            <button type="button" disabled>
-              Coming soon
-            </button>
-          </div>
-        </section>
-
-        {notice && (
-          <p
-            className="account-notice settings-notice"
-            role="status"
-          >
-            {notice}
-          </p>
-        )}
-
-        <div className="settings-actions">
-          <button
-            className="account-primary-button"
-            type="submit"
-          >
-            Save Changes (Coming soon)
-          </button>
-
-          <a
-            className="account-secondary-button"
-            href="/profile"
-          >
-            Cancel
-          </a>
-
-          <span>
-            Coming soon — settings changes are not saved.
-          </span>
-        </div>
-      </form>
-    </>
-  );
-}
-
-function PreferenceToggle({
-  title,
-  description,
-  checked,
-  onChange,
-}) {
-  return (
-    <label className="preference-row">
-      <span>
-        <strong>{title}</strong>
-        <small>{description}</small>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={onChange}
-        disabled
-      />
-    </label>
   );
 }
 
