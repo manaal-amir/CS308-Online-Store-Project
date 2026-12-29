@@ -413,6 +413,11 @@
 .vinyl-site.atelier-storefront .genres-browse-card { border-radius: 14px; }
 .vinyl-site.atelier-storefront .genres-browse-heading h1,
 .vinyl-site.atelier-storefront .genre-collection-copy h1 { font-size: clamp(42px, 4vw, 66px); }
+/* SCRUM-274: keep the genre banner title legible on dark artwork. */
+.vinyl-site.atelier-storefront .genre-collection-copy h1 {
+  color: var(--vinyl-cream);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
+}
 
 /* Product detail: airy artwork panel and a boutique purchase card */
 .vinyl-site.atelier-storefront .product-page { padding-top: 55px; }
