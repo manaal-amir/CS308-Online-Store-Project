@@ -751,21 +751,21 @@ function AccountShell({
             </a>
           </nav>
 
-          <div className="sidebar-help">
-            <h3>Need a hand?</h3>
-            <p>
-              We're here to help with your orders
-              and account.
-            </p>
-            {!isStaff && (
+          {!isStaff && (
+            <div className="sidebar-help">
+              <h3>Need a hand?</h3>
+              <p>
+                We're here to help with your orders
+                and account.
+              </p>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event("support-chat:open"))}
               >
                 Contact our team →
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </aside>
 
         <section className="account-content">

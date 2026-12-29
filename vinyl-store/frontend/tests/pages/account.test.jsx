@@ -659,19 +659,23 @@ describe("SCRUM-278 account settings removal", () => {
     expect(within(profilePanel).getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
-  test("hides settings links for staff while retaining their profile and staff panel", async () => {
-    const staff = { ...profile, role: "PRODUCT_MANAGER" };
-    saveAuthSession({ ...authenticated, user: staff });
-    vi.stubGlobal("fetch", vi.fn(async () => response(staff)));
-    window.history.pushState({}, "", "/profile");
-    render(<Account />);
+  test.each(["PRODUCT_MANAGER", "SALES_MANAGER", "SUPPORT_AGENT"])(
+    "hides account settings and help box for %s while retaining the profile and staff panel",
+    async (role) => {
+      const staff = { ...profile, role };
+      saveAuthSession({ ...authenticated, user: staff });
+      vi.stubGlobal("fetch", vi.fn(async () => response(staff)));
+      window.history.pushState({}, "", "/profile");
+      render(<Account />);
 
-    const nav = within(screen.getByRole("navigation", { name: "Account navigation" }));
-    expect(nav.getByRole("link", { name: "Staff panel" })).toBeTruthy();
-    expect(nav.queryByRole("link", { name: "Account Settings" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Contact our team →" })).toBeNull();
-    expect(await screen.findByText("Nora")).toBeTruthy();
-  });
+      const nav = within(screen.getByRole("navigation", { name: "Account navigation" }));
+      expect(nav.getByRole("link", { name: "Staff panel" })).toBeTruthy();
+      expect(nav.queryByRole("link", { name: "Account Settings" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Contact our team →" })).toBeNull();
+      expect(screen.queryByText("Need a hand?")).toBeNull();
+      expect(await screen.findByText("Nora")).toBeTruthy();
+    },
+  );
 
   test("customer contact button opens the existing support chat event", () => {
     saveAuthSession(authenticated);
