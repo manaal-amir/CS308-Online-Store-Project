@@ -258,3 +258,15 @@ describe("Shop search with filters", () => {
     expect(isShown("Discovery Live")).toBe(false); // the stock filter is still on
   });
 });
+
+test("shows the discount only on the reduced record", async () => {
+  getProducts.mockResolvedValue([
+    { ...product(1, "Kind of Blue", "Jazz"), price: 850, originalPrice: 1000 },
+    { ...product(2, "Abbey Road", "Rock"), originalPrice: null },
+  ]);
+  render(<Shop />);
+  const prices = (await screen.findByText("15% off")).parentElement;
+  expect(prices.textContent).toContain("850,00");
+  expect(prices.querySelector("del").textContent).toContain("1.000,00");
+  expect(document.querySelectorAll("del")).toHaveLength(1);
+});

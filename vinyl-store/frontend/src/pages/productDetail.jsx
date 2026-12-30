@@ -1,4 +1,5 @@
 // Product detail page (VS-08/09/10): shows every product field and the stock quantity.
+import ProductPrice from "../components/records/productPrice.jsx";
 import CoverImage from "../components/records/coverImage.jsx";
 import VinylSleeve from "../components/records/vinylSleeve.jsx";
 import "../styles/vinylSleeve.css";
@@ -18,7 +19,6 @@ import ApprovedComments from "../components/reviews/commentList.jsx";
 import useCartToast from "../hooks/useCartToast.js";
 import {
   displayValue,
-  formatPrice,
   relationName,
   stockLabel,
 } from "../utils/productFormat.js";
@@ -153,7 +153,9 @@ export function ProductDetails({ product }) {
 
         {/* everything needed to buy sits together, before the wish list */}
         <div className="product-buy">
-          <p className="product-price">{formatPrice(product.price)}</p>
+          <p className="product-price">
+            <ProductPrice price={product.price} originalPrice={product.originalPrice} />
+          </p>
           <p className={`product-stock${inStock ? "" : " is-out"}`} role="status">
             {stockLabel(product.quantity)}
           </p>
