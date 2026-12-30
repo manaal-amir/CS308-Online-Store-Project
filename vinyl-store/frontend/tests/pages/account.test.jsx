@@ -473,6 +473,23 @@ describe("account wishlist", () => {
   });
 
 
+  test("links the cover and title to the product independently of removal", async () => {
+    mockWishlistApi({ items: [{ ...savedItem, imageUrl: "/cover.jpg" }] });
+    openWishlist();
+
+    const cover = await screen.findByRole("link", { name: "View Test Record" });
+    expect(within(cover).getByRole("img", { name: "Test Record cover" })).toBeTruthy();
+    for (const link of [
+      cover,
+      screen.getByRole("link", { name: "Test Record" }),
+      screen.getByRole("link", { name: "View Product" }),
+    ]) {
+      expect(link.getAttribute("href")).toBe("/product/17");
+    }
+    const remove = screen.getByRole("button", { name: "Remove Test Record from wishlist" });
+    expect(remove.closest("a")).toBeNull();
+  });
+
   test("displays product artwork provided by the wishlist API", async () => {
     mockWishlistApi({
       items: [

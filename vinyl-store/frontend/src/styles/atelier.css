@@ -473,6 +473,12 @@
 .vinyl-site.atelier-storefront .checkout-summary-line { border-color: #e6d9d6; }
 .vinyl-site.atelier-storefront .account-site,
 .vinyl-site.atelier-storefront .account-page { background: #faf6ef; }
+.vinyl-site.atelier-storefront .wishlist-record-info h2 {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
 .vinyl-site.atelier-storefront .account-panel,
 .vinyl-site.atelier-storefront .account-stat-card,
 .vinyl-site.atelier-storefront .wishlist-card,

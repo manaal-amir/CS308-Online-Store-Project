@@ -1211,23 +1211,25 @@ function WishlistPage({
 }
 
 function WishlistCard({ record, onRemove, removing = false }) {
+  const productUrl = `/product/${record.id}`;
+
   return (
     <article className="wishlist-card">
-
       <div className="wishlist-artwork">
-        <CoverImage
-          className="wishlist-cover-image"
-          src={record.imageUrl}
-          alt={`${record.title} cover`}
-          loading="lazy"
-        >
-          <RecordArtwork record={record} />
-        </CoverImage>
-
+        <a href={productUrl} aria-label={`View ${record.title}`}>
+          <CoverImage
+            className="wishlist-cover-image"
+            src={record.imageUrl}
+            alt={`${record.title} cover`}
+            loading="lazy"
+          >
+            <RecordArtwork record={record} />
+          </CoverImage>
+        </a>
 
         <button
           type="button"
-          className="wishlist-remove"
+          className="save-record is-saved"
           disabled={removing}
           onClick={onRemove}
           aria-label={`Remove ${record.title} from wishlist`}
@@ -1237,8 +1239,8 @@ function WishlistCard({ record, onRemove, removing = false }) {
       </div>
 
       <div className="wishlist-record-info">
-        <p>{record.artist}</p>
-        <h2>{record.title}</h2>
+        {record.artist && <p>{record.artist}</p>}
+        <h2><a href={productUrl}>{record.title}</a></h2>
         <strong>
           {formatPrice(record.price)}
         </strong>
@@ -1246,7 +1248,7 @@ function WishlistCard({ record, onRemove, removing = false }) {
 
       <a
         className="account-primary-button wishlist-add"
-        href={`/product/${record.id}`}
+        href={productUrl}
       >
         View Product
       </a>

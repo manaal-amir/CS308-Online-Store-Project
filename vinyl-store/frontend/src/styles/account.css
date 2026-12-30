@@ -522,39 +522,52 @@
   opacity: .74;
 }
 
-.wishlist-remove {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 25px;
-  height: 25px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(56, 42, 28, .88);
-  color: var(--vinyl-cream);
-  cursor: pointer;
+.wishlist-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wishlist-artwork > a {
+  display: block;
+  height: 100%;
+}
+
+.wishlist-card :focus-visible {
+  outline: 3px solid var(--vinyl-burgundy);
+  outline-offset: 2px;
+}
+
+.wishlist-artwork > a:focus-visible,
+.wishlist-add:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 6px var(--vinyl-burgundy);
 }
 
 .wishlist-record-info {
-  min-height: 62px;
-  padding: 7px 0 4px;
+  padding: 10px;
 }
 
 .wishlist-record-info p {
-  overflow: hidden;
   color: var(--vinyl-muted);
-  font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 500 15px/1.3 "Cormorant Garamond", Georgia, serif;
 }
 
 .wishlist-record-info h2 {
-  overflow: hidden;
-  margin: 2px 0;
-  color: var(--vinyl-ink);
-  font: 500 15px/1.1 "Cormorant Garamond", Georgia, serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin: 2px 0 4px;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.wishlist-record-info a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wishlist-record-info a:hover {
+  text-decoration: underline;
 }
 
 .wishlist-record-info strong {
@@ -582,6 +595,7 @@
 }
 
 .wishlist-add {
+  margin-top: auto;
   width: 100%;
   min-height: 29px;
 }
