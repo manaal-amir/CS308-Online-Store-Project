@@ -453,3 +453,17 @@ describe("getFromOrder (back link to the order the record was opened from)", () 
     },
   );
 });
+
+test("renders the sale price, struck-through original and rounded percentage", () => {
+  const html = render({ ...product, price: 84.99, originalPrice: 99.99 });
+  expect(html).toContain(formatPrice(84.99));
+  expect(html).toContain(`<del>${formatPrice(99.99)}</del>`);
+  expect(html).toContain("15% off");
+});
+
+test.each([undefined, null, 0, 1500, 1650])("hides discounts for originalPrice %s", (originalPrice) => {
+  const html = render({ ...product, originalPrice });
+  expect(html).toContain(formatPrice(product.price));
+  expect(html).not.toContain("<del>");
+  expect(html).not.toContain("% off");
+});
