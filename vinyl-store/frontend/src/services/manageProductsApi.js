@@ -30,6 +30,10 @@ export async function getProductOptions(token, signal) {
   return data;
 }
 
+export function addCategory(token, name) {
+  return requestProducts("/categories", token, { method: "POST", body: { name } });
+}
+
 export function addProduct(token, body) {
   return requestProducts("", token, { method: "POST", body });
 }

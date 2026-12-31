@@ -586,6 +586,8 @@ describe("account wishlist", () => {
           ...authenticated.user,
           name: "Test",
           lastname: "Member",
+          id: 891,
+          taxId: "1234567890",
           homeAddress: "Test Street",
         });
       }
@@ -612,6 +614,8 @@ describe("account wishlist", () => {
     render(<Account />);
 
     await waitFor(() => {
+      expect(screen.getByText("Customer ID").nextElementSibling.textContent).toBe("891");
+      expect(screen.getByText("Tax ID").nextElementSibling.textContent).toBe("1234567890");
       const wishlistStat = screen
         .getByText("Records saved for later")
         .closest(".account-stat-card");

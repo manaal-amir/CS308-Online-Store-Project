@@ -12,11 +12,13 @@ describe('user service getMe', () => {
       lastname: 'C',
       email: 't@x.com',
       homeAddress: 'St',
+      taxId: '1234567890',
       role: 'CUSTOMER',
       createdAt: new Date('2024-06-15T12:00:00Z'),
     });
     const user = await getMe(1);
     expect(user.email).toBe('t@x.com');
+    expect(user.taxId).toBe('1234567890');
     expect(user.createdAt).toEqual(new Date('2024-06-15T12:00:00Z'));
     expect(user).not.toHaveProperty('passwordHash');
     expect(prisma.user.findUnique).toHaveBeenCalledWith({
@@ -27,6 +29,7 @@ describe('user service getMe', () => {
         lastname: true,
         email: true,
         homeAddress: true,
+        taxId: true,
         role: true,
         createdAt: true,
       },

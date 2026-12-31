@@ -188,9 +188,13 @@ export default function ManagerDiscounts() {
 
       setSelectedIds([]);
 
+      const emails = result.emails;
+      const emailSummary = emails
+        ? ` Wishlist emails sent: ${emails.sent}. Captured locally: ${emails.captured}. Failed: ${emails.failed}.`
+        : "";
       setSuccessMessage(
         `${result.rate}% discount applied to ` +
-        `${result.products.length} record(s) successfully.`
+        `${result.products.length} record(s) successfully.` + emailSummary
       );
     } catch (error) {
       setSaveError(

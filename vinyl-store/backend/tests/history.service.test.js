@@ -28,6 +28,7 @@ describe('listOrders', () => {
         id: 3,
         status: 'PROCESSING',
         totalPrice: '4780.00',
+        invoice: { id: 42 },
         createdAt,
         items: [{ quantity: 2, product: { name: 'Discovery', imageUrl: '/d.png' } }],
       },
@@ -39,6 +40,7 @@ describe('listOrders', () => {
         status: 'PROCESSING',
         createdAt,
         total: 4780,
+        hasInvoice: true,
         itemCount: 2,
         covers: [{ name: 'Discovery', imageUrl: '/d.png' }],
       },
@@ -97,6 +99,7 @@ describe('getOrder', () => {
       createdAt,
       deliveryAddress: 'Orta Mah. Istanbul',
       cardLast4: '4242',
+      hasInvoice: false,
       total: 4780,
       items: [
         {

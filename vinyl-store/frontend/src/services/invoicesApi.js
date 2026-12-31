@@ -3,6 +3,19 @@ const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || ""
 ).replace(/\/+$/, "");
 
+export async function getInvoicePdf(token, orderId) {
+  const response = await authenticatedFetch(
+    `${API_BASE}/api/invoices/${encodeURIComponent(orderId)}/pdf`, token,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (!response.ok || !response.headers.get("content-type")?.startsWith("application/pdf")) {
+    throw new Error(response.status === 404
+      ? "This order has no available invoice."
+      : "Could not download the invoice. Please try again.");
+  }
+  return response.blob();
+}
+
 //GET /api/invoices/:orderId, customers only get their own invoices (404 otherwise)
 export async function getInvoice(token, orderId, signal) {
   let response;

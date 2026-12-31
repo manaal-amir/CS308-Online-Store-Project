@@ -1018,6 +1018,18 @@ function OverviewPage({
                   <dt>Last name</dt>
                   <dd>{profile.lastname || "—"}</dd>
                 </div>
+                {isCustomer && (
+                  <>
+                    <div>
+                      <dt>Customer ID</dt>
+                      <dd>{profile.id}</dd>
+                    </div>
+                    <div>
+                      <dt>Tax ID</dt>
+                      <dd>{profile.taxId || "Not provided"}</dd>
+                    </div>
+                  </>
+                )}
                 <div>
                   <dt>Email</dt>
                   <dd>{profile.email}</dd>

@@ -76,7 +76,16 @@ async function removeProduct(req, res, next) {
   }
 }
 
+async function createCategory(req, res, next) {
+  try {
+    res.status(201).json(await productService.createCategory(req.body.name));
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  createCategory,
   getProducts,
   getProductById,
   updateStock,

@@ -92,6 +92,14 @@ router.get(
   productController.getProductById
 );
 
+router.post(
+  '/categories',
+  authenticate,
+  authorize('PRODUCT_MANAGER'),
+  validate({ body: { name: { required: true, type: 'string', maxLength: 100 } } }),
+  productController.createCategory
+);
+
 //only product managers can add records, the auth is on this route only so the catalog stays public
 router.post(
   '/',

@@ -33,7 +33,7 @@
 .order-list > li {
   display: grid;
   /* the second column is kept on every row, so totals line up whether or not an order can be returned */
-  grid-template-columns: minmax(0, 1fr) 130px;
+  grid-template-columns: minmax(0, 1fr) 210px;
   align-items: center;
   border-bottom: 1px solid var(--vinyl-border);
 }
@@ -439,6 +439,33 @@
   align-items: center;
   gap: 10px;
   padding: 8px 8px 8px 16px;
+}
+
+.order-row-returns .invoice-download {
+  padding: 0;
+}
+
+.invoice-download {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 8px;
+}
+
+.invoice-download button {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--vinyl-burgundy);
+  cursor: pointer;
+}
+
+.invoice-download button:hover {
+  background: var(--vinyl-burgundy);
+  color: white;
 }
 
 .order-return-link {

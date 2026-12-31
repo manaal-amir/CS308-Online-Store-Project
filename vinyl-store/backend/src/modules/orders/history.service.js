@@ -24,6 +24,7 @@ async function listOrders(userId) {
       status: true,
       totalPrice: true,
       createdAt: true,
+      invoice: { select: { id: true } },
       //the order list shows a few covers and how many records are in each order
       items: {
         orderBy: { id: 'asc' },
@@ -37,6 +38,7 @@ async function listOrders(userId) {
     status: order.status,
     createdAt: order.createdAt,
     total: toMoney(order.totalPrice),
+    hasInvoice: Boolean(order.invoice),
     itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
     covers: order.items.slice(0, 3).map((item) => ({
       name: item.product.name,
@@ -52,6 +54,7 @@ async function getOrder(userId, orderId) {
   const order = await prisma.order.findFirst({
     where: { id: orderId, userId },
     include: {
+      invoice: { select: { id: true } },
       items: {
         orderBy: { id: 'asc' },
         include: { product: { include: { artist: true } } },
@@ -82,6 +85,7 @@ async function getOrder(userId, orderId) {
     id: order.id,
     status: order.status,
     createdAt: order.createdAt,
+    hasInvoice: Boolean(order.invoice),
     deliveryAddress: order.deliveryAddress,
     cardLast4: order.cardLast4,
     total: toMoney(order.totalPrice),
