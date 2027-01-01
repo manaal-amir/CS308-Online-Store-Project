@@ -26,16 +26,26 @@ describe('POST /api/products/categories', () => {
   const path = '/api/products/categories';
   it('only accepts product managers', async () => {
     await request(app).post(path).send({ name: 'CD' }).expect(401);
-    await request(app).post(path).set('Authorization', `Bearer ${tokenFor('CUSTOMER')}`)
-      .send({ name: 'CD' }).expect(403);
+    await request(app)
+      .post(path)
+      .set('Authorization', `Bearer ${tokenFor('CUSTOMER')}`)
+      .send({ name: 'CD' })
+      .expect(403);
     expect(productService.createCategory).not.toHaveBeenCalled();
   });
 
   it('rejects empty names and normalizes valid input', async () => {
-    await request(app).post(path).set('Authorization', productManager).send({ name: ' ' }).expect(400);
+    await request(app)
+      .post(path)
+      .set('Authorization', productManager)
+      .send({ name: ' ' })
+      .expect(400);
     productService.createCategory.mockResolvedValue({ id: 2, name: 'CD' });
-    await request(app).post(path).set('Authorization', productManager)
-      .send({ name: ' CD ' }).expect(201, { id: 2, name: 'CD' });
+    await request(app)
+      .post(path)
+      .set('Authorization', productManager)
+      .send({ name: ' CD ' })
+      .expect(201, { id: 2, name: 'CD' });
     expect(productService.createCategory).toHaveBeenCalledWith('CD');
   });
 });

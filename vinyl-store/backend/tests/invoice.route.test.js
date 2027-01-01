@@ -19,11 +19,18 @@ beforeEach(() => jest.resetAllMocks());
 describe('GET /api/invoices/:orderId/pdf', () => {
   it('checks ownership before returning a downloadable PDF', async () => {
     invoiceService.getInvoiceForRead.mockResolvedValue({
-      invoiceNumber: 'INV-42', issuedAt: new Date(), items: [], totalAmount: 0,
+      invoiceNumber: 'INV-42',
+      issuedAt: new Date(),
+      items: [],
+      totalAmount: 0,
     });
-    const res = await request(app).get('/api/invoices/42/pdf')
+    const res = await request(app)
+      .get('/api/invoices/42/pdf')
       .set('Authorization', `Bearer ${customerToken(2)}`);
-    expect(invoiceService.getInvoiceForRead).toHaveBeenCalledWith(42, expect.objectContaining({ id: 2 }));
+    expect(invoiceService.getInvoiceForRead).toHaveBeenCalledWith(
+      42,
+      expect.objectContaining({ id: 2 })
+    );
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/application\/pdf/);
     expect(res.headers['content-disposition']).toContain('invoice-42.pdf');
@@ -31,8 +38,11 @@ describe('GET /api/invoices/:orderId/pdf', () => {
   });
 
   it('keeps unavailable invoices private', async () => {
-    invoiceService.getInvoiceForRead.mockRejectedValue(Object.assign(new Error('Invoice not found'), { status: 404 }));
-    const res = await request(app).get('/api/invoices/42/pdf')
+    invoiceService.getInvoiceForRead.mockRejectedValue(
+      Object.assign(new Error('Invoice not found'), { status: 404 })
+    );
+    const res = await request(app)
+      .get('/api/invoices/42/pdf')
       .set('Authorization', `Bearer ${customerToken(2)}`);
     expect(res.status).toBe(404);
   });
