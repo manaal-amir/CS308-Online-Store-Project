@@ -231,7 +231,7 @@ describe("SCRUM-236 Sales Manager Discounts", () => {
 
     expect(
       await screen.findByText(
-        "15% discount applied to 2 record(s) successfully."
+        "15% discount applied to 2 record(s) successfully. Wishlist emails sent: 0. Captured locally: 0. Failed: 0."
       )
     ).toBeTruthy();
 

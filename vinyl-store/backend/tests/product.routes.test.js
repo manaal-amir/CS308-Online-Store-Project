@@ -7,6 +7,7 @@ jest.mock('../src/modules/products/product.service', () => ({
   updateStock: jest.fn(),
   getProductOptions: jest.fn(),
   createProduct: jest.fn(),
+  createCategory: jest.fn(),
   removeProduct: jest.fn(),
 }));
 const productService = require('../src/modules/products/product.service');
@@ -20,6 +21,34 @@ function tokenFor(role) {
   return jwt.sign({ id: 7, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
 }
 const productManager = `Bearer ${tokenFor('PRODUCT_MANAGER')}`;
+
+describe('POST /api/products/categories', () => {
+  const path = '/api/products/categories';
+  it('only accepts product managers', async () => {
+    await request(app).post(path).send({ name: 'CD' }).expect(401);
+    await request(app)
+      .post(path)
+      .set('Authorization', `Bearer ${tokenFor('CUSTOMER')}`)
+      .send({ name: 'CD' })
+      .expect(403);
+    expect(productService.createCategory).not.toHaveBeenCalled();
+  });
+
+  it('rejects empty names and normalizes valid input', async () => {
+    await request(app)
+      .post(path)
+      .set('Authorization', productManager)
+      .send({ name: ' ' })
+      .expect(400);
+    productService.createCategory.mockResolvedValue({ id: 2, name: 'CD' });
+    await request(app)
+      .post(path)
+      .set('Authorization', productManager)
+      .send({ name: ' CD ' })
+      .expect(201, { id: 2, name: 'CD' });
+    expect(productService.createCategory).toHaveBeenCalledWith('CD');
+  });
+});
 
 beforeEach(() => {
   jest.resetAllMocks();

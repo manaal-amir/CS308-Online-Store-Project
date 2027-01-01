@@ -478,6 +478,12 @@
   color: var(--vinyl-cream);
   text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
 }
+.vinyl-site.atelier-storefront .wishlist-record-info h2 {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
 .vinyl-site.atelier-storefront .account-panel,
 .vinyl-site.atelier-storefront .account-stat-card,
 .vinyl-site.atelier-storefront .wishlist-card,

@@ -1,4 +1,16 @@
 const { getInvoiceForRead, listInvoices } = require('./invoice.service');
+const { generatePdf } = require('./invoice.pdf');
+
+async function downloadInvoice(req, res, next) {
+  try {
+    const invoice = await getInvoiceForRead(req.params.orderId, req.user);
+    const pdf = await generatePdf(invoice);
+    res.set('Cache-Control', 'private, no-store');
+    res.attachment(`invoice-${req.params.orderId}.pdf`).send(pdf);
+  } catch (err) {
+    next(err);
+  }
+}
 
 async function getInvoice(req, res, next) {
   try {
@@ -28,4 +40,4 @@ async function list(req, res, next) {
   }
 }
 
-module.exports = { getInvoice, list };
+module.exports = { getInvoice, downloadInvoice, list };

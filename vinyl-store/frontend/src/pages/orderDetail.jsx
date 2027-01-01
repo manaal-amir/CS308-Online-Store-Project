@@ -1,6 +1,7 @@
 // Order detail view (SCRUM-129): items, totals and delivery address for one order.
 import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
+import InvoiceDownload from "../components/invoices/invoiceDownload.jsx";
 import Footer from "../components/layout/footer.jsx";
 import RetryButton from "../components/retryButton.jsx";
 import { StatusBadge } from "./orders.jsx";
@@ -143,6 +144,8 @@ export function OrderDetails({
           <dd>{displayValue(order.cardLast4)}</dd>
         </div>
       </dl>
+
+      {token && order.hasInvoice && <InvoiceDownload orderId={order.id} token={token} />}
 
       {order.status === "DELIVERED" && token && (
         <ReturnSection orderId={order.id} token={token} />

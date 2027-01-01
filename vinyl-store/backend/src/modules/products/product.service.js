@@ -250,7 +250,33 @@ async function removeProduct(id) {
   }
 }
 
+async function createCategory(name) {
+  // PostgreSQL's unique index is case sensitive. Serialize the check and insert.
+  try {
+    return await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`LOCK TABLE "Category" IN SHARE ROW EXCLUSIVE MODE`;
+      const existing = await tx.category.findFirst({
+        where: { name: { equals: name, mode: 'insensitive' } },
+      });
+      if (existing) {
+        const error = new Error('This category already exists.');
+        error.status = 409;
+        throw error;
+      }
+      return tx.category.create({ data: { name } });
+    });
+  } catch (err) {
+    if (err.code === 'P2002') {
+      const conflict = new Error('This category already exists.');
+      conflict.status = 409;
+      throw conflict;
+    }
+    throw err;
+  }
+}
+
 module.exports = {
+  createCategory,
   getProducts,
   getProductById,
   updateStock,

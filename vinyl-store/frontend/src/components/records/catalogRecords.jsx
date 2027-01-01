@@ -1,4 +1,5 @@
 // Displays products from the live catalogue.
+import ProductPrice from "./productPrice.jsx";
 import CoverImage from "./coverImage.jsx";
 import VinylSleeve from "./vinylSleeve.jsx";
 import "../../styles/vinylSleeve.css";
@@ -19,14 +20,6 @@ function getRelationName(value) {
 
 function getGenre(product) {
   return getRelationName(product.genre) || "";
-}
-
-function formatPrice(value) {
-  return new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY",
-    maximumFractionDigits: 2,
-  }).format(Number(value));
 }
 
 export default function CatalogRecords({
@@ -320,7 +313,9 @@ function CatalogCardContent({
             ratingCount={product.ratingCount}
           />
         )}
-        <span className="catalog-record-price">{formatPrice(product.price)}</span>
+        <span className="catalog-record-price">
+          <ProductPrice price={product.price} originalPrice={product.originalPrice} />
+        </span>
         <span
           className={`catalog-stock${isOutOfStock ? " is-out" : ""}`}
           aria-hidden={!isOutOfStock}

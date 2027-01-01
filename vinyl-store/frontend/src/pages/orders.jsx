@@ -1,6 +1,7 @@
 // Order history page (SCRUM-129): the signed-in customer's orders and their status.
 import { useEffect, useState } from "react";
 import NavBar from "../components/layout/navBar.jsx";
+import InvoiceDownload from "../components/invoices/invoiceDownload.jsx";
 import Footer from "../components/layout/footer.jsx";
 import RetryButton from "../components/retryButton.jsx";
 import { getOrders } from "../services/ordersApi.js";
@@ -21,7 +22,7 @@ export function StatusBadge({ status }) {
   );
 }
 
-export function OrderList({ orders, returns = {} }) {
+export function OrderList({ orders, returns = {}, token }) {
   return (
     <ul className="order-list">
       {orders.map((order) => (
@@ -48,12 +49,13 @@ export function OrderList({ orders, returns = {} }) {
             <StatusBadge status={order.status} />
             <span className="order-row-total">{formatPrice(order.total)}</span>
           </a>
-          {(returns[order.id]?.canReturn || returns[order.id]?.statuses) && (
+          {((token && order.hasInvoice) || returns[order.id]?.canReturn || returns[order.id]?.statuses) && (
             <div className="order-row-returns">
-              {returns[order.id].statuses?.map((status) => (
+              {token && order.hasInvoice && <InvoiceDownload orderId={order.id} token={token} />}
+              {returns[order.id]?.statuses?.map((status) => (
                 <ReturnBadge key={status} status={status} prefix="Return" />
               ))}
-              {returns[order.id].canReturn && (
+              {returns[order.id]?.canReturn && (
                 <a
                   className="order-return-link"
                   href={`/orders/${order.id}#returns`}
@@ -139,7 +141,9 @@ export default function Orders() {
             You haven’t placed any orders yet. <a href="/shop">Browse records</a>
           </p>
         )}
-        {status === "ready" && orders.length > 0 && <OrderList orders={orders} returns={returns} />}
+        {status === "ready" && orders.length > 0 && (
+          <OrderList orders={orders} returns={returns} token={session.token} />
+        )}
       </main>
       <Footer />
     </div>

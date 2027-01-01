@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { addProduct, getProductOptions } from "../services/manageProductsApi.js";
+import { addCategory, addProduct, getProductOptions } from "../services/manageProductsApi.js";
 import { getAuthSession } from "../utils/authSession.js";
 import CatalogueRecords from "../components/records/catalogueRecords.jsx";
 import "../styles/manageCatalogue.css";
@@ -24,6 +24,48 @@ function OptionField({ name, label, options, required = false }) {
         {options?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select>
     </label>
+  );
+}
+
+function Categories({ token, categories, onAdded }) {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const name = form.elements.categoryName.value.trim();
+    setNotice("");
+    setError("");
+    if (!name) return setError("Enter a category name.");
+    if (busy) return;
+    setBusy(true);
+    try {
+      const category = await addCategory(token, name);
+      onAdded(category);
+      form.reset();
+      setNotice(`Added ${category.name}. Select it under Add a record.`);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="catalogue-categories">
+      <h2>Categories</h2>
+      <ul>{categories.map(({ id, name }) => <li key={id}>{name}</li>)}</ul>
+      <form className="catalogue-form" onSubmit={submit}>
+        <label>New category name
+          <input name="categoryName" maxLength={100} required disabled={busy} />
+        </label>
+        <button type="submit" disabled={busy}>{busy ? "Adding…" : "Add category"}</button>
+      </form>
+      {notice && <p role="status">{notice}</p>}
+      {error && <p role="alert">{error}</p>}
+    </section>
   );
 }
 
@@ -85,6 +127,13 @@ export default function ManageCatalogue() {
     <section>
       <h1>Catalogue</h1>
       <p>Manage stock, add new records, and remove items from the shop.</p>
+      {options && (
+        <Categories token={token} categories={options.categories}
+          onAdded={(category) => setOptions((current) => ({
+            ...current,
+            categories: [...current.categories, category].sort((a, b) => a.name.localeCompare(b.name)),
+          }))} />
+      )}
       <details className="catalogue-add">
         <summary>Add a record</summary>
         {optionsError && (

@@ -9,6 +9,7 @@ async function getMe(userId) {
       lastname: true,
       email: true,
       homeAddress: true,
+      taxId: true,
       role: true,
       createdAt: true,
     },

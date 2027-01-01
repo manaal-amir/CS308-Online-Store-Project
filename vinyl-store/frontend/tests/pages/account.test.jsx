@@ -473,6 +473,23 @@ describe("account wishlist", () => {
   });
 
 
+  test("links the cover and title to the product independently of removal", async () => {
+    mockWishlistApi({ items: [{ ...savedItem, imageUrl: "/cover.jpg" }] });
+    openWishlist();
+
+    const cover = await screen.findByRole("link", { name: "View Test Record" });
+    expect(within(cover).getByRole("img", { name: "Test Record cover" })).toBeTruthy();
+    for (const link of [
+      cover,
+      screen.getByRole("link", { name: "Test Record" }),
+      screen.getByRole("link", { name: "View Product" }),
+    ]) {
+      expect(link.getAttribute("href")).toBe("/product/17");
+    }
+    const remove = screen.getByRole("button", { name: "Remove Test Record from wishlist" });
+    expect(remove.closest("a")).toBeNull();
+  });
+
   test("displays product artwork provided by the wishlist API", async () => {
     mockWishlistApi({
       items: [
@@ -569,6 +586,8 @@ describe("account wishlist", () => {
           ...authenticated.user,
           name: "Test",
           lastname: "Member",
+          id: 891,
+          taxId: "1234567890",
           homeAddress: "Test Street",
         });
       }
@@ -595,6 +614,8 @@ describe("account wishlist", () => {
     render(<Account />);
 
     await waitFor(() => {
+      expect(screen.getByText("Customer ID").nextElementSibling.textContent).toBe("891");
+      expect(screen.getByText("Tax ID").nextElementSibling.textContent).toBe("1234567890");
       const wishlistStat = screen
         .getByText("Records saved for later")
         .closest(".account-stat-card");

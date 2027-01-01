@@ -33,7 +33,7 @@ function decisionMessage(result) {
   const refunded = `Approved the return of ${item}: ${formatPrice(result.refundAmount)} refunded.`;
   return result.emailSent === false
     ? `${refunded} The email to the customer could not be sent.`
-    : refunded;
+    : result.emailSent === true ? `${refunded} Refund email sent.` : refunded;
 }
 
 function countText(count, filter) {

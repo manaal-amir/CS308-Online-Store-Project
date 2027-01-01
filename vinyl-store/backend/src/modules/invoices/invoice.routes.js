@@ -1,7 +1,7 @@
 const express = require('express');
 const { authenticate, authorize } = require('../../middlewares/auth');
 const validate = require('../../middlewares/validate');
-const { getInvoice, list } = require('./invoice.controller');
+const { getInvoice, downloadInvoice, list } = require('./invoice.controller');
 
 const router = express.Router();
 
@@ -17,6 +17,14 @@ router.get(
     },
   }),
   list
+);
+
+router.get(
+  '/:orderId/pdf',
+  authenticate,
+  authorize('CUSTOMER'),
+  validate({ params: { orderId: { required: true, type: 'integer', min: 1, max: 2147483647 } } }),
+  downloadInvoice
 );
 
 router.get(

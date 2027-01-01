@@ -7,6 +7,22 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+test("a newly created category is selectable without reloading", async () => {
+  saveAuthSession({ token: "manager-token", user: { role: "PRODUCT_MANAGER" } });
+  vi.stubGlobal("fetch", vi.fn(async (url, request) => {
+    if (url.endsWith("/options")) return Response.json({ categories: [], artists: [], genres: [] });
+    if (url.endsWith("/categories") && request.method === "POST") {
+      return Response.json({ id: 77, name: JSON.parse(request.body).name }, { status: 201 });
+    }
+    return Response.json([]);
+  }));
+  render(<ManageCatalogue />);
+  fireEvent.change(await screen.findByLabelText("New category name"), { target: { value: "Box sets" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+  fireEvent.click(screen.getByText("Add a record"));
+  expect((await screen.findByRole("option", { name: "Box sets" })).value).toBe("77");
+});
+
 test("loads record options and submits the record without an empty optional cost", async () => {
   saveAuthSession({ token: "manager-token", user: { role: "PRODUCT_MANAGER" } });
   const fetchMock = vi.fn(async (url, request) => {
