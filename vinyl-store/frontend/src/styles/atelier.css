@@ -473,6 +473,11 @@
 .vinyl-site.atelier-storefront .checkout-summary-line { border-color: #e6d9d6; }
 .vinyl-site.atelier-storefront .account-site,
 .vinyl-site.atelier-storefront .account-page { background: #faf6ef; }
+/* SCRUM-282: the sign-in heading sits on a dark photo, so it stays cream. */
+.vinyl-site.atelier-storefront .auth-story h1 {
+  color: var(--vinyl-cream);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
+}
 .vinyl-site.atelier-storefront .wishlist-record-info h2 {
   font-family: inherit;
   font-weight: 600;
